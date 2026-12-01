@@ -522,7 +522,7 @@
             </tr>
             <tr style="height:20px">
               <td class="sticky z-10 px-1 border border-stone-400 font-bold text-[10px]" style="left:5rem;background:#E2E8F0">Autonomia (dias)</td>
-              <template x-for="i in U.vis" :key="U.u+'sa'+b[0]+i"><td class="px-0.5 border border-stone-300 text-center font-bold tabular-nums" :class="[simIniU(U,i)?'border-l-2 border-l-stone-700':'',simHojeU(U,i)?'sim-hoje':'',simAutCls(U.R[b[0]][i].aut)]" x-text="U.R[b[0]][i].aut==null?'—':fmt1(U.R[b[0]][i].aut)"></td></template>
+              <template x-for="i in U.vis" :key="U.u+'sa'+b[0]+i"><td class="px-0.5 border border-stone-300 text-center font-bold tabular-nums" :class="[simIniU(U,i)?'border-l-2 border-l-stone-700':'',simHojeU(U,i)?'sim-hoje':'',simAutCls(U.R[b[0]][i].aut)]" x-text="simAutTxt(U.R[b[0]][i].aut)"></td></template>
             </tr>
           </tbody>
         </template>
@@ -1673,6 +1673,9 @@ function sys(){
     simHojeU(U,i){return this.addDays(U.dias[i].iso,7)===this.todayISO;},   /* "hoje" pela data de ENTREGA: ex. coleta 20/11 -> entrega 27/11 */
     simPassado(U,i){return !this.simOvAtivo(U.dias[i].iso);},
     simIniU(U,i){const v=U.vis,j=v.indexOf(i);return j<=0||U.dias[v[j-1]].wk!==U.dias[i].wk;},
+    /* autonomia com 2 casas depois da vírgula, SEM arredondar (corta): 1,849 -> 1,84 */
+    simAutTrunc(v){if(v==null||isNaN(v))return null;const k=v<0?-1:1;return k*Math.floor(Math.abs(v)*100+1e-9)/100;},
+    simAutTxt(v){const t=this.simAutTrunc(v);return t==null?'—':t.toFixed(2).replace('.',',');},
     simAutCls(v){return this.autCls(v);},   /* mesmas cores da Programação */
     simIrSemana(wk){if(!wk)return;const box=this.$refs.simBox,el=box&&box.querySelector('[data-wk="'+wk+'"]');if(el)box.scrollTo({left:Math.max(0,el.offsetLeft-260),behavior:'smooth'});},
     simIrHoje(){const box=this.$refs.simBox;if(!box)return;const el=box.querySelector('[data-hoje]')||box.querySelector('[data-wk="'+this.mondayOf(this.addDays(this.todayISO,-7))+'"]');if(el)box.scrollTo({left:Math.max(0,el.offsetLeft-300),behavior:'smooth'});},
@@ -1762,7 +1765,7 @@ function sys(){
           [[r.cp,0,'FFF1F2'],[r.ce,1,null],[r.ep,2,'F5F3FF'],[r.ee,3,null]].forEach(([rr,s,bg])=>{const z=ws.getCell(rr,c),v=g(s);z.value=v!=null?v:null;sty(z,{nf:NUM,bg,un:true,fg:'1F2937'});pinta(z,k,p,s);});
           const net=ws.getCell(r.net,c);net.value={formula:L+r.est+'-IF('+L+r.ce+'<>"",'+L+r.ce+','+L+r.cp+')+IF('+L+r.ee+'<>"",'+L+r.ee+','+L+r.ep+')',result:R.net};sty(net,{b:true,nf:NUM});
           const lc=p==='D'?'$C$23':'$C$24',pc=ws.getCell(r.pct,c);pc.value={formula:'IF('+lc+'>0,'+L+r.net+'/'+lc+',"")',result:R.pct==null?'':R.pct};sty(pc,{nf:'0%'});
-          const au=ws.getCell(r.aut,c);au.value={formula:'IF('+L+r.cp+'>0,'+L+r.net+'/'+L+r.cp+',"")',result:R.aut==null?'':R.aut};sty(au,{b:true,nf:DEC,bg:'FFFF00'});});
+          const au=ws.getCell(r.aut,c);au.value={formula:'IF('+L+r.cp+'>0,TRUNC('+L+r.net+'/'+L+r.cp+',2),"")',result:R.aut==null?'':this.simAutTrunc(R.aut)};sty(au,{b:true,nf:'0.00',bg:'FFFF00'});});
         const t=ws.getCell(TOT,c);t.value={formula:L+RW.D.net+'+'+L+RW.P.net,result:calc.D[k].net+calc.P[k].net};sty(t,{b:true,bg:'17365D',fg:'FFFFFF',nf:NUM});});
       // rótulos das linhas
       [['D','NITRATO DENSO','Estoque Inicial','Consumo Planejado','Consumo Executado','Entrega Planejada (Site)','Entrega Executada (Site)']].concat([['P','NITRATO POROSO','Estoque Inicial','Consumo Planejado','Consumo Executado','Entrega Planejada (Site)','Entrega Executada (Site)']]).forEach(([p,nome,...lab])=>{
