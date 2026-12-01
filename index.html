@@ -42,6 +42,7 @@
   thead th.hd1{background:#dcfce7!important;color:#14532d!important;border:1px solid #86efac;text-align:center}
   thead th.hd1.col-hoje{background:#fde68a!important;color:#78350f!important}
   .col-ent{border-left:3px solid #0284c7!important;border-right:3px solid #0284c7!important}
+  .sim-hoje{border-left:3px solid #0284c7!important;border-right:3px solid #0284c7!important}
   tbody .col-ent{background:#e0f2fe!important}
   thead th.hd1.col-ent{background:#bae6fd!important;color:#0c4a6e!important;border-top:3px solid #0284c7!important}
   thead th.hd2.col-ent{background:#0284c7!important;color:#fff!important;border-bottom:3px solid #0284c7!important}
@@ -184,11 +185,11 @@
     </div>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
-        <h3 class="font-semibold text-sm mb-3">Evolução do Saldo (NET) — projeção completa</h3>
+        <div class="flex items-center gap-2 mb-3"><h3 class="font-semibold text-sm">Evolução do Saldo (NET) — projeção completa</h3><button @click="exportGrafico('chNet')" class="ml-auto px-2.5 py-1 bg-green-700 hover:bg-green-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1 transition" title="Baixa o gráfico e os dados em Excel"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Exportar Excel</button></div>
         <div id="chNet" class="w-full h-[320px] echart-container"></div>
       </div>
       <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
-        <h3 class="font-semibold text-sm mb-3">Consumo — Planejado x Executado (últimos 30 dias)</h3>
+        <div class="flex items-center gap-2 mb-3"><h3 class="font-semibold text-sm">Consumo — Planejado x Executado (últimos 30 dias)</h3><button @click="exportGrafico('chCons')" class="ml-auto px-2.5 py-1 bg-green-700 hover:bg-green-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1 transition" title="Baixa o gráfico e os dados em Excel"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Exportar Excel</button></div>
         <div id="chCons" class="w-full h-[320px] echart-container"></div>
       </div>
     </div>
@@ -439,6 +440,7 @@
       <div class="flex items-center gap-0.5 bg-stone-100 rounded-lg p-0.5 text-xs font-bold" title="Escolha qual unidade mostrar no simulador">
         <template x-for="o in [['salobo','Salobo'],['sossego','Sossego'],['ambos','Ambos']]" :key="'sun'+o[0]"><button @click="simUn=o[0]" class="px-3 py-1.5 rounded-md transition" :class="simUn===o[0]?'bg-emerald-600 text-white shadow':'text-stone-600 hover:bg-stone-200'" x-text="o[1]"></button></template>
       </div>
+      <button x-show="simOculto.length||simOcSem.length" @click="simRestaurarExcluidos()" class="w-8 h-8 rounded-lg bg-stone-100 hover:bg-emerald-200 text-stone-600 font-bold transition" title="Mostrar de novo os meses e semanas que foram excluídos do simulador">↺</button>
       <div class="ml-auto flex flex-wrap items-center gap-2 text-xs font-semibold">
         <select @change="simIrSemana($event.target.value);$event.target.value=''" class="px-2 py-1.5 border border-stone-300 rounded-lg bg-white" title="Ir direto para uma semana">
           <option value="">Ir para a semana…</option>
@@ -465,65 +467,65 @@
     <div x-ref="simBox" class="bg-white rounded-xl border border-stone-300 shadow-sm" style="overflow:scroll;max-height:78vh">
       <template x-for="U in simUnidades" :key="'su'+U.u">
         <div x-show="simUn==='ambos'||simUn===U.u">
-          <div x-show="U.u==='sossego'&&simUn==='ambos'" class="h-3 border-y border-stone-300" style="background:#CBD5E1"></div>
+          <div x-show="U.u==='sossego'&&simUn==='ambos'" class="h-3 border-y border-stone-300" style="background:#e7e5e4"></div>
       <table x-show="U.vis.length" class="text-xs border-collapse" style="min-width:max-content">
         <thead>
           <!-- meses -->
           <tr style="height:22px">
-            <th class="sticky left-0 z-30 border border-stone-500" style="background:#17365D;width:6.5rem;min-width:6.5rem;top:0"></th>
-            <th class="sticky z-30 border border-stone-500" style="background:#17365D;left:6.5rem;width:10.5rem;min-width:10.5rem;top:0"></th>
-            <template x-for="m in U.meses" :key="U.u+'smm'+m.m"><th :colspan="m.n" class="sticky z-20 border border-stone-500 text-white text-[11px] font-bold uppercase tracking-wide" style="background:#0F2A4A;top:0"><span x-text="m.label"></span> <button @click="simExcluirMes(m.m)" class="ml-1.5 px-1.5 rounded text-[10px] bg-white/20 hover:bg-red-500 transition" :title="'Excluir '+m.label+' do simulador'">✕ excluir</button></th></template>
+            <th class="sticky left-0 z-30 border border-stone-500" style="background:#44403c;width:4.6rem;min-width:4.6rem;top:0"></th>
+            <th class="sticky z-30 border border-stone-500" style="background:#44403c;left:4.6rem;width:8rem;min-width:8rem;top:0"></th>
+            <template x-for="m in U.meses" :key="U.u+'smm'+m.m"><th :colspan="m.n" class="sticky z-20 border border-stone-500 text-white text-[11px] font-bold uppercase tracking-wide" style="background:#57534e;top:0"><span x-text="m.label"></span> <button @click="simExcluirMes(m.m)" class="ml-1.5 px-1.5 rounded text-[10px] bg-white/20 hover:bg-red-500 transition" :title="'Excluir '+m.label+' do simulador'">✕ excluir</button></th></template>
           </tr>
           <!-- semanas -->
           <tr style="height:22px">
-            <th class="sticky left-0 z-30 border border-stone-500" style="background:#17365D;top:22px"></th>
-            <th class="sticky z-30 border border-stone-500" style="background:#17365D;left:6.5rem;top:22px"></th>
-            <template x-for="w in U.semanas" :key="U.u+'sww'+w.wk"><th :colspan="w.n" :data-wk="w.wk" class="sticky z-20 border border-stone-500 border-l-2 text-[11px] font-bold text-stone-900" style="background:#7FA3CC;top:22px"><span x-text="w.label"></span> <button @click="simExcluirSem(w.wk)" class="ml-1 px-1.5 rounded text-[10px] bg-white/50 hover:bg-red-500 hover:text-white transition" :title="'Excluir a semana '+w.label+' do simulador'">✕</button></th></template>
+            <th class="sticky left-0 z-30 border border-stone-500" style="background:#44403c;top:22px"></th>
+            <th class="sticky z-30 border border-stone-500" style="background:#44403c;left:4.6rem;top:22px"></th>
+            <template x-for="w in U.semanas" :key="U.u+'sww'+w.wk"><th :colspan="w.n" :data-wk="w.wk" class="sticky z-20 border border-stone-500 border-l-2 text-[11px] font-bold text-stone-900" style="background:#d6d3d1;top:22px"><span x-text="w.label"></span> <button @click="simExcluirSem(w.wk)" class="ml-1 px-1.5 rounded text-[10px] bg-white/50 hover:bg-red-500 hover:text-white transition" :title="'Excluir a semana '+w.label+' do simulador'">✕</button></th></template>
           </tr>
           <tr style="height:22px">
-            <th rowspan="3" class="sticky left-0 z-30 border border-stone-500 text-white font-bold" style="background:#17365D;top:44px" x-text="U.nome"></th>
-            <th class="sticky z-30 border border-stone-500 text-white text-[11px] font-bold text-left px-1.5" style="background:#17365D;left:6.5rem;top:44px">Data coleta</th>
-            <template x-for="i in U.vis" :key="U.u+'sc'+i"><th :data-hoje="simHojeU(U,i)?1:null" class="sticky z-20 border border-stone-400 text-center font-bold px-1" :class="[simIniU(U,i)?'border-l-2 border-l-stone-700':'',simHojeU(U,i)?'!bg-sky-400 text-white':'']" style="background:#B8CCE4;top:44px;min-width:3.9rem" x-text="dmShort(U.dias[i].iso)"></th></template>
+            <th rowspan="3" class="sticky left-0 z-30 border border-stone-500 text-white font-bold" style="background:#44403c;top:44px" x-text="U.nome"></th>
+            <th class="sticky z-30 border text-[11px] font-bold text-left px-1.5" style="background:#bbf7d0;color:#14532d;border-color:#86efac;left:4.6rem;top:44px">COLETA</th>
+            <template x-for="i in U.vis" :key="U.u+'sc'+i"><th :data-hoje="simHojeU(U,i)?1:null" class="sticky z-20 border border-stone-400 text-center font-bold px-0.5 text-[11px]" :class="[simIniU(U,i)?'border-l-2 border-l-stone-700':'',simHojeU(U,i)?'sim-hoje':'',simHojeU(U,i)?'!bg-sky-200 !text-sky-900':'']" style="background:#dcfce7;color:#14532d;top:44px;min-width:2.3rem" x-text="dmShort(U.dias[i].iso)"></th></template>
           </tr>
           <tr style="height:20px">
-            <th class="sticky z-30 border border-stone-500" style="background:#17365D;left:6.5rem;top:66px"></th>
-            <template x-for="i in U.vis" :key="U.u+'sd'+i"><th class="sticky z-20 border border-stone-400 text-center text-[11px] font-bold px-1" :class="[simIniU(U,i)?'border-l-2 border-l-stone-700':'',simHojeU(U,i)?'!bg-sky-300':'']" style="background:#DCE6F1;color:#17365D;top:66px" x-text="dowShort(addDays(U.dias[i].iso,7))"></th></template>
+            <th class="sticky z-30 border" style="background:#bbf7d0;border-color:#86efac;left:4.6rem;top:66px"></th>
+            <template x-for="i in U.vis" :key="U.u+'sd'+i"><th class="sticky z-20 border border-stone-400 text-center text-[11px] font-bold px-0.5" :class="[simIniU(U,i)?'border-l-2 border-l-stone-700':'',simHojeU(U,i)?'sim-hoje':'',simHojeU(U,i)?'!bg-sky-200':'']" style="background:#dcfce7;color:#14532d;top:66px" x-text="dowShort(addDays(U.dias[i].iso,7))"></th></template>
           </tr>
           <tr style="height:22px">
-            <th class="sticky z-30 border border-stone-500 text-white text-[11px] font-bold text-left px-1.5" style="background:#17365D;left:6.5rem;top:86px">Data entrega</th>
-            <template x-for="i in U.vis" :key="U.u+'se'+i"><th class="sticky z-20 border border-stone-400 text-center font-bold px-1" :class="[simIniU(U,i)?'border-l-2 border-l-stone-700':'',simHojeU(U,i)?'!bg-sky-400 text-white':'']" style="background:#B8CCE4;top:86px" x-text="dmShort(addDays(U.dias[i].iso,7))"></th></template>
+            <th class="sticky z-30 border text-[11px] font-bold text-left px-1.5" style="background:#fed7aa;color:#7c2d12;border-color:#fdba74;left:4.6rem;top:86px">ENTREGA</th>
+            <template x-for="i in U.vis" :key="U.u+'se'+i"><th class="sticky z-20 border border-stone-400 text-center font-bold px-0.5 text-[11px]" :class="[simIniU(U,i)?'border-l-2 border-l-stone-700':'',simHojeU(U,i)?'sim-hoje':'',simHojeU(U,i)?'!bg-sky-600 !text-white':'']" style="background:#ffedd5;color:#7c2d12;top:86px" x-text="dmShort(addDays(U.dias[i].iso,7))"></th></template>
           </tr>
         </thead>
         <template x-for="b in [['D','NITRATO DENSO'],['P','NITRATO POROSO']]" :key="U.u+'sb'+b[0]">
           <tbody>
-            <template x-for="(rw,ri) in [['Estoque Inicial',4],['Consumo Planejado',0],['Consumo Executado',1],['Entrega Planejada (Site)',2],['Entrega Executada (Site)',3]]" :key="U.u+'sr'+b[0]+ri">
+            <template x-for="(rw,ri) in [['Estoque Inicial',4],['Consumo Planejado',0],['Consumo Executado',1],['Entrega Planejada',2],['Entrega Executada',3]]" :key="U.u+'sr'+b[0]+ri">
               <tr style="height:22px">
-                <td x-show="ri===0" rowspan="8" class="sticky left-0 z-10 px-1 font-bold text-center border border-stone-400 align-middle" style="background:#CBD5E1" x-text="b[1]"></td>
-                <td class="sticky z-10 px-1.5 border border-stone-400 font-bold text-[11px] whitespace-nowrap" style="left:6.5rem;background:#E2E8F0" x-text="rw[0]"></td>
+                <td x-show="ri===0" rowspan="8" class="sticky left-0 z-10 px-1 font-bold text-center border border-stone-400 align-middle" style="background:#e7e5e4" x-text="b[1]"></td>
+                <td class="sticky z-10 px-1.5 border border-stone-400 font-bold text-[11px] whitespace-nowrap" :class="simLblCls(rw[1])" :style="simLblSt(rw[1])" x-text="rw[0]"></td>
                 <template x-for="i in U.vis" :key="U.u+'sx'+b[0]+ri+i">
-                  <td class="p-0 border border-stone-300" :class="[simIniU(U,i)?'border-l-2 border-l-stone-700':'',rw[1]===0?'bg-rose-200':rw[1]===2?'bg-violet-200':'']">
-                    <input type="text" inputmode="decimal" :value="simDispU(U,i,b[0],rw[1])" @change="simEditU(U,i,b[0],rw[1],$event)" @click="simPintar(U,i,b[0],rw[1])" :readonly="simPincel!==null||simPassado(U,i)" :style="simStU(U,i,b[0],rw[1])" :title="simPassado(U,i)?'Dia passado: vem da Programação':''" :placeholder="rw[1]===4?'auto':''" class="w-full px-1 text-center text-xs bg-transparent focus:outline-none focus:bg-sky-100" style="min-width:3.9rem;height:20px" :class="simClsU(U,i,b[0],rw[1])">
+                  <td class="p-0 border border-stone-300" :class="[simIniU(U,i)?'border-l-2 border-l-stone-700':'',simHojeU(U,i)?'sim-hoje':'']">
+                    <input type="text" inputmode="decimal" :value="simDispU(U,i,b[0],rw[1])" @change="simEditU(U,i,b[0],rw[1],$event)" @click="simPintar(U,i,b[0],rw[1])" :readonly="simPincel!==null||simPassado(U,i)" :style="simStU(U,i,b[0],rw[1])" :title="simPassado(U,i)?'Dia passado: vem da Programação':''" :placeholder="rw[1]===4?'auto':''" class="w-full px-0 text-center text-[11px] bg-transparent focus:outline-none focus:bg-sky-100" style="min-width:2.3rem;height:20px" :class="simClsU(U,i,b[0],rw[1])">
                   </td>
                 </template>
               </tr>
             </template>
             <tr style="height:20px">
-              <td class="sticky z-10 px-1.5 border border-stone-400 font-bold text-[11px]" style="left:6.5rem;background:#E2E8F0">NET</td>
-              <template x-for="i in U.vis" :key="U.u+'sn'+b[0]+i"><td class="px-1 border border-stone-300 text-center font-bold tabular-nums bg-stone-100" :class="[simIniU(U,i)?'border-l-2 border-l-stone-700':'',U.R[b[0]][i].net<0?'text-red-600':'']" x-text="fmt(U.R[b[0]][i].net)"></td></template>
+              <td class="sticky z-10 px-1.5 border border-stone-400 font-bold text-[11px]" style="left:4.6rem;background:#E2E8F0">NET</td>
+              <template x-for="i in U.vis" :key="U.u+'sn'+b[0]+i"><td class="px-0.5 border border-stone-300 text-center font-bold tabular-nums bg-stone-100" :class="[simIniU(U,i)?'border-l-2 border-l-stone-700':'',simHojeU(U,i)?'sim-hoje':'',U.R[b[0]][i].net<0?'text-red-600':'']" x-text="fmt(U.R[b[0]][i].net)"></td></template>
             </tr>
             <tr style="height:20px">
-              <td class="sticky z-10 px-1.5 border border-stone-400 text-[11px]" style="left:6.5rem;background:#E2E8F0">% estoque</td>
-              <template x-for="i in U.vis" :key="U.u+'sp'+b[0]+i"><td class="px-1 border border-stone-300 text-center tabular-nums" :class="simIniU(U,i)?'border-l-2 border-l-stone-700':''" x-text="U.R[b[0]][i].pct==null?'—':fmtPct(U.R[b[0]][i].pct)"></td></template>
+              <td class="sticky z-10 px-1.5 border border-stone-400 text-[11px]" style="left:4.6rem;background:#E2E8F0">% estoque</td>
+              <template x-for="i in U.vis" :key="U.u+'sp'+b[0]+i"><td class="px-0.5 border border-stone-300 text-center tabular-nums" :class="[simIniU(U,i)?'border-l-2 border-l-stone-700':'',simHojeU(U,i)?'sim-hoje':'']" x-text="U.R[b[0]][i].pct==null?'—':fmtPct(U.R[b[0]][i].pct)"></td></template>
             </tr>
             <tr style="height:20px">
-              <td class="sticky z-10 px-1.5 border border-stone-400 font-bold text-[11px]" style="left:6.5rem;background:#E2E8F0">autonomia (dia)</td>
-              <template x-for="i in U.vis" :key="U.u+'sa'+b[0]+i"><td class="px-1 border border-stone-300 text-center font-bold tabular-nums" :class="[simIniU(U,i)?'border-l-2 border-l-stone-700':'',simAutCls(U.R[b[0]][i].aut)]" x-text="fmt1(U.R[b[0]][i].aut)"></td></template>
+              <td class="sticky z-10 px-1.5 border border-stone-400 font-bold text-[11px]" style="left:4.6rem;background:#E2E8F0">autonomia (dia)</td>
+              <template x-for="i in U.vis" :key="U.u+'sa'+b[0]+i"><td class="px-0.5 border border-stone-300 text-center font-bold tabular-nums" :class="[simIniU(U,i)?'border-l-2 border-l-stone-700':'',simHojeU(U,i)?'sim-hoje':'',simAutCls(U.R[b[0]][i].aut)]" x-text="fmt1(U.R[b[0]][i].aut)"></td></template>
             </tr>
           </tbody>
         </template>
         <tfoot>
-          <tr class="text-white font-bold" style="background:#17365D;height:22px">
-            <td class="sticky left-0 z-10 border border-stone-500" style="background:#17365D"></td><td class="sticky z-10 px-1.5 border border-stone-500 text-[11px]" style="left:6.5rem;background:#17365D">NET TOTAL</td>
+          <tr class="text-white font-bold" style="background:#44403c;height:22px">
+            <td class="sticky left-0 z-10 border border-stone-500" style="background:#44403c"></td><td class="sticky z-10 px-1.5 border border-stone-500 text-[11px]" style="left:4.6rem;background:#44403c">NET TOTAL</td>
             <template x-for="i in U.vis" :key="U.u+'st'+i"><td class="px-1 border border-stone-500 text-center tabular-nums" :class="simIniU(U,i)?'border-l-2 border-l-stone-300':''" x-text="fmt(U.R.D[i].net+U.R.P[i].net)"></td></template>
           </tr>
         </tfoot>
@@ -1592,6 +1594,7 @@ function sys(){
     /* excluir o mês do simulador (e da planilha exportada). Não apaga nada da Programação; o estoque continua somando os dias do mês excluído */
     simExcluirMes(m){if(!this.simOculto.includes(m))this.simOculto=[...this.simOculto,m];this.simSalvarOc();this._simVer++;this.msg(this.simMesNome(m)+' excluído do simulador');},
     simRestaurarMes(m){this.simOculto=this.simOculto.filter(x=>x!==m);this.simSalvarOc();this._simVer++;},
+    simRestaurarExcluidos(){this.simOculto=[];this.simOcSem=[];this.simSalvarOc();this._simVer++;this.msg('Meses e semanas voltaram ao simulador');},
     simSemNome(wk){return this.weekLabel(wk).replace('Sem ','');},
     /* excluir a SEMANA do simulador (e da planilha exportada). Não apaga nada da Programação */
     simExcluirSem(wk){if(!this.simOcSem.includes(wk))this.simOcSem=[...this.simOcSem,wk];this.simSalvarOc();this._simVer++;this.msg('Semana '+this.simSemNome(wk)+' excluída do simulador');},
@@ -1633,8 +1636,14 @@ function sys(){
     simNum(v){return v==null||isNaN(v)?'':String(Math.round(v*100)/100).replace('.',',');},
     simDispU(U,i,p,s){const r=U.R[p][i];if(!r)return'';if(s===4)return this.simNum(r.ei);return this.simNum(this.simEv(U.dias,U.ov,i,p,s));},
     simIsOvU(U,i,p,s){const iso=U.dias[i].iso,o=(U.ov[iso]||{})[p];return this.simOvAtivo(iso)&&!!o&&Object.prototype.hasOwnProperty.call(o,s);},
-    simClsU(U,i,p,s){if(this.simIsOvU(U,i,p,s))return'bg-amber-300 font-semibold text-stone-900';if(s===4&&!U.R[p][i].manual)return'text-stone-400 italic';return'';},
-    simStU(U,i,p,s){const c=((U.cor[U.dias[i].iso]||{})[p]||{})[s],o={};if(c)o.backgroundColor=c;if(this.simPincel!==null)o.cursor='crosshair';return o;},
+    /* mesmas cores da Programação: Consumo Planejado = rosa, Entrega Planejada = violeta; digitado no simulador = amarelo; cor escolhida por você sempre vence */
+    simClsU(U,i,p,s){if(this.simIsOvU(U,i,p,s))return'font-semibold text-stone-900';if(s===4&&!U.R[p][i].manual)return'text-stone-400 italic';return s===0?'font-bold text-rose-900':s===2?'font-bold text-violet-900':'';},
+    simStU(U,i,p,s){const c=((U.cor[U.dias[i].iso]||{})[p]||{})[s],o={};
+      if(c)o.backgroundColor=c;else if(this.simIsOvU(U,i,p,s))o.backgroundColor='#fcd34d';else if(s===0)o.backgroundColor='#fff1f2';else if(s===2)o.backgroundColor='#f5f3ff';else if(s===4&&!U.R[p][i].manual)o.backgroundColor='#faf8f4';
+      if(s===0)o.border='1px solid #fda4af';else if(s===2)o.border='1px solid #c4b5fd';
+      if(this.simPincel!==null)o.cursor='crosshair';return o;},
+    simLblCls(s){return s===0?'text-rose-800':s===2?'text-violet-800':'text-stone-700';},
+    simLblSt(s){return{left:'4.6rem',background:s===0?'#fecdd3':s===2?'#ddd6fe':'#fafaf9'};},
     simEditU(U,i,p,s,ev){
       const el=ev.target,t=String(el.value).trim();
       if(this.simPincel!==null||this.simPassado(U,i)){el.value=this.simDispU(U,i,p,s);return;}   /* modo pintar ou dia passado: não edita */
@@ -1678,7 +1687,7 @@ function sys(){
       const pos=[];let col=3,pw=null;const weeks=[];
       ks.forEach(k=>{const x=dias[k],wk=this.mondayOf(x.iso);if(pw!==null&&wk!==pw)col++;if(wk!==pw)weeks.push({wk,c0:col,c1:col,ks:[]});const w=weeks[weeks.length-1];w.c1=col;w.ks.push(k);pos.push(col++);pw=wk;});
       const lastCol=col-1;
-      ws.getColumn(1).width=18.7;ws.getColumn(2).width=24;for(let c=3;c<=Math.max(lastCol,3);c++)ws.getColumn(c).width=9.5;
+      ws.getColumn(1).width=18.7;ws.getColumn(2).width=24;for(let c=3;c<=Math.max(lastCol,3);c++)ws.getColumn(c).width=7;   /* largura das colunas de dias = 7,00 */
       weeks.forEach((w,wi)=>{if(wi>0)ws.getColumn(w.c0-1).width=0.6;});
       const NUM='#,##0_);[Red](#,##0)',DEC='#,##0.00_);[Red](#,##0.00)',DT='d-mmm';
       const sty=(c,o)=>{c.font={name:'Arial',size:10,bold:!!o.b,color:{argb:argb(o.fg||'000000')}};if(o.bg)c.fill=fill(o.bg);c.alignment={horizontal:o.h||'center',vertical:'middle'};c.border=bd;if(o.nf)c.numFmt=o.nf;if(proteger)c.protection={locked:!o.un};};
@@ -1689,12 +1698,12 @@ function sys(){
         const t=all?'FINALIZADO':(fim<hoje?'EM TRANSITO':(ini>hoje?'A PROGRAMA':'EM ANDAMENTO'));
         const c=ws.getCell(1,w.c0);c.value=t;sty(c,{b:true,bg:t==='FINALIZADO'?'C6EFCE':t==='A PROGRAMA'?'FFFFFF':'FFEB9C',un:true});});
       // cabeçalho (linhas 2-4)
-      [[2,'Data coleta'],[3,''],[4,'Data entrega']].forEach(([r,t])=>{const a=ws.getCell(r,1),b=ws.getCell(r,2);a.value=r===2?d.nome:null;b.value=t||null;sty(a,{b:true,bg:'17365D',fg:'FFFFFF'});sty(b,{b:true,bg:'17365D',fg:'FFFFFF'});});
+      [[2,'Data coleta'],[3,''],[4,'Data entrega']].forEach(([r,t])=>{const a=ws.getCell(r,1),b=ws.getCell(r,2);a.value=r===2?d.nome:null;b.value=t||null;const cb=r===4?'FED7AA':'BBF7D0',cf=r===4?'7C2D12':'14532D';sty(a,{b:true,bg:r===2?'44403C':cb,fg:r===2?'FFFFFF':cf});sty(b,{b:true,bg:cb,fg:cf});});
       ks.forEach((k,j)=>{const x=dias[k],c=pos[j],L=colL(c),[y,m,dd]=x.iso.split('-').map(Number),ent=new Date(Date.UTC(y,m-1,dd+7));
         const c2=ws.getCell(2,c),c3=ws.getCell(3,c),c4=ws.getCell(4,c);
-        c4.value=ent;sty(c4,{b:true,bg:'DCE6F1',nf:DT});
-        c2.value={formula:L+'4-7',result:new Date(Date.UTC(y,m-1,dd))};sty(c2,{b:true,bg:'DCE6F1',nf:DT});
-        c3.value=dow[ent.getUTCDay()];sty(c3,{b:true,fg:'17365D'});
+        c4.value=ent;sty(c4,{b:true,bg:'FFEDD5',fg:'7C2D12',nf:DT});
+        c2.value={formula:L+'4-7',result:new Date(Date.UTC(y,m-1,dd))};sty(c2,{b:true,bg:'DCFCE7',fg:'14532D',nf:DT});
+        c3.value=dow[ent.getUTCDay()];sty(c3,{b:true,bg:'DCFCE7',fg:'14532D'});
         if(this.addDays(x.iso,7)===hoje)[c2,c3,c4].forEach(z=>{z.fill=fill('BAE6FD');});
         ['D','P'].forEach(p=>{const r=RW[p],R=calc[p][k],prev=j>0?colL(pos[j-1]):null;
           const g=s=>this.simEv(dias,d.ov,k,p,s);
@@ -1703,7 +1712,7 @@ function sys(){
           if(g(4)!=null||j===0){ce.value=g(4)!=null?g(4):R.ei;sty(ce,{b:true,nf:NUM,un:true});}
           else{ce.value={formula:prev+r.net,result:R.ei};sty(ce,{b:true,nf:NUM});}
           pinta(ce,k,p,4);
-          [[r.cp,0,'FEE2E2'],[r.ce,1,null],[r.ep,2,'EDE9FE'],[r.ee,3,null]].forEach(([rr,s,bg])=>{const z=ws.getCell(rr,c),v=g(s);z.value=v!=null?v:null;sty(z,{nf:NUM,bg,un:true,fg:'1F2937'});pinta(z,k,p,s);});
+          [[r.cp,0,'FFF1F2'],[r.ce,1,null],[r.ep,2,'F5F3FF'],[r.ee,3,null]].forEach(([rr,s,bg])=>{const z=ws.getCell(rr,c),v=g(s);z.value=v!=null?v:null;sty(z,{nf:NUM,bg,un:true,fg:'1F2937'});pinta(z,k,p,s);});
           const net=ws.getCell(r.net,c);net.value={formula:L+r.est+'-IF('+L+r.ce+'<>"",'+L+r.ce+','+L+r.cp+')+IF('+L+r.ee+'<>"",'+L+r.ee+','+L+r.ep+')',result:R.net};sty(net,{b:true,nf:NUM});
           const lc=p==='D'?'$C$23':'$C$24',pc=ws.getCell(r.pct,c);pc.value={formula:'IF('+lc+'>0,'+L+r.net+'/'+lc+',"")',result:R.pct==null?'':R.pct};sty(pc,{nf:'0%'});
           const au=ws.getCell(r.aut,c);au.value={formula:'IF('+L+r.cp+'>0,'+L+r.net+'/'+L+r.cp+',"")',result:R.aut==null?'':R.aut};sty(au,{b:true,nf:DEC,bg:'FFFF00'});});
@@ -1721,6 +1730,28 @@ function sys(){
       if(proteger)ws.protect('',{selectLockedCells:true,selectUnlockedCells:true,formatColumns:true,formatRows:true});
       return ws;},
     simProt:true,
+    /* exporta o gráfico do Painel para Excel: aba "Gráfico" (imagem) + aba "Dados" (números de cada série) */
+    async exportGrafico(id){
+      const c=this.charts&&this.charts[id];if(!c){this.msg('O gráfico ainda não foi carregado. Abra o Painel e tente de novo.');return;}
+      let X;try{X=await this.carregarExcelJS();}catch(e){this.msg('Não foi possível gerar o Excel agora.');return;}
+      try{
+        const op=c.getOption(),cats=((op.xAxis&&op.xAxis[0]&&op.xAxis[0].data)||[]).map(String),ser=(op.series||[]).filter(x=>Array.isArray(x.data)),
+          titulo=id==='chNet'?'Evolução do Saldo (NET)':'Consumo - Planejado x Executado',nome=id==='chNet'?'Evolucao-do-Saldo':'Consumo-Planejado-x-Executado';
+        const wb=new X.Workbook(),ws=wb.addWorksheet('Gráfico'),wd=wb.addWorksheet('Dados'),th={style:'thin',color:{argb:'FFD6D3D1'}},bd={top:th,left:th,bottom:th,right:th};
+        wd.getColumn(1).width=12;wd.getCell(1,1).value='Data';
+        const hd=[wd.getCell(1,1)];ser.forEach((x,j)=>{wd.getColumn(j+2).width=18;const h=wd.getCell(1,j+2);h.value=x.name||('Série '+(j+1));hd.push(h);});
+        hd.forEach(h=>{h.font={bold:true,color:{argb:'FFFFFFFF'}};h.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF047857'}};h.border=bd;});
+        cats.forEach((cat,i)=>{const a=wd.getCell(i+2,1);a.value=cat;a.border=bd;
+          ser.forEach((x,j)=>{const v=x.data[i],n=(v&&typeof v==='object'&&!Array.isArray(v)&&'value' in v)?v.value:v,z=wd.getCell(i+2,j+2);z.value=(n==null||n===''||isNaN(+n))?null:+n;z.numFmt='#,##0.0';z.border=bd;});});
+        wd.views=[{state:'frozen',ySplit:1}];
+        ws.getCell(1,1).value=titulo+' - '+this.unNome;ws.getCell(1,1).font={bold:true,size:14};
+        ws.getCell(2,1).value='Gerado em '+this.fmtDateBR(this.todayISO)+' · os números de cada linha do gráfico estão na aba "Dados"';ws.getCell(2,1).font={italic:true,color:{argb:'FF78716C'}};
+        const url=c.getDataURL({type:'png',pixelRatio:2,backgroundColor:'#ffffff'}),w=Math.max(300,c.getWidth()||900),h=Math.max(150,c.getHeight()||320),W=Math.min(1000,w),H=Math.round(W*h/w);
+        const img=wb.addImage({base64:url,extension:'png'});ws.addImage(img,{tl:{col:0,row:3},ext:{width:W,height:H}});
+        const buf=await wb.xlsx.writeBuffer();
+        await this.baixar(buf,'Grafico-'+nome+'-'+this.unNome+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      }catch(e){this.msg('Não foi possível exportar o gráfico agora.');}
+    },
     async simExportar(){
       let X;try{X=await this.carregarExcelJS();}catch(e){this.msg('Não foi possível gerar o Excel agora.');return;}
       try{
