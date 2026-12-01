@@ -1647,7 +1647,7 @@ function sys(){
     simOvUn(u){return u===this.unid?this.simOv:this.simOvO;},
     simCorUn(u){return u===this.unid?this.simCor:this.simCorO;},
     /* o que foi digitado no simulador só vale de hoje em diante (pela data de ENTREGA = coleta + 7); antes disso o simulador mostra a Programação */
-    simOvAtivo(iso){return this.addDays(iso,7)>=this.todayISO;},
+    simOvAtivo(iso){return true;},   /* todas as células do simulador são editáveis, inclusive dias passados e valores automáticos */
     /* valor efetivo de uma célula: o digitado no simulador (de hoje em diante); se não digitou, o da Programação (quando preenchido) */
     simEv(dias,ov,i,p,s){const x=dias[i],o=this.simOvAtivo(x.iso)?(ov[x.iso]||{})[p]:null;if(o&&Object.prototype.hasOwnProperty.call(o,s))return o[s];const v=(x[p]||[])[s];return has(v)?+v:null;},
     /* mesma conta da planilha: NET = estoque - consumo + entrega (usa o EXECUTADO se lançado, senão o PLANEJADO); estoque inicial = NET do dia anterior, a menos que digitado */
