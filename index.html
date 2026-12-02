@@ -1078,7 +1078,7 @@ function sys(){
       const k=[];
       cfg.forEach(([p,nome,m,R,cor,ib,ic])=>{
         const pc=this.colReceber(p),pr=pc||this.progReceber(p),tr=this.emTransito(p),jn=(...a)=>a.filter(Boolean).join(' · ');
-        k.push({titulo:'PROGRAMADO A RECEBER — '+nome,valor:this.fmt(pc?pc.t:pr.t)+' t',sub:pc?dtxt(pc.ds.map(x=>this.addDays(x,7))):dtxt(pr.ds),icone:'calendar-days',cor:'text-violet-600',ib:'bg-violet-100',ic:'text-violet-600'});
+        k.push({titulo:'PROGRAMADO A RECEBER — '+nome,valor:this.fmt(pc?pc.t:pr.t)+' t',sub:pc?dtxt(pc.ds):dtxt(pr.ds),icone:'calendar-days',cor:'text-violet-600',ib:'bg-violet-100',ic:'text-violet-600'});
         k.push({titulo:'EM TRÂNSITO — '+nome,valor:this.fmt(tr.t)+' t',sub:tr.col?dtxt(tr.ds.map(x=>this.addDays(x,7))):dtxt(tr.ds,this.addDays(this.todayISO,1)),icone:'truck',cor:'text-sky-600',ib:'bg-sky-100',ic:'text-sky-600'});
       });
       return k;
