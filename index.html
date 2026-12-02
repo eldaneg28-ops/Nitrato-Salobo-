@@ -179,8 +179,9 @@
             <span class="text-[10px] font-medium text-stone-500 leading-tight" x-text="k.titulo"></span>
             <span class="p-1 rounded-md" :class="k.ib"><svg class="ic" :class="k.ic"><use :href="'#i-'+k.icone"/></svg></span>
           </div>
-          <p class="text-lg font-extrabold" :class="k.cor" x-text="k.valor"></p>
+          <p x-show="k.valor" class="text-lg font-extrabold" :class="k.cor" x-text="k.valor"></p>
           <p x-show="k.sub" class="text-[11px] text-stone-500 mt-0.5" x-text="k.sub"></p>
+          <template x-if="k.linhas&&k.linhas.length"><div class="mt-1.5 max-h-48 overflow-auto border-t border-stone-100 pt-1"><table class="w-full text-[10px] tabular-nums border-collapse"><thead><tr class="text-stone-500 bg-stone-100"><th class="text-left font-semibold p-0.5 border border-stone-200" x-text="(k.cab||['Data','Soma de peso','Veíc.'])[0]"></th><th class="text-right font-semibold p-0.5 border border-stone-200" x-text="(k.cab||['Data','Soma de peso','Veíc.'])[1]"></th><th class="text-right font-semibold p-0.5 border border-stone-200" x-text="(k.cab||['Data','Soma de peso','Veíc.'])[2]"></th></tr></thead><tbody><template x-for="l in k.linhas" :key="k.titulo+l.l+(l.g?'g':'')"><tr :class="l.g?'bg-sky-200 font-bold':''"><td class="p-0.5 border border-stone-200" :class="l.g?'':'text-center'" x-text="l.l"></td><td class="p-0.5 border border-stone-200 text-right" x-text="l.p"></td><td class="p-0.5 border border-stone-200 text-right" x-text="l.v"></td></tr></template></tbody></table></div></template>
         </div>
       </template>
     </div>
@@ -197,7 +198,7 @@
   </section>
 
   <!-- ================= PROGRAMAÇÃO ================= -->
-  <section x-show="tab==='prog'" class="space-y-4">
+  <section x-show="tab==='prog'" class="space-y-4" x-init="progDestLoad()">
     <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm flex flex-wrap items-center gap-3">
       <button @click="prevWeek()" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 rounded-lg font-bold transition"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
       <select x-model.number="weekSel" @change="selectedWeek=weeksList[weekSel]" class="px-3 py-2 border border-stone-300 rounded-lg text-sm font-semibold bg-white min-w-[19rem]">
@@ -207,6 +208,7 @@
       </select>
       <button @click="nextWeek()" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 rounded-lg font-bold transition"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
       <button @click="goToday()" class="px-3 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-semibold transition">Semana atual</button>
+      <button @click="progPaleta=!progPaleta;if(!progPaleta)progPincel=null" class="px-3 py-2 rounded-lg text-xs font-semibold transition" :class="progPaleta?'bg-fuchsia-600 text-white':'bg-fuchsia-50 text-fuchsia-700 hover:bg-fuchsia-100'" title="Destacar uma linha da Programação com cor">🖍 Destacar linha</button>
       <div class="ml-auto text-right">
         <p class="text-xs text-stone-500"><span x-text="diasF.length"></span> dias na semana</p>
         <p class="text-[11px] text-stone-400">Clique nas células brancas para editar</p>
@@ -267,6 +269,15 @@
       </div>
     </div>
 
+    <div x-show="progPaleta" x-cloak @keydown.ctrl.z.window="if(progPaleta&&progDestHist.length&&!['INPUT','TEXTAREA'].includes($event.target.tagName)){$event.preventDefault();progDesfazer()}" class="bg-white rounded-xl border border-fuchsia-300 px-4 py-2.5 shadow-sm flex flex-wrap items-center gap-2 text-xs">
+      <span class="font-bold text-fuchsia-800">Escolha a cor e clique no nome da linha:</span>
+      <template x-for="c in simCores" :key="'pdc'+c"><button @click="progPincel=c" class="w-7 h-7 rounded-full border-2 transition" :class="progPincel===c?'border-stone-800 scale-110':'border-white shadow'" :style="'background:'+c" :title="'Pintar com '+c"></button></template>
+      <button @click="progPincel=''" class="px-2.5 py-1.5 rounded-md font-semibold border transition" :class="progPincel===''?'bg-stone-800 text-white border-stone-800':'bg-white text-stone-600 border-stone-300 hover:bg-stone-100'" title="Tira o destaque da linha clicada">Sem cor</button>
+      <button @click="progDesfazer()" :disabled="!progDestHist.length" class="ml-auto px-3 py-1.5 rounded-md bg-fuchsia-100 hover:bg-fuchsia-200 text-fuchsia-800 font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed" title="Desfaz o último destaque (Ctrl+Z)">↶ Desfazer</button>
+      <button @click="progLimparDest()" class="px-2.5 py-1.5 rounded-md bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold transition">Limpar todos</button>
+      <button @click="progPaleta=false;progPincel=null" class="px-2.5 py-1.5 rounded-md bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-semibold transition">Concluir</button>
+    </div>
+
     <div class="bg-white rounded-xl border border-stone-200 shadow-sm scroll-prog">
       <table class="border-collapse tbl-prog">
         <thead class="sticky top-0 z-10">
@@ -292,10 +303,10 @@
         <tbody class="text-xs">
           <template x-for="row in progRows()" :key="row.id">
               <tr :class="row.slot===4?'sep-prod':''">
-                <td class="sticky-col p-2 font-semibold" :class="[row.txt||'text-stone-700',row.hex?'font-extrabold':'']" :style="row.hex?'background:'+row.hex:''" x-text="row.label"></td>
-                <td class="sticky-col2 p-2 text-[10px] text-stone-400" :style="row.hex?'background:'+row.hex:''" x-text="row.unit"></td>
+                <td class="sticky-col p-2 font-semibold" :class="[row.txt||'text-stone-700',row.hex||progDest[row.id]?'font-extrabold':'',progPincel!==null?'cursor-pointer':'']" :style="progBg(row,null)" @click="progPintar(row.id)" x-text="row.label"></td>
+                <td class="sticky-col2 p-2 text-[10px] text-stone-400" :style="progBg(row,null)" @click="progPintar(row.id)" x-text="row.unit"></td>
                 <template x-for="(i,j) in diasF" :key="row.id+i">
-                  <td class="cell" :class="[colCls(dias[i].iso),colEnt(dias[i].iso)]" :style="row.hex&&dias[i].iso!==todayISO?'background:'+row.hex:''">
+                  <td class="cell" :class="[colCls(dias[i].iso),colEnt(dias[i].iso)]" :style="progBg(row,dias[i].iso)">
                     <template x-if="row.slot===4">
                       <input type="number" step="any" class="inp2" :class="isManual(i,row.p)?'':'auto'" :value="estShow(i,row.p)" :title="estTitle((row.p==='D'?rD:rP)[i])" @change="setEst(i,row.p,$event)">
                     </template>
@@ -774,7 +785,7 @@ function sys(){
   const isoOf=dt=>dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());
   const memo={ver:-1,fk:'',D:null,P:null,F:null,Df:null,Pf:null,pr:null};
   return {
-    cloud:false, simOv:{}, simOvO:{}, simCor:{}, simCorO:{}, simPincel:null, simCorHist:[], simPaleta:false, simUn:'salobo', simCores:['#FDE047','#86EFAC','#93C5FD','#FDBA74','#F9A8D4','#FCA5A5','#C4B5FD','#D1D5DB'], simOcSem:[], simOculto:[], _simVer:0, asnTr:'transul', asnMat:'Denso', unid:'salobo', _salRef:null, _sosRef:null, _salSnap:null, _sosSnap:null, _fromSos:false, imp:null, impBusy:false, coletas:[], colSel:{}, colOrd:'asc', colCol:'ini', colPesoFixo:47, colFile:'', colAt:'', colBusy:false, colSem:'todas', colMat:'todos', colSt:'todos', colMsg:'', _ver:0, filtroSemana:'todas', novoRole:'ver', emailMsg:'', novoEmail:'', emailRole:'ver', emailErr:'', myEmail:null, roPlat:false, roAcl:false, isAdm:false, uid:null, userNs:null, aclDoc:null, acl:{padrao:'editar',ver:[],editar:[],emails:[]}, aclOpen:false, addOpen:false, visitantes:[], busca:[], buscaQ:'', perfis:{}, shareOpen:false, shareLink:'https://claude.ai/artifact/Bir95QUBmuMF5mXmPcoYHs', tab:'painel', novoDia:'', novoDe:'', novoAte:'', toast:'', charts:{},
+    cloud:false, progDestAll:{}, progDestHist:[], progPaleta:false, progPincel:null, simOv:{}, simOvO:{}, simCor:{}, simCorO:{}, simPincel:null, simCorHist:[], simPaleta:false, simUn:'salobo', simCores:['#FDE047','#86EFAC','#93C5FD','#FDBA74','#F9A8D4','#FCA5A5','#C4B5FD','#D1D5DB'], simOcSem:[], simOculto:[], _simVer:0, asnTr:'transul', asnMat:'Denso', unid:'salobo', _salRef:null, _sosRef:null, _salSnap:null, _sosSnap:null, _fromSos:false, imp:null, impBusy:false, coletas:[], colSel:{}, colOrd:'asc', colCol:'ini', colPesoFixo:47, colFile:'', colAt:'', colBusy:false, colSem:'todas', colMat:'todos', colSt:'todos', colMsg:'', _ver:0, filtroSemana:'todas', novoRole:'ver', emailMsg:'', novoEmail:'', emailRole:'ver', emailErr:'', myEmail:null, roPlat:false, roAcl:false, isAdm:false, uid:null, userNs:null, aclDoc:null, acl:{padrao:'editar',ver:[],editar:[],emails:[]}, aclOpen:false, addOpen:false, visitantes:[], busca:[], buscaQ:'', perfis:{}, shareOpen:false, shareLink:'https://claude.ai/artifact/Bir95QUBmuMF5mXmPcoYHs', tab:'painel', novoDia:'', novoDe:'', novoAte:'', toast:'', charts:{},
     cfg:{eiD:546.12,eiP:236,limD:580,limP:227,cap:47,alerta:140,alertaMat:120},
     dias:[],
     selectedWeek:'', weekSel:0, ref:null, pend:{}, cfgDirty:false, syncTxt:'Carregando…', _seq:0, _cseq:0, _saving:false,
@@ -1044,19 +1055,31 @@ function sys(){
     vei(v){const cap=+this.cfg.cap||47;return has(v)&&+v>0?Math.ceil(+v/cap-1e-9):0;},
     /* PROGRAMADO A RECEBER: soma da Entrega Planejada (Programação) de todas as colunas em que a Entrega Executada ainda não foi preenchida */
     progReceber(p){let t=0,v=0;const ds=[];for(let i=0;i<this.dias.length;i++){const a=this.dias[i][p];if(has(a[2])&&!has(a[3])){t+=+a[2];v+=this.vei(a[2]);if(+a[2]>0)ds.push(this.addDays(this.dias[i].iso,7));}}return {t:+t.toFixed(1),v,ds};},
+    /* PROGRAMADO A RECEBER (Salobo): IGUAL à tabela dinâmica de Coletas agendadas (mesma base, mesmos filtros): soma de peso e de veículos do material, por data */
+    colReceber(p){if(this.unid!=='salobo'||!this.coletas.length)return null;
+      const mt=p==='D'?'denso':'poroso',linhas=[];let t=0,v=0;
+      this.colPivotFila.forEach(a=>{if(this.colNm(a.fila).indexOf(mt)<0)return;t+=a.p;v+=a.v;
+        linhas.push({g:true,l:a.fila,p:this.colPeso2(a.p),v:a.v});
+        a.datas.forEach(d=>linhas.push({g:false,l:d.iso?this.fmtDateBR(d.iso):'(sem data)',p:this.colPeso2(d.p),v:d.v}));});
+      return {t,v,ds:[],fonte:'coletas',linhas};},
     /* EM TRÂNSITO: Entrega Executada preenchida das colunas com data de entrega a partir de amanhã até a última data preenchida (planilha): soma da Entrega Executada das colunas com data de entrega > hoje; veículos = ROUND(peso ÷ capacidade) */
-    emTransito(p){let t=0;const ds=[];this.dias.forEach(d=>{const x=d[p][3];if(has(x)&&this.addDays(d.iso,7)>this.todayISO){t+=+x;ds.push(this.addDays(d.iso,7));}});const cap=+this.cfg.cap||47;return {t:+t.toFixed(1),v:Math.round(t/cap),ds};},
+    emTransito(p){
+      const T=this.cfg.transito;
+      if(T&&T.cargas){let t=0,v=0;const ds=[],lin={};T.cargas.forEach(g=>{if(g.p!==p)return;if(!T.desc&&this.addDays(g.d,7)<=this.todayISO)return;t+=+g.q;v++;ds.push(g.d);const o=lin[g.d]||(lin[g.d]={q:0,v:0});o.q+=+g.q;o.v++;});
+        return {t:+t.toFixed(1),v,ds,fonte:'planilha',col:true,linhas:Object.keys(lin).sort().map(d=>({l:this.fmtDateBR(d),p:this.colPeso2(lin[d].q),v:lin[d].v}))};}
+      if(T&&T.m){let t=0,v=0;const ds=[];Object.keys(T.m).forEach(iso=>{const e=this.addDays(iso,7),x=T.m[iso]&&T.m[iso][p];if(x!=null&&e>this.todayISO){t+=+x;v+=(T.v&&T.v[iso]&&T.v[iso][p])||0;ds.push(e);}});return {t:+t.toFixed(1),v,ds,fonte:'planilha'};}
+      let t=0;const ds=[];this.dias.forEach(d=>{const x=d[p][3];if(has(x)&&this.addDays(d.iso,7)>this.todayISO){t+=+x;ds.push(this.addDays(d.iso,7));}});const cap=+this.cfg.cap||47;return {t:+t.toFixed(1),v:Math.round(t/cap),ds};},
     kpis(){
       const mD=this.media7(this.rD), mP=this.media7(this.rP);
       const l=this.limAlerta,cr=(v,b)=>v!=null&&v>l?'text-red-600':b;
       const vtxt=n=>n+(n===1?' veículo':' veículos');
-      const dtxt=(ds,ini)=>{ds=[...new Set(ds)].sort();if(!ds.length)return '';const f=x=>this.fmtDateBR(x).slice(0,5),a=ini||ds[0],b=ds[ds.length-1];return a>=b?'entrega '+f(b):'entrega de '+f(a)+' a '+f(b);};
+      const dtxt=(ds,ini,pre)=>{pre=pre||'entrega';ds=[...new Set(ds)].sort();if(!ds.length)return '';const f=x=>this.fmtDateBR(x).slice(0,5),a=ini||ds[0],b=ds[ds.length-1];return a>=b?pre+' '+f(b):pre+' de '+f(a)+' a '+f(b);};
       const cfg=[['D','Denso',mD,this.rD,'text-emerald-700','bg-emerald-100','text-emerald-700'],['P','Poroso',mP,this.rP,'text-orange-600','bg-orange-100','text-orange-600']];
       const k=[];
       cfg.forEach(([p,nome,m,R,cor,ib,ic])=>{
-        const pr=this.progReceber(p), tr=this.emTransito(p);
-        k.push({titulo:'PROGRAMADO A RECEBER — '+nome,valor:this.fmt(pr.t)+' t',sub:dtxt(pr.ds),icone:'calendar-days',cor:'text-violet-600',ib:'bg-violet-100',ic:'text-violet-600'});
-        k.push({titulo:'EM TRÂNSITO — '+nome,valor:this.fmt(tr.t)+' t',sub:dtxt(tr.ds,this.addDays(this.todayISO,1)),icone:'truck',cor:'text-sky-600',ib:'bg-sky-100',ic:'text-sky-600'});
+        const pc=this.colReceber(p),pr=pc||this.progReceber(p),tr=this.emTransito(p),jn=(...a)=>a.filter(Boolean).join(' · ');
+        k.push({titulo:'PROGRAMADO A RECEBER — '+nome,valor:pc?(pc.linhas.length?'':'0,00 t'):this.fmt(pr.t)+' t',sub:pc?'':dtxt(pr.ds),linhas:pc?pc.linhas:null,cab:pc?['Agendados/Confirmados','Soma de peso','Soma de veículos']:null,icone:'calendar-days',cor:'text-violet-600',ib:'bg-violet-100',ic:'text-violet-600'});
+        k.push({titulo:'EM TRÂNSITO — '+nome,valor:(tr.col?this.colPeso2(tr.t):this.fmt(tr.t))+' t',sub:tr.col?vtxt(tr.v):(tr.fonte==='planilha'?jn(vtxt(tr.v),dtxt(tr.ds,this.addDays(this.todayISO,1))):dtxt(tr.ds,this.addDays(this.todayISO,1))),linhas:tr.col?tr.linhas:null,icone:'truck',cor:'text-sky-600',ib:'bg-sky-100',ic:'text-sky-600'});
       });
       return k;
     },
@@ -1066,6 +1089,15 @@ function sys(){
     progFin(i){return this.dias[i]?this.diaFase(i)==='FINALIZADA':false;},
     entFin(i){const t=this.dias.findIndex(d=>d.iso===this.addDays(this.dias[i].iso,7));return t>=0?this.diaFase(t):'';},
     /* linhas da Programação: definição estática; os valores são lidos direto dos getters (rD/rP) em cada célula, para atualizar na hora */
+    /* destaque de linha na Programação (por unidade, guardado neste navegador) */
+    progDestLoad(){try{const o=JSON.parse(localStorage.getItem('nitrato-prog-dest-v1'));if(o&&typeof o==='object')this.progDestAll=o;}catch(e){}},
+    progDestSave(){try{localStorage.setItem('nitrato-prog-dest-v1',JSON.stringify(this.progDestAll));}catch(e){}},
+    get progDest(){return this.progDestAll[this.unid]||{};},
+    progBg(row,iso){const c=this.progDest[row.id];if(c)return iso&&iso===this.todayISO?'':'background:'+c;return row.hex&&!(iso&&iso===this.todayISO)?'background:'+row.hex:'';},
+    progSnap(){this.progDestHist.push(JSON.stringify(this.progDestAll));if(this.progDestHist.length>100)this.progDestHist.shift();},
+    progPintar(id){if(this.progPincel===null)return;this.progSnap();const u=this.unid,m={...(this.progDestAll[u]||{})};if(this.progPincel==='')delete m[id];else m[id]=this.progPincel;this.progDestAll={...this.progDestAll,[u]:m};this.progDestSave();},
+    progDesfazer(){const h=this.progDestHist.pop();if(!h){this.msg('Nada para desfazer');return;}this.progDestAll=JSON.parse(h);this.progDestSave();},
+    progLimparDest(){if(!Object.keys(this.progDest).length)return;if(!confirm('Tirar o destaque de todas as linhas da Programação?'))return;this.progSnap();this.progDestAll={...this.progDestAll,[this.unid]:{}};this.progDestSave();},
     progRows(){return memo.pr||(memo.pr=this._progRowsBuild());},
     _progRowsBuild(){
       const C={cp:{hex:'#fecdd3',txt:'text-rose-800',pl:'plan-r'},ep:{hex:'#ddd6fe',txt:'text-violet-800',pl:'plan-v'}};
@@ -1231,8 +1263,11 @@ function sys(){
       try{
         let X;try{X=await this.carregarSheetJS();}catch(e){this.imp={ok:false,titulo:'Não foi possível carregar o leitor de planilhas.',linhas:['Confira a conexão com a internet e tente de novo.']};return;}
         const buf=await f.arrayBuffer();
-        let wb;try{wb=X.read(buf,{type:'array',sheets:['ESTOQUES','CONSUMO','FILA','CARREGAMENTO DE MATERIAL']});}catch(e){this.imp={ok:false,titulo:'Não consegui abrir esse arquivo.',linhas:['Use a planilha Programação_Nitrato (.xlsm ou .xlsx).']};return;}
+        let nomes=[];try{nomes=X.read(buf,{type:'array',bookSheets:true}).SheetNames||[];}catch(e){}
+        const abasDesc=nomes.filter(n=>/descarga/i.test(String(n)));
+        let wb;try{wb=X.read(buf,{type:'array',sheets:['ESTOQUES','CONSUMO','FILA','CARREGAMENTO DE MATERIAL'].concat(abasDesc)});}catch(e){this.imp={ok:false,titulo:'Não consegui abrir esse arquivo.',linhas:['Use a planilha Programação_Nitrato (.xlsm ou .xlsx).']};return;}
         const S={};['ESTOQUES','CONSUMO','FILA','CARREGAMENTO DE MATERIAL'].forEach(n=>{const k=wb.SheetNames.find(x=>String(x).trim().toUpperCase()===n);if(k&&wb.Sheets[k])S[n]=X.utils.sheet_to_json(wb.Sheets[k],{header:1,raw:true,defval:null});});
+        const DSrows=abasDesc.map(n=>wb.Sheets[n]?X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}):null).filter(Boolean);
         const R=this.lerPlanilha(S,this.todayISO,this.unid);
         if(R.erros.length){this.imp={ok:false,titulo:'Planilha não preenchida.',linhas:R.erros.map(x=>'• '+x)};return;}
         const dm=iso=>this.fmtDateBR(iso).slice(0,5),L=[];
@@ -1246,11 +1281,18 @@ function sys(){
         if(!S['CARREGAMENTO DE MATERIAL'])L.push('Entrega executada: aba CARREGAMENTO DE MATERIAL não encontrada (nada alterado).');
         else{const CR=this.lerCarregamento(S['CARREGAMENTO DE MATERIAL'],this.unid);
           if(!CR)L.push('Entrega executada: aba CARREGAMENTO DE MATERIAL sem as colunas Data/Material/Quantidade (nada alterado).');
-          else{let a2=0,m2=0,e0='',e1='';
+          else{
+            /* EM TRÂNSITO vem direto da aba CARREGAMENTO DE MATERIAL; sai do trânsito quando a ASN aparece na aba DESCARGA (ou a linha tem a coluna de descarga preenchida) */
+            const corte=this.addDays(this.todayISO,-30),DS=this.lerDescarga(DSrows),temDesc=!!DS||CR.temColDesc;
+            const abertas=CR.cargas.filter(g=>g.d>=corte&&!g.x&&!(DS&&g.a&&DS.set.has(g.a.toUpperCase())));
+            this.cfg.transito={at:this.todayISO,file:f.name,desc:temDesc,cargas:abertas.map(g=>({d:g.d,p:g.p,q:g.q,a:g.a}))};
+            L.push(DS?('Aba DESCARGA: '+DS.n+' ASN já descarregadas; '+(CR.cargas.filter(g=>g.d>=corte).length-abertas.length)+' carga(s) saíram do trânsito.'):(CR.temColDesc?'Descarga: usei a coluna de descarga da própria aba CARREGAMENTO DE MATERIAL.':'Aba DESCARGA (com coluna ASN) não encontrada: considerei em trânsito as cargas com entrega (coleta + 7 dias) depois de hoje.'));
+            let a2=0,m2=0,e0='',e1='';
             this.dias.forEach((d,i)=>{const c=CR.m[d.iso];if(!c)return;let ch=false,tem=false;
               ['D','P'].forEach(p=>{if(c[p]==null)return;tem=true;const v=arred(c[p]);if(d[p][3]!==v){d[p][3]=v;ch=true;}});
               if(tem){a2++;if(!e0||d.iso<e0)e0=d.iso;if(!e1||d.iso>e1)e1=d.iso;}if(ch){m2++;this.persist(i);}});
             L.push(a2?('Entrega executada (aba CARREGAMENTO DE MATERIAL): '+a2+' dia(s) de coleta encontrados na programação, de '+dm(e0)+' a '+dm(e1)+'; '+m2+' atualizado(s).'):'Entrega executada: nenhuma Data Coleta da aba CARREGAMENTO DE MATERIAL coincide com a programação.');
+            {const tD=this.emTransito('D'),tP=this.emTransito('P');L.push('Em trânsito (aba CARREGAMENTO DE MATERIAL): Denso '+this.fmt(tD.t)+' t ('+tD.v+' veíc.) · Poroso '+this.fmt(tP.t)+' t ('+tP.v+' veíc.).');}
             if(CR.semQtd)L.push('Obs.: '+CR.semQtd+' linha(s) de '+this.unNome+' sem quantidade válida (ex.: #REF!) foram ignoradas.');}}
         /* 2) SALDO DO DIA = estoque do dia (aba ESTOQUES) + fila de hoje (aba FILA) */
         const h=this.dias.findIndex(d=>this.addDays(d.iso,7)===this.todayISO);let chE=false;
@@ -1287,18 +1329,25 @@ function sys(){
         m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(m)return(m[3].length===2?'20'+m[3]:m[3])+'-'+pad(m[2])+'-'+pad(m[1]);return null;};
       let c=null;
       for(let r=0;r<Math.min(rows.length,10)&&!c;r++){const h=(rows[r]||[]).map(nm);
-        const di=h.findIndex(x=>x.indexOf('data')===0),mi=h.findIndex(x=>x==='material'),ui=h.findIndex(x=>x==='unidade'),qi=h.findIndex(x=>x.indexOf('quantidade')>=0),ai=h.findIndex(x=>x.indexOf('asn')>=0);
-        if(di>=0&&mi>=0&&qi>=0)c={r,di,mi,ui,qi,ai};}
+        const di=h.findIndex(x=>x.indexOf('data')===0&&x.indexOf('descarga')<0),dsi=h.findIndex(x=>x.indexOf('descarga')>=0),mi=h.findIndex(x=>x==='material'),ui=h.findIndex(x=>x==='unidade'),qi=h.findIndex(x=>x.indexOf('quantidade')>=0),ai=h.findIndex(x=>x.indexOf('asn')>=0);
+        if(di>=0&&mi>=0&&qi>=0)c={r,di,mi,ui,qi,ai,dsi};}
       if(!c)return null;
-      const m={},seen=new Set();let n=0,semQtd=0;
+      const m={},vc={},cargas=[],seen=new Set();let n=0,semQtd=0;const vazio=v=>v==null||v===''||v===0||v===false||String(v).trim()==='-';
       for(let r=c.r+1;r<rows.length;r++){const x=rows[r];if(!x)continue;const d=dia(x[c.di]);if(!d)continue;
         if((c.ui>=0?nm(x[c.ui]):'salobo')!==un)continue;
         const mt=nm(x[c.mi]),p=mt.indexOf('denso')>=0?'D':mt.indexOf('poroso')>=0?'P':null;if(!p)continue;
         if(c.ai>=0){const a=String(x[c.ai]==null?'':x[c.ai]).trim();if(a){if(seen.has(a))continue;seen.add(a);}}
         const q=num(x[c.qi]);if(q==null){semQtd++;continue;}
-        const o=m[d]||(m[d]={});o[p]=(o[p]||0)+q;n++;}
-      return{m,n,semQtd};
+        const o=m[d]||(m[d]={});o[p]=(o[p]||0)+q;const w=vc[d]||(vc[d]={});w[p]=(w[p]||0)+1;n++;
+        cargas.push({d,p,q,a:c.ai>=0&&x[c.ai]!=null?String(x[c.ai]).trim():'',x:c.dsi>=0&&!vazio(x[c.dsi])});}
+      return{m,v:vc,cargas,temColDesc:c.dsi>=0,n,semQtd};
     },
+    /* aba DESCARGA: ASN das cargas que já foram descarregadas (qualquer aba cujo nome tenha "descarga" e tenha coluna ASN) */
+    lerDescarga(listas){const set=new Set();let achou=false;
+      (listas||[]).forEach(rows=>{for(let r=0;r<Math.min(rows.length,15);r++){const h=(rows[r]||[]).map(t=>String(t==null?'':t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase());
+        const ai=h.findIndex(x=>x.indexOf('asn')>=0);if(ai<0)continue;achou=true;
+        for(let i=r+1;i<rows.length;i++){const x=rows[i];if(!x||x[ai]==null)continue;const a=String(x[ai]).trim().toUpperCase();if(a&&a!=='-')set.add(a);}break;}});
+      return achou?{set,n:set.size}:null;},
     /* ================= COLETAS AGENDADAS ================= */
     colNm(t){return String(t==null?'':t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();},
     colNum(v){if(v==null||v==='')return null;if(typeof v==='number')return isFinite(v)?v:null;let t=String(v).trim().replace(/\s/g,'');if(!t||t==='-')return null;
@@ -1861,7 +1910,7 @@ function sys(){
         // linhas
         let r=4;
         this.progRows().forEach(row=>{
-          const hx=row.hex?row.hex.replace('#',''):null,lab=ws.getCell(r,1),un=ws.getCell(r,2);
+          const hx=this.progDest[row.id]?this.progDest[row.id].replace('#',''):(row.hex?row.hex.replace('#',''):null),lab=ws.getCell(r,1),un=ws.getCell(r,2);
           lab.value=row.label;lab.font={bold:true,color:{argb:argb(cor[row.txt]||'44403C')}};un.value=row.unit;un.font={size:9,color:{argb:'FFA8A29E'}};
           [lab,un].forEach(c=>{c.border=bd;if(hx)c.fill=fill(hx);});
           if(row.slot===4){[1,2].forEach(k=>{const c=ws.getCell(r,k);c.border={...bd,top:{style:'medium',color:{argb:'FF78716C'}}};});}
