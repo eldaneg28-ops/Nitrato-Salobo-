@@ -559,6 +559,7 @@
       <button @click="nextWeek()" class="px-3 py-2 border border-stone-300 rounded-lg hover:bg-stone-50 text-sm font-semibold">›</button>
       <div class="ml-auto flex flex-wrap gap-2">
         <button @click="copiarEmail()" class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg flex items-center gap-1.5 text-sm font-semibold transition" title="Copia o texto e a tabela desta mina para colar no corpo do e-mail" ><svg class="ic"><use href="#i-mail"/></svg>Copiar para e-mail</button>
+        <button @click="demRestaurar()" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg text-sm font-semibold transition" title="Volta a divisão automática (70% Transul / 30% FAM) nos dias que você digitou">↺ Divisão automática</button>
         <button @click="exportDemanda()" class="px-3 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg flex items-center gap-1.5 text-sm font-semibold transition"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Exportar Excel</button>
       </div>
     </div>
@@ -581,13 +582,19 @@
             <tr :class="r.g?'sep-prod':''">
               <td class="p-2 font-bold text-white bg-teal-700 whitespace-nowrap" x-text="r.g"></td>
               <td class="p-2 font-semibold text-stone-700 whitespace-nowrap" x-text="r.l"></td>
-              <template x-for="(v,j) in r.v" :key="j"><td class="p-2 text-right" x-text="v?fmt(v):'-'"></td></template>
+              <template x-for="(v,j) in r.v" :key="j">
+                <td class="text-right" :class="r.k?'p-0':'p-2'">
+                  <template x-if="!r.k"><span x-text="v?fmt(v):'-'"></span></template>
+                  <template x-if="r.k"><input type="text" size="1" inputmode="numeric" placeholder="-" :value="v||''" @change="demEdit(demanda.dias[j].iso,r.k,$event)" class="w-full min-w-[3.5rem] h-9 px-2 text-right bg-sky-50 hover:bg-sky-100 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400" :class="r.o&&r.o[j]?'font-bold text-sky-700':'text-stone-700'" title="Editável: digite a quantidade de veículos desta transportadora"></template>
+                </td>
+              </template>
               <td class="p-2 text-right font-bold bg-stone-50" x-text="fmt(r.t)"></td>
             </tr>
           </template>
         </tbody>
       </table>
     </div>
+    <p class="text-xs text-sky-700 px-1 font-semibold">As células azuis das transportadoras (Transul/FAM, Denso e Poroso) são editáveis: ao digitar uma, a outra transportadora completa o total de veículos do dia. Em negrito = valor digitado. O Excel, o e-mail e o Criar ASN usam esses valores.</p>
     <p class="text-xs text-stone-500 px-1" x-text="unid==='sossego'?'Os veículos vêm da Entrega Planejada da Programação, com 47 t por veículo. Na planilha, as toneladas usam 50 t por veículo. No Sossego todo o volume é da Transul.':'Os veículos vêm da Entrega Planejada da Programação, com 47 t por veículo. Na planilha, as toneladas usam 50 t por veículo. Transul carrega 70% e FAM 30% do total semanal de veículos de Salobo, arredondado e distribuído nos dias.'">Os veículos vêm da Entrega Planejada da Programação, com 47 t por veículo. Na planilha, as toneladas usam 50 t por veículo. Transul carrega 70% e FAM 30% do total semanal de veículos de Salobo, arredondado e distribuído nos dias.</p>
     <details class="bg-white rounded-xl border border-stone-200 shadow-sm">
       <summary class="px-4 py-3 cursor-pointer text-sm font-semibold text-stone-700 select-none">Pré-visualização do e-mail (<span x-text="unNome"></span>) — é isto que o botão <b>Copiar para e-mail</b> copia</summary>
@@ -1500,10 +1507,23 @@ function sys(){
       [...it].sort((a,b)=>b.fr-a.fr||a.o-b.o).forEach(x=>{if(r>0&&x.v>0&&x.fr>1e-6){x.b++;r--;}});
       it.forEach(x=>{if(x.p==='D'){x.d.tD=x.b;x.d.fD=x.v-x.b;}else{x.d.tP=x.b;x.d.fP=x.v-x.b;}});
       }
-      const R=(g,l,f)=>({g,l,v:dias.map(f)});
+      /* valores digitados na tabela das transportadoras (cfg.demOv[data] = {tD,fD,tP,fP}); se só uma transportadora foi digitada, a outra completa o total do dia */
+      const ov=this.cfg.demOv||{};
+      dias.forEach(d=>{const o=ov[d.iso];if(!o)return;
+        [['vD','tD','fD'],['vP','tP','fP']].forEach(([v,t,f])=>{const a=o[t],b=o[f];if(a==null&&b==null)return;
+          if(b==null){d[t]=a;d[f]=so?0:Math.max(0,d[v]-a);}else if(a==null){d[f]=b;d[t]=Math.max(0,d[v]-b);}else{d[t]=a;d[f]=b;}});});
+      const R=(g,l,f,k)=>({g,l,k,v:dias.map(f),o:k?dias.map(d=>(ov[d.iso]||{})[k]!=null):null});
       const rows=[R(this.unNome,'Denso (ton aprox.)',d=>d.vD*50),R('','Poroso (ton aprox.)',d=>d.vP*50),R('','Denso (Qtd veículos)',d=>d.vD),R('','Poroso (Qtd veículos)',d=>d.vP),
-        ...(so?[R('TRANSUL','Denso',d=>d.tD),R('','Poroso',d=>d.tP)]:[R('TRANSUL 70%','Denso',d=>d.tD),R('','Poroso',d=>d.tP),R('FAM 30%','Denso',d=>d.fD),R('','Poroso',d=>d.fP)])];
+        ...(so?[R('TRANSUL','Denso',d=>d.tD,'tD'),R('','Poroso',d=>d.tP,'tP')]:[R('TRANSUL 70%','Denso',d=>d.tD,'tD'),R('','Poroso',d=>d.tP,'tP'),R('FAM 30%','Denso',d=>d.fD,'fD'),R('','Poroso',d=>d.fP,'fP')])];
       rows.forEach(r=>{r.t=r.v.reduce((a,b)=>a+b,0);});return {dias,rows};},
+    /* edição da tabela das transportadoras (Demanda de nitrato) */
+    demEdit(iso,k,e){const raw=String(e.target.value).trim().replace(',','.'),dm=this.demanda,j=dm.dias.findIndex(d=>d.iso===iso),cur=dm.rows.find(r=>r.k===k),volta=()=>{e.target.value=cur&&cur.v[j]?cur.v[j]:'';};
+      const o={...(this.cfg.demOv||{})},c={...(o[iso]||{})};
+      if(raw===''){delete c[k];}
+      else{const n=Math.round(parseFloat(raw));if(isNaN(n)||n<0){this.msg('Digite a quantidade de veículos (número inteiro).');volta();return;}c[k]=n;}
+      if(Object.keys(c).length)o[iso]=c;else delete o[iso];this.cfg.demOv=o;this.persistCfg();},
+    demRestaurar(){const s=this.selectedWeek;if(!s)return;const o={...(this.cfg.demOv||{})};let n=0;for(let k=0;k<7;k++){const iso=this.addDays(s,k);if(o[iso]){delete o[iso];n++;}}
+      if(!n){this.msg('Nada digitado nesta semana.');return;}this.cfg.demOv=o;this.persistCfg();},
     /* ================= E-MAIL DA DEMANDA (Salobo + Sossego) ================= */
     /* dias de uma unidade, mesmo quando ela não é a que está aberta (usa o último dado sincronizado) */
     diasUn(u){if(u===this.unid)return this.dias;
@@ -1883,7 +1903,9 @@ function sys(){
           w2.getCell(c+'2').value=dts[k];w2.getCell(c+'3').value=d.vD||null;w2.getCell(c+'4').value=d.vP||null;
           w2.getCell(c+'10').value=d.vD?d.tD:null;w2.getCell(c+'11').value=d.vP?d.tP:null;
           if(this.unid==='sossego'){w2.getCell(c+'17').value=null;w2.getCell(c+'18').value=null;}
-          else{w2.getCell(c+'17').value={formula:'IF('+c+'3=0,"",'+c+'3-'+c+'10)'};w2.getCell(c+'18').value={formula:'IF('+c+'4=0,"",'+c+'4-'+c+'11)'};}});
+          else{const ovd=(this.cfg.demOv||{})[d.iso]||{};
+            w2.getCell(c+'17').value=ovd.fD!=null?(d.vD?d.fD:null):{formula:'IF('+c+'3=0,"",'+c+'3-'+c+'10)'};
+            w2.getCell(c+'18').value=ovd.fP!=null?(d.vP?d.fP:null):{formula:'IF('+c+'4=0,"",'+c+'4-'+c+'11)'};}});
         wb.calcProperties=Object.assign(wb.calcProperties||{},{fullCalcOnLoad:true});
         const buf=await wb.xlsx.writeBuffer();
         await this.baixar(buf,'Demanda de nitrato.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
