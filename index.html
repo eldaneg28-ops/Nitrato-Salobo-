@@ -47,6 +47,10 @@
   tbody .col-ent{background:#e0f2fe!important}
   thead th.hd1.col-ent{background:#bae6fd!important;color:#0c4a6e!important;border-top:3px solid #0284c7!important}
   thead th.hd2.col-ent{background:#0284c7!important;color:#fff!important;border-bottom:3px solid #0284c7!important}
+  /* dia 07 de todo mês: NÃO programar coleta -> coluna inteira em vermelho */
+  tbody .col-d7{background:#fecaca!important}
+  .col-d7{border-left:2px solid #b91c1c!important;border-right:2px solid #b91c1c!important}
+  thead th.hd1.col-d7,thead th.hd2.col-d7{background:#dc2626!important;color:#fff!important}
   thead th.hd2{background:#ffedd5!important;color:#7c2d12!important;border:1px solid #fdba74;text-align:center}
 </style>
 </head>
@@ -278,6 +282,11 @@
       <button @click="progPaleta=false;progPincel=null" class="px-2.5 py-1.5 rounded-md bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-semibold transition">Concluir</button>
     </div>
 
+    <div x-show="d7Semana.length" x-cloak class="bg-red-50 border-2 border-red-500 text-red-800 rounded-xl px-4 py-3 flex items-center gap-3 shadow-sm">
+      <span class="text-xl leading-none">⚠️</span>
+      <p class="text-sm font-bold">Dia <span x-text="d7Semana.map(x=>fmtDateBR(x).slice(0,5)+' ('+dowShort(x)+')').join(' e ')"></span> — Não realizar programação de coleta.</p>
+    </div>
+
     <div class="bg-white rounded-xl border border-stone-200 shadow-sm scroll-prog">
       <table class="border-collapse tbl-prog">
         <thead class="sticky top-0 z-10">
@@ -286,7 +295,7 @@
             <th class="sticky-col2 px-1 py-0.5" style="background:#bbf7d0;border:1px solid #86efac"></th>
             <template x-for="i in diasF" :key="'h'+i">
               <th class="hd1 px-1 py-0.5 min-w-[4.6rem] whitespace-nowrap text-xs leading-tight" :class="[colCls(dias[i].iso),colEnt(dias[i].iso)]">
-                <span class="font-bold" x-text="dmShort(dias[i].iso)"></span> <span class="font-semibold" x-text="dowShort(dias[i].iso)"></span><span x-show="progFin(i)" class="block mx-auto mt-0.5 w-fit text-[9px] font-bold bg-green-700 text-white px-1.5 py-0.5 rounded-full">FINALIZADO</span>
+                <span class="font-bold" x-text="dmShort(dias[i].iso)"></span> <span class="font-semibold" x-text="dowShort(dias[i].iso)"></span><span x-show="progFin(i)" class="block mx-auto mt-0.5 w-fit text-[9px] font-bold bg-green-700 text-white px-1.5 py-0.5 rounded-full">FINALIZADO</span><span x-show="colD7(dias[i].iso)" class="block mx-auto mt-0.5 w-fit text-[9px] font-bold bg-white text-red-700 px-1.5 py-0.5 rounded-full">NÃO COLETAR</span>
               </th>
             </template>
           </tr>
@@ -294,7 +303,7 @@
             <th class="sticky-col px-2 py-0.5 text-left text-[11px]" style="background:#fed7aa;color:#7c2d12;border:1px solid #fdba74;letter-spacing:.06em;font-size:12px;font-weight:800">ENTREGA</th>
             <th class="sticky-col2 px-1 py-0.5" style="background:#fed7aa;border:1px solid #fdba74"></th>
             <template x-for="i in diasF" :key="'h7'+i">
-              <th class="hd2 px-1 py-0.5 whitespace-nowrap text-xs leading-tight" :class="colEnt(dias[i].iso)">
+              <th class="hd2 px-1 py-0.5 whitespace-nowrap text-xs leading-tight" :class="[colEnt(dias[i].iso),colD7(dias[i].iso)]">
                 <span class="font-bold" x-text="dmShort(addDays(dias[i].iso,7))"></span> <span class="font-semibold" x-text="dowShort(addDays(dias[i].iso,7))"></span><span x-show="colEnt(dias[i].iso)" class="block mx-auto mt-0.5 w-fit text-[9px] font-bold bg-white text-sky-800 px-1.5 py-0.5 rounded-full">SALDO HOJE</span>
               </th>
             </template>
@@ -1040,7 +1049,10 @@ function sys(){
     get netF(){return this.rDf.map((r,j)=>r.net==null||this.rPf[j].net==null?null:r.net+this.rPf[j].net);},
     colEnt(iso){return this.addDays(iso,7)===this.todayISO?'col-ent':'';},
     /* coluna cuja ENTREGA cai hoje (coleta = hoje - 7): o NET dela é o saldo/estoque de hoje */
-    colCls(iso){return iso>this.todayISO?'col-prog':'';},
+    colCls(iso){return (iso>this.todayISO?'col-prog':'')+(this.colD7(iso)?' col-d7':'');},
+    colD7(iso){return String(iso).slice(8,10)==='07'?'col-d7':'';},
+    /* dias 07 da semana mostrada na Programação (não pode agendar coleta) */
+    get d7Semana(){return this.diasF.map(i=>this.dias[i]&&this.dias[i].iso).filter(x=>x&&String(x).slice(8,10)==='07');},
     /* A receber: do dia seguinte a hoje até o último dia com entrega executada preenchida */
     progRec(){
       let fim=-1;for(let i=this.dias.length-1;i>=0;i--){const d=this.dias[i];if(has(d.D[3])||has(d.P[3])){fim=i;break;}}
