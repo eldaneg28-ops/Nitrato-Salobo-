@@ -204,14 +204,6 @@
   <!-- ================= PROGRAMAÇÃO ================= -->
   <section x-show="tab==='prog'" class="space-y-4" x-init="progDestLoad()">
     <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm flex flex-wrap items-center gap-3">
-      <button @click="prevWeek()" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 rounded-lg font-bold transition"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
-      <select x-model.number="weekSel" @change="selectedWeek=weeksList[weekSel]" class="px-3 py-2 border border-stone-300 rounded-lg text-sm font-semibold bg-white min-w-[19rem]">
-        <template x-for="(w,i) in weeksList" :key="'ps'+w">
-          <option :value="i" x-text="weekLabel(w)"></option>
-        </template>
-      </select>
-      <button @click="nextWeek()" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 rounded-lg font-bold transition"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
-      <button @click="goToday()" class="px-3 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-semibold transition">Semana atual</button>
       <button @click="progPaleta=!progPaleta;if(!progPaleta)progPincel=null" class="px-3 py-2 rounded-lg text-xs font-semibold transition" :class="progPaleta?'bg-fuchsia-600 text-white':'bg-fuchsia-50 text-fuchsia-700 hover:bg-fuchsia-100'" title="Destacar uma linha da Programação com cor">🖍 Destacar linha</button>
       <div class="ml-auto text-right">
         <p class="text-xs text-stone-500"><span x-text="diasF.length"></span> dias na semana</p>
@@ -288,6 +280,7 @@
     </div>
 
     <div class="bg-white rounded-xl border border-stone-200 shadow-sm scroll-prog">
+      <div class="flex items-start" style="width:max-content;min-width:100%">
       <table class="border-collapse tbl-prog">
         <thead class="sticky top-0 z-10">
           <tr class="bg-stone-600 text-white">
@@ -338,6 +331,19 @@
           </tr>
         </tbody>
       </table>
+      <div class="shrink-0 w-8"></div>
+      <div class="shrink-0 self-start sticky top-2 m-3 p-3 bg-stone-50 border border-stone-200 rounded-xl shadow-sm flex flex-col gap-2" style="margin-left:auto">
+        <p class="text-[11px] font-bold uppercase tracking-wide text-stone-500">Semana</p>
+        <div class="flex items-center gap-3">
+          <button @click="prevWeek()" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 rounded-lg font-bold transition" title="Semana anterior"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+          <select x-model.number="weekSel" @change="selectedWeek=weeksList[weekSel]" class="px-3 py-2 border border-stone-300 rounded-lg text-sm font-semibold bg-white min-w-[17rem]">
+            <template x-for="(w,i) in weeksList" :key="'ps'+w"><option :value="i" x-text="weekLabel(w)"></option></template>
+          </select>
+          <button @click="nextWeek()" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 rounded-lg font-bold transition" title="Próxima semana"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+        </div>
+        <button @click="goToday()" class="w-full px-3 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-semibold transition">Semana atual</button>
+      </div>
+      </div>
     </div>
     <p class="text-xs text-stone-400 flex flex-wrap gap-x-4">
       <span><span class="inline-block w-3 h-3 border-2 border-sky-600 bg-sky-100 rounded-sm align-middle"></span> ENTREGA de hoje</span>
