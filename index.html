@@ -1736,7 +1736,16 @@ function sys(){
     /* o que foi digitado no simulador só vale de hoje em diante (pela data de ENTREGA = coleta + 7); antes disso o simulador mostra a Programação */
     simOvAtivo(iso){return true;},   /* todas as células do simulador são editáveis, inclusive dias passados e valores automáticos */
     /* valor efetivo de uma célula: o digitado no simulador (de hoje em diante); se não digitou, o da Programação (quando preenchido) */
-    simEv(dias,ov,i,p,s){const x=dias[i],o=this.simOvAtivo(x.iso)?(ov[x.iso]||{})[p]:null;if(o&&Object.prototype.hasOwnProperty.call(o,s))return o[s];const v=(x[p]||[])[s];return has(v)?+v:null;},
+    simOvVale(dias,ov,i,p,s){const x=dias[i],e=ov[x.iso],o=e?e[p]:null;if(!o||!Object.prototype.hasOwnProperty.call(o,s))return false;
+      const pv=(x[p]||[])[s],prog=has(pv)?+pv:null,bb=e.b&&e.b[p]&&Object.prototype.hasOwnProperty.call(e.b[p],s)?e.b[p][s]:undefined;
+      if(bb===undefined)return true;   /* digitado antes desta regra: segue valendo */
+      return bb===prog||(bb!=null&&prog!=null&&Math.abs(bb-prog)<1e-9);},   /* Programação mudou desde que digitou = o simulador acompanha a Programação */
+    simEv(dias,ov,i,p,s){const x=dias[i];if(this.simOvVale(dias,ov,i,p,s))return ov[x.iso][p][s];const v=(x[p]||[])[s];return has(v)?+v:null;},
+    /* digitados no simulador antes desta regra: guarda o valor da Programação de hoje como referência, para detectar mudanças futuras nela */
+    simMigrarBase(d,cur){const ov=d.ov,by={};let alt=false;d.dias.forEach(x=>{by[x.iso]=x;});const novo={};
+      Object.keys(ov).forEach(iso=>{const e=ov[iso],x=by[iso];if(!x){novo[iso]=e;return;}const n={D:{...e.D},P:{...e.P},b:{D:{...(e.b&&e.b.D)},P:{...(e.b&&e.b.P)}}};
+        ['D','P'].forEach(p=>Object.keys(e[p]||{}).forEach(s=>{if(!Object.prototype.hasOwnProperty.call(n.b[p],s)){const pv=(x[p]||[])[s];n.b[p][s]=has(pv)?+pv:null;alt=true;}}));novo[iso]=n;});
+      if(alt){if(cur)this.simOv=novo;else this.simOvO=novo;d.ov=novo;this.simSave(cur?this.unid:this.simOutra());}},
     /* mesma conta da planilha: NET = estoque - consumo + entrega (usa o EXECUTADO se lançado, senão o PLANEJADO); estoque inicial = NET do dia anterior, a menos que digitado */
     simCalcDados(dias,ov,cfg,p){
       const lim=+(p==='D'?cfg.limD:cfg.limP)||0,ei0=+(p==='D'?cfg.eiD:cfg.eiP)||0,R=[];
@@ -1748,7 +1757,8 @@ function sys(){
     simCtx(u){
       const cur=u===this.unid,sn=cur?null:(u==='sossego'?this._sosSnap:this._salSnap),c=this.cfg,m=memoSimU[u];
       if(m&&m.v===this._ver&&m.sv===this._simVer&&m.un===this.unid&&m.sn===sn&&m.n===(cur?this.dias.length:-1)&&m.today===this.todayISO&&(!cur||(m.c0===c.eiD&&m.c1===c.eiP&&m.c2===c.limD&&m.c3===c.limP)))return m;
-      const d=this.simDadosUn(u),dias=d.dias,vis=d.vis,R={D:this.simCalcDados(dias,d.ov,d.cfg,'D'),P:this.simCalcDados(dias,d.ov,d.cfg,'P')},semanas=[],meses=[];
+      const d=this.simDadosUn(u);if(Object.keys(d.ov||{}).length)this.simMigrarBase(d,cur);
+      const dias=d.dias,vis=d.vis,R={D:this.simCalcDados(dias,d.ov,d.cfg,'D'),P:this.simCalcDados(dias,d.ov,d.cfg,'P')},semanas=[],meses=[];
       vis.forEach(i=>{const x=dias[i],a=semanas[semanas.length-1];if(a&&a.wk===x.wk)a.n++;else semanas.push({wk:x.wk,n:1,label:this.simSemNome(x.wk)});
         const mm=x.iso.slice(0,7),b=meses[meses.length-1];if(b&&b.m===mm)b.n++;else meses.push({m:mm,n:1,label:this.simMesNome(mm)});});
       return memoSimU[u]={v:this._ver,sv:this._simVer,un:this.unid,sn,n:cur?this.dias.length:-1,today:this.todayISO,c0:c.eiD,c1:c.eiP,c2:c.limD,c3:c.limP,u,nome:d.nome,dias,vis,ov:d.ov,cor:d.cor,cfg:d.cfg,R,semanas,meses};},
@@ -1768,7 +1778,7 @@ function sys(){
     simIrHoje(){const box=this.$refs.simBox;if(!box)return;const el=box.querySelector('[data-hoje]')||box.querySelector('[data-wk="'+this.mondayOf(this.addDays(this.todayISO,-7))+'"]');if(el)box.scrollTo({left:Math.max(0,el.offsetLeft-300),behavior:'smooth'});},
     simNum(v){return v==null||isNaN(v)?'':String(Math.round(v*100)/100).replace('.',',');},
     simDispU(U,i,p,s){const r=U.R[p][i];if(!r)return'';if(s===4)return this.simNum(r.ei);return this.simNum(this.simEv(U.dias,U.ov,i,p,s));},
-    simIsOvU(U,i,p,s){const iso=U.dias[i].iso,o=(U.ov[iso]||{})[p];return this.simOvAtivo(iso)&&!!o&&Object.prototype.hasOwnProperty.call(o,s);},
+    simIsOvU(U,i,p,s){return this.simOvVale(U.dias,U.ov,i,p,s);},
     /* mesmas cores da Programação: Consumo Planejado = rosa, Entrega Planejada = violeta; digitar NÃO muda a cor, só a cor que você pintar */
     simClsU(U,i,p,s){if(s===4&&!U.R[p][i].manual)return'text-stone-400 italic';return s===0?'font-bold text-rose-900':s===2?'font-bold text-violet-900':'';},
     simStU(U,i,p,s){const c=((U.cor[U.dias[i].iso]||{})[p]||{})[s],o={};
@@ -1784,8 +1794,8 @@ function sys(){
       if(t!==''){const x=t.indexOf(',')>=0?t.replace(/\./g,'').replace(',','.'):t;n=(x!==''&&isFinite(+x))?+x:undefined;}
       if(n===undefined){el.value=this.simDispU(U,i,p,s);return;}   /* texto inválido: volta ao valor anterior */
       const cur=U.u===this.unid,ov={...(cur?this.simOv:this.simOvO)},iso=U.dias[i].iso,pv=(U.dias[i][p]||[])[s],prog=has(pv)?+pv:null;
-      const o=ov[iso]?{D:{...ov[iso].D},P:{...ov[iso].P}}:{D:{},P:{}};
-      if((n===null&&prog===null)||(n!==null&&prog!==null&&Math.abs(n-prog)<1e-9))delete o[p][s];else o[p][s]=n;   /* igual à Programação = volta a acompanhar a Programação */
+      const e0=ov[iso],o=e0?{D:{...e0.D},P:{...e0.P},b:{D:{...(e0.b&&e0.b.D)},P:{...(e0.b&&e0.b.P)}}}:{D:{},P:{},b:{D:{},P:{}}};
+      if((n===null&&prog===null)||(n!==null&&prog!==null&&Math.abs(n-prog)<1e-9)){delete o[p][s];delete o.b[p][s];}else{o[p][s]=n;o.b[p][s]=prog;}   /* igual à Programação = volta a acompanhar a Programação */
       if(!Object.keys(o.D).length&&!Object.keys(o.P).length)delete ov[iso];else ov[iso]=o;
       if(cur)this.simOv=ov;else this.simOvO=ov;this._simVer++;this.simSave(U.u);this.$nextTick(()=>{el.value=this.simDispU(this.simCtx(U.u),i,p,s);});},
     /* pintar células: escolhe a cor em "Cores" e clica nas células (Sem cor tira a cor) */
