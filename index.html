@@ -504,7 +504,7 @@
                 <td class="p-1 text-right"><input type="number" step="0.01" min="0" :value="r.pk" @change="ctlSet(r,'pk',$event.target.value)" class="w-20 px-1.5 py-1 border border-stone-300 rounded-md bg-white text-right tabular-nums focus:outline-none focus:border-emerald-500"></td>
                 <td class="p-1 text-right"><input type="number" step="0.01" min="0" :value="r.pc" @change="ctlSet(r,'pc',$event.target.value)" class="w-20 px-1.5 py-1 border border-stone-300 rounded-md bg-white text-right tabular-nums focus:outline-none focus:border-emerald-500"></td>
                 <td class="p-1 whitespace-nowrap"><input type="date" :value="r.ee" @change="ctlSet(r,'ee',$event.target.value)" class="px-1.5 py-1 border border-stone-300 rounded-md bg-white focus:outline-none focus:border-emerald-500" style="width:8.6rem"><span class="ml-1 text-stone-400" x-text="r.eeh"></span></td>
-                <td class="p-1 whitespace-nowrap" style="background:#fff7ed"><input type="date" :value="r.re" @change="ctlSet(r,'re',$event.target.value)" class="px-1.5 py-1 border border-orange-300 rounded-md bg-white focus:outline-none focus:border-orange-500" style="width:8.6rem"><span x-show="r.reA&&!r.reM" class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold" title="Preenchida automaticamente: Conclusão passaporte + 7 dias">ajustada</span></td>
+                <td class="p-1 whitespace-nowrap" style="background:#fff7ed"><input type="date" :value="r.re" @change="ctlSet(r,'re',$event.target.value)" class="px-1.5 py-1 border border-orange-300 rounded-md bg-white focus:outline-none focus:border-orange-500" style="width:8.6rem"><span x-show="r.reA&&!r.reM" class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold" title="Preenchida automaticamente pela Conclusão passaporte (Coletas agendadas)">ajustada</span></td>
                 <td class="p-1 text-center"><span x-show="ctlSlaE(r)" class="px-2 py-0.5 rounded-full font-bold" :class="ctlSlaE(r)==='OK'?'bg-emerald-100 text-emerald-800':'bg-red-100 text-red-700'" x-text="ctlSlaE(r)"></span></td>
                 <td class="p-1 text-center"><button @click="ctlDel(r)" class="p-1.5 rounded-md text-stone-400 hover:text-red-600 hover:bg-red-50 transition" title="Excluir esta ASN"><svg class="ic"><use href="#i-trash-2"/></svg></button></td>
               </tr>
@@ -516,7 +516,7 @@
       </div>
       <datalist id="ctlMtL"><option value="UltrAN 100 - Denso"></option><option value="UltrAN 70 - Poroso"></option><option value="UltrAN 100 E- Denso"></option><option value="UltrAN 70 - Denso"></option></datalist>
       <datalist id="ctlTrL"><option value="Transul"></option><option value="Fernandes Amadeu"></option></datalist>
-      <p class="px-3 py-2 text-[11px] text-stone-500 border-t border-stone-100">Tudo é editável. A <b>Data Real Coleta</b> vem da Conclusão passaporte das Coletas agendadas; a <b>Data Real Entrega</b> é preenchida automaticamente com a Conclusão passaporte + 7 dias (se você digitar a data, ela passa a valer). A Data Estimada Entrega é a coleta estimada + 7 dias.</p>
+      <p class="px-3 py-2 text-[11px] text-stone-500 border-t border-stone-100">Tudo é editável. A <b>Data Real Coleta</b> vem da planilha Controle NITRATO; a <b>Data Real Entrega</b> é preenchida automaticamente pela Conclusão passaporte das Coletas agendadas (se você digitar a data, ela passa a valer). A Data Estimada Entrega é a coleta estimada + 7 dias.</p>
     </div>
     <div class="bg-white rounded-xl border border-stone-200 shadow-sm p-2 w-full max-w-md">
       <div class="flex items-center gap-2 mb-1.5"><p class="text-[11px] font-bold text-stone-700">Tabela dinâmica — Data estimada de entrega</p><button @click="ctlPivExportar()" class="ml-auto shrink-0 px-2 py-1 bg-green-700 hover:bg-green-800 text-white rounded-md flex items-center gap-1 text-[11px] font-semibold transition" title="Baixa a tabela dinâmica em Excel (respeita os filtros)"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Exportar</button></div>
@@ -1461,11 +1461,11 @@ function sys(){
     ctlSalvar(){try{localStorage.setItem('nitrato-controle-asn-v1',JSON.stringify({file:this.ctlFile,at:this.ctlAt,rows:this.ctl}));}catch(e){}},
     /* data de Conclusão passaporte da ASN, vinda das Coletas agendadas */
     ctlPassDe(asn){const k=String(asn||'').trim().toUpperCase();if(!k)return null;const c=(this.coletas||[]).find(x=>String(x.asn||'').trim().toUpperCase()===k&&x.pass);if(!c)return null;const d=this.colDT(c.pass);return d?d.iso:null;},
-    /* regras automáticas: Est. Entrega = Est. Coleta + 7; Data Real Coleta = Conclusão passaporte; Data Real Entrega = Conclusão passaporte + 7 (ou, sem passaporte, coleta real + 7 se diferente da estimada) */
+    /* regras automáticas: Est. Entrega = Est. Coleta + 7; Data Real Coleta = vem da planilha Controle NITRATO (ou digitada); Data Real Entrega = Conclusão passaporte das Coletas agendadas */
     ctlAuto(r){const o={rc:false,re:false},set=(k,v)=>{if(r[k]!==v){r[k]=v;return true;}return false;};
       if(!r.eeM)set('ee',r.ec?this.addDays(r.ec,7):'');
-      const p=this.ctlPassDe(r.asn);if(p&&!r.rcM)o.rc=set('rc',p);
-      if(!r.reM){const b=p||((r.rc&&r.ec&&r.rc!==r.ec)?r.rc:'');if(b){o.re=set('re',this.addDays(b,7));set('reA',true);}else if(r.reA){o.re=set('re','');set('reA',false);}}
+      const p=this.ctlPassDe(r.asn);
+      if(!r.reM){if(p){o.re=set('re',p);set('reA',true);}else if(r.reA){o.re=set('re','');set('reA',false);}}
       return o;},
     ctlSync(){let a=0,b=0;this.ctl.forEach(r=>{const o=this.ctlAuto(r);if(o.rc)a++;if(o.re)b++;});if(a||b)this.ctlSalvar();return{rc:a,re:b};},
     ctlSet(r,k,v){
@@ -1552,18 +1552,18 @@ function sys(){
         if(!R.rows.length){this.ctlMsg='Não encontrei a tabela de ASNs. Preciso das colunas ASN, Data Estimada Coleta e Data Real Coleta (planilha Controle NITRATO).';return;}
         const idx=new Map(this.ctl.map(r=>[r.asn,r]));let novos=0,atual=0;
         R.rows.forEach(x=>{
-          /* a Data Real Coleta que vem igual à estimada é só o padrão da planilha: a Conclusão passaporte (se houver) a substitui; Data Real Entrega preenchida na planilha é respeitada */
-          const flags={rcM:false,eeM:!!(x.ee&&x.ec&&x.ee!==this.addDays(x.ec,7)),reM:!!x.re,reA:false},cur=idx.get(x.asn);
+          /* Data Real Coleta vem da planilha; Data Real Entrega vem da Conclusão passaporte (sem passaporte, fica o que estiver na planilha) */
+          const flags={rcM:!!x.rc,eeM:!!(x.ee&&x.ec&&x.ee!==this.addDays(x.ec,7)),reM:false,reA:false},cur=idx.get(x.asn);
           if(cur){Object.assign(cur,x,flags);atual++;}else{const r=this.ctlNova({...x,...flags});this.ctl.push(r);idx.set(x.asn,r);novos++;}});
         this.ctlFile=f.name;this.ctlAt=new Date().toLocaleString('pt-BR');
         const sy=this.ctlSync();this.ctlSalvar();
         this.ctlFMes='todos';this.ctlFPl='todas';this.ctlFMt='todos';this.ctlFSla='todos';this.ctlQ='';
-        this.ctlMsg=R.rows.length+' ASN(s) lida(s) em '+R.abas.join(', ')+': '+novos+' nova(s), '+atual+' atualizada(s).'+(sy.rc?' '+sy.rc+' data(s) real da coleta preenchida(s) pela Conclusão passaporte.':'')+(sy.re?' '+sy.re+' data(s) real da entrega ajustada(s) (coleta real + 7).':'');
+        this.ctlMsg=R.rows.length+' ASN(s) lida(s) em '+R.abas.join(', ')+': '+novos+' nova(s), '+atual+' atualizada(s).'+(sy.re?' '+sy.re+' data(s) real da entrega preenchida(s) pela Conclusão passaporte.':'');
         this.msg('ASNs carregadas');
       }catch(e){this.ctlMsg='Erro ao ler a planilha: '+String((e&&e.message)||e);}
       finally{this.ctlBusy=false;}
     },
-    /* traz para a tabela as ASNs das Coletas agendadas que ainda não estão nela (e preenche a data real pelo passaporte) */
+    /* traz para a tabela as ASNs das Coletas agendadas que ainda não estão nela */
     ctlDeColetas(){
       const idx=new Map(this.ctl.map(r=>[String(r.asn).toUpperCase(),r]));let novos=0,sem=0;
       (this.coletas||[]).forEach(c=>{const asn=String(c.asn||'').trim().toUpperCase();if(!asn){sem++;return;}if(idx.has(asn))return;
@@ -1571,7 +1571,7 @@ function sys(){
         const r=this.ctlNova({asn,pl:'Salobo',mt:k==='P'?'UltrAN 70 - Poroso':k==='D'?'UltrAN 100 - Denso':String(c.fila||''),tr:this.ctlTrNome(c.forn),ec:ee?this.addDays(ee,-7):'',ech:c.ini&&c.ini.hm?c.ini.hm:'',pk:+this.colPesoFixo||47});
         this.ctl.push(r);idx.set(asn,r);novos++;});
       const sy=this.ctlSync();this.ctlSalvar();
-      this.ctlMsg=(this.coletas||[]).length?(novos+' ASN(s) nova(s) trazida(s) das Coletas agendadas'+(sem?' ('+sem+' coleta(s) sem ASN ficaram de fora)':'')+'. '+sy.rc+' data(s) real da coleta preenchida(s) pela Conclusão passaporte'+(sy.re?'; '+sy.re+' entrega(s) real ajustada(s).':'.')):'Não há coletas agendadas carregadas. Use a aba Coletas agendadas primeiro.';},
+      this.ctlMsg=(this.coletas||[]).length?(novos+' ASN(s) nova(s) trazida(s) das Coletas agendadas'+(sem?' ('+sem+' coleta(s) sem ASN ficaram de fora)':'')+'.'+(sy.re?' '+sy.re+' data(s) real da entrega preenchida(s) pela Conclusão passaporte.':'')):'Não há coletas agendadas carregadas. Use a aba Coletas agendadas primeiro.';},
     /* exporta no layout do Controle NITRATO: uma aba por mês, com as fórmulas de SLA e Data Estimada Entrega */
     async ctlExportar(){
       if(!this.ctl.length){this.msg('Não há ASNs para exportar');return;}
@@ -1677,7 +1677,7 @@ function sys(){
         this.coletas=R.rows;this.colFile=f.name;this.colAt=new Date().toLocaleString('pt-BR');
         this.colSem='todas';this.colMat='todos';this.colSt='todos';this.colSel={};
         this.colSalvar();
-        this.ctlSync();   /* ASNs: a data real da coleta acompanha a Conclusão passaporte */
+        this.ctlSync();   /* ASNs: a data real da entrega acompanha a Conclusão passaporte */
         this.msg('Coletas atualizadas: '+R.rows.length+(R.ign?' ('+R.ign+' com status vazio ou No Show ignorada(s))':''));
       }catch(e){this.colMsg='Erro ao ler a planilha: '+String((e&&e.message)||e);}
       finally{this.colBusy=false;}
