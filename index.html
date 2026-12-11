@@ -89,7 +89,7 @@
     <div class="flex flex-wrap gap-2 text-xs font-semibold">
       <button x-show="unid==='salobo'" @click="trocarUnidade('sossego')" :disabled="!ref" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg flex items-center gap-1.5 transition disabled:opacity-50" title="Abrir a Programação e a Demanda de nitrato do Sossego"><svg class="ic"><use href="#i-factory"/></svg>Sossego</button>
       <button x-show="unid==='sossego'" @click="trocarUnidade('salobo')" :disabled="!ref" class="px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg flex items-center gap-1.5 transition disabled:opacity-50" title="Voltar para a visão completa do Salobo"><svg class="ic"><use href="#i-chevron-left"/></svg>Voltar ao Salobo</button>
-      <label class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg flex items-center gap-1.5 transition cursor-pointer" :class="impBusy?'opacity-60 pointer-events-none':''" title="Escolha a planilha Programação_Nitrato (.xlsm/.xlsx) para preencher consumo, estoque e fila automaticamente"><svg class="ic"><use href="#i-upload"/></svg><span x-text="impBusy?'Lendo planilha…':'Carregar planilha'"></span><input type="file" accept=".xlsx,.xlsm,.xls" class="hidden" @change="importarPlanilha($event)"></label>
+      <label class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg flex items-center gap-1.5 transition cursor-pointer" :class="impBusy?'opacity-60 pointer-events-none':''" title="Escolha a planilha Programação_Nitrato (.xlsm/.xlsx) para preencher consumo, estoque e fila automaticamente"><svg class="ic"><use href="#i-upload"/></svg><span x-text="impBusy?'Lendo planilha…':'Programação Nitrato'"></span><input type="file" accept=".xlsx,.xlsm,.xls" class="hidden" @change="importarPlanilha($event)"></label>
       <button @click="exportExcel()" class="px-3 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg flex items-center gap-1.5 transition"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Baixar Excel</button>
       <button @click="exportCSV()" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 rounded-lg flex items-center gap-1.5 transition"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>CSV</button>
     </div>
@@ -375,7 +375,7 @@
             <template x-for="s in colStatusList" :key="'cst'+s"><option :value="s" x-text="s"></option></template>
           </select>
           <button x-show="colSelN>0" @click="colExcluirSel()" class="px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg flex items-center gap-1.5 transition"><svg class="ic"><use href="#i-trash-2"/></svg><span x-text="'Excluir selecionadas ('+colSelN+')'"></span></button>
-          <label class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg flex items-center gap-1.5 transition cursor-pointer" :class="colBusy?'opacity-60 pointer-events-none':''" title="Escolha a planilha de coletas agendadas (.xlsx/.xlsm/.xls/.csv)"><svg class="ic"><use href="#i-file-spreadsheet"/></svg><span x-text="colBusy?'Lendo planilha…':'Atualizar planilha'"></span><input type="file" accept=".xlsx,.xlsm,.xls,.csv" class="hidden" @change="atualizarColetas($event)"></label>
+          <label class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg flex items-center gap-1.5 transition cursor-pointer" :class="colBusy?'opacity-60 pointer-events-none':''" title="Escolha a planilha de coletas agendadas (.xlsx/.xlsm/.xls/.csv)"><svg class="ic"><use href="#i-file-spreadsheet"/></svg><span x-text="colBusy?'Lendo planilha…':'Relatório checktime'"></span><input type="file" accept=".xlsx,.xlsm,.xls,.csv" class="hidden" @change="atualizarColetas($event)"></label>
           <button @click="exportRelatorioColetas()" class="px-3 py-2 bg-stone-800 hover:bg-stone-900 text-white rounded-lg flex items-center gap-1.5 transition"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Exportar relatório</button>
         </div>
       </div>
@@ -414,7 +414,7 @@
                 <td class="p-2 text-center"><button @click="colExcluir(r)" class="p-1.5 rounded-md text-stone-400 hover:text-red-600 hover:bg-red-50 transition" title="Excluir esta coleta"><svg class="ic"><use href="#i-trash-2"/></svg></button></td>
               </tr>
             </template>
-            <tr x-show="!coletas.length"><td colspan="10" class="p-6 text-center text-stone-400 text-sm">Nenhuma coleta carregada. Clique em <b>Atualizar planilha</b> e escolha a planilha de coletas agendadas.</td></tr>
+            <tr x-show="!coletas.length"><td colspan="10" class="p-6 text-center text-stone-400 text-sm">Nenhuma coleta carregada. Clique em <b>Relatório checktime</b> e escolha a planilha de coletas agendadas.</td></tr>
             <tr x-show="coletas.length&&!colVis.length"><td colspan="10" class="p-6 text-center text-stone-400 text-sm">Nenhuma coleta de Transul ou Fernandes Amadeu com status Apta.</td></tr>
             <tr x-show="colVis.length&&!coletasF.length"><td colspan="10" class="p-6 text-center text-stone-400 text-sm">Nenhuma coleta para os filtros escolhidos.</td></tr>
           </tbody>
@@ -472,16 +472,15 @@
         <span class="text-xs text-stone-400" x-text="ctlF.length+' de '+ctl.length+' ASN(s)'"></span>
         <span x-show="ctlFile" class="text-xs text-stone-400" x-text="'· '+ctlFile+(ctlAt?' · '+ctlAt:'')"></span>
         <div class="ml-auto flex flex-wrap items-center gap-2 text-xs font-semibold">
-          <label class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg flex items-center gap-1.5 transition cursor-pointer" :class="ctlBusy?'opacity-60 pointer-events-none':''" title="Escolha a planilha Controle NITRATO (.xlsx/.xlsm)"><svg class="ic"><use href="#i-upload"/></svg><span x-text="ctlBusy?'Lendo planilha…':'Carregar planilha'"></span><input type="file" accept=".xlsx,.xlsm,.xls" class="hidden" @change="ctlImportar($event)"></label>
+          <label class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg flex items-center gap-1.5 transition cursor-pointer" :class="ctlBusy?'opacity-60 pointer-events-none':''" title="Escolha a planilha Controle NITRATO (.xlsx/.xlsm)"><svg class="ic"><use href="#i-upload"/></svg><span x-text="ctlBusy?'Lendo planilha…':'Controle NITRATO'"></span><input type="file" accept=".xlsx,.xlsm,.xls,.xlsb,.csv" class="hidden" @change="ctlImportar($event)"></label>
           <button @click="ctlExportar()" class="px-3 py-2 bg-stone-800 hover:bg-stone-900 text-white rounded-lg flex items-center gap-1.5 transition" title="Baixa todas as ASNs no layout do Controle NITRATO (uma aba por mês)"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Exportar planilha</button>
           <button x-show="ctlF.length" @click="ctlDelF()" class="px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg flex items-center gap-1.5 transition" title="Exclui as ASNs que estão aparecendo (respeita os filtros)"><svg class="ic"><use href="#i-trash-2"/></svg>Excluir filtradas</button>
         </div>
       </div>
       <div class="px-3 pb-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
-        <select x-model="ctlFMes" class="px-3 py-2 border border-stone-300 rounded-lg bg-white"><option value="todos">Todos os meses</option><template x-for="m in ctlMeses" :key="'cm'+m"><option :value="m" x-text="ctlMesNome(m)"></option></template></select>
-        <select x-model="ctlFPl" class="px-3 py-2 border border-stone-300 rounded-lg bg-white"><option value="todas">Todas as plantas</option><option value="Salobo">Salobo</option><option value="Sossego">Sossego</option></select>
-        <select x-model="ctlFMt" class="px-3 py-2 border border-stone-300 rounded-lg bg-white"><option value="todos">Todos os materiais</option><option value="D">Denso</option><option value="P">Poroso</option></select>
-        <select x-model="ctlFSla" class="px-3 py-2 border border-stone-300 rounded-lg bg-white"><option value="todos">Todos os SLAs</option><option value="just">Só “Justificar”</option><option value="pend">Entrega real em aberto</option></select>
+        <select x-model="ctlFMes" @change="ctlFEc='todas'" class="px-3 py-2 border border-stone-300 rounded-lg bg-white"><option value="todos">Todos os meses</option><template x-for="m in ctlMeses" :key="'cm'+m"><option :value="m" x-text="ctlMesNome(m)"></option></template></select>
+        <select x-model="ctlFPl" @change="ctlFEc='todas'" class="px-3 py-2 border border-stone-300 rounded-lg bg-white"><option value="todas">Todas as plantas</option><option value="Salobo">Salobo</option><option value="Sossego">Sossego</option></select>
+        <select x-model="ctlFEc" class="px-3 py-2 border border-stone-300 rounded-lg bg-white" title="Filtrar pela Data Estimada Coleta"><option value="todas">Data Estimada Coleta: todas</option><template x-for="d in ctlEcs" :key="'ce'+d"><option :value="d" x-text="fmtDateBR(d)"></option></template></select>
         <input x-model="ctlQ" placeholder="Buscar ASN…" class="px-3 py-2 border border-stone-300 rounded-lg bg-white w-40">
         <span class="text-stone-500 font-normal">Peso previsto <b class="text-stone-800" x-text="ctlN(ctlTot.pk)"></b> t · Peso coletado <b class="text-stone-800" x-text="ctlN(ctlTot.pc)"></b> t · <b :class="ctlTot.j?'text-red-600':'text-emerald-700'" x-text="ctlTot.j+' a justificar'"></b></span>
       </div>
@@ -489,7 +488,7 @@
       <div class="overflow-auto max-h-[70vh] border-t border-stone-200">
         <table class="w-full text-xs border-collapse">
           <thead class="sticky top-0 bg-stone-100 text-stone-700 z-10">
-            <tr><th class="p-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('asn')" title="Clique para ordenar">ASN <span class="text-[10px]" :class="ctlOrd.k==='asn'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('asn')"></span></th><th class="p-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('pl')" title="Clique para ordenar">Planta <span class="text-[10px]" :class="ctlOrd.k==='pl'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('pl')"></span></th><th class="p-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('mt')" title="Clique para ordenar">Material <span class="text-[10px]" :class="ctlOrd.k==='mt'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('mt')"></span></th><th class="p-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('tr')" title="Clique para ordenar">Transportadora <span class="text-[10px]" :class="ctlOrd.k==='tr'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('tr')"></span></th><th class="p-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('ec')" title="Clique para ordenar">Data Estimada Coleta <span class="text-[10px]" :class="ctlOrd.k==='ec'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('ec')"></span></th><th class="p-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" style="background:#dcfce7" @click="ctlOrdenar('rc')" title="Clique para ordenar">Data Real Coleta <span class="text-[10px]" :class="ctlOrd.k==='rc'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('rc')"></span></th><th class="p-2 text-center cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('sc')" title="Clique para ordenar">SLA Coleta <span class="text-[10px]" :class="ctlOrd.k==='sc'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('sc')"></span></th><th class="p-2 text-right cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('pk')" title="Clique para ordenar">Peso <span class="text-[10px]" :class="ctlOrd.k==='pk'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('pk')"></span></th><th class="p-2 text-right cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('pc')" title="Clique para ordenar">Peso Coletado <span class="text-[10px]" :class="ctlOrd.k==='pc'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('pc')"></span></th><th class="p-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('ee')" title="Clique para ordenar">Data Estimada Entrega <span class="text-[10px]" :class="ctlOrd.k==='ee'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('ee')"></span></th><th class="p-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" style="background:#ffedd5" @click="ctlOrdenar('re')" title="Clique para ordenar">Data Real Entrega <span class="text-[10px]" :class="ctlOrd.k==='re'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('re')"></span></th><th class="p-2 text-center cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('se')" title="Clique para ordenar">SLA Entrega <span class="text-[10px]" :class="ctlOrd.k==='se'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('se')"></span></th><th class="p-2 w-8"></th></tr>
+            <tr><th class="p-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('asn')" title="Clique para ordenar">ASN <span class="text-[10px]" :class="ctlOrd.k==='asn'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('asn')"></span></th><th class="p-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('pl')" title="Clique para ordenar">Planta <span class="text-[10px]" :class="ctlOrd.k==='pl'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('pl')"></span></th><th class="p-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('mt')" title="Clique para ordenar">Material <span class="text-[10px]" :class="ctlOrd.k==='mt'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('mt')"></span></th><th class="p-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('tr')" title="Clique para ordenar">Transportadora <span class="text-[10px]" :class="ctlOrd.k==='tr'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('tr')"></span></th><th class="p-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('ec')" title="Clique para ordenar">Data Estimada Coleta <span class="text-[10px]" :class="ctlOrd.k==='ec'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('ec')"></span></th><th class="p-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('rc')" title="Clique para ordenar">Data Real Coleta <span class="text-[10px]" :class="ctlOrd.k==='rc'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('rc')"></span></th><th class="p-2 text-right cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('pk')" title="Clique para ordenar">Peso <span class="text-[10px]" :class="ctlOrd.k==='pk'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('pk')"></span></th><th class="p-2 text-right cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('pc')" title="Clique para ordenar">Peso Coletado <span class="text-[10px]" :class="ctlOrd.k==='pc'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('pc')"></span></th><th class="p-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('ee')" title="Clique para ordenar">Data Estimada Entrega <span class="text-[10px]" :class="ctlOrd.k==='ee'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('ee')"></span></th><th class="p-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" style="background:#ffedd5" @click="ctlOrdenar('re')" title="Clique para ordenar">Data Real Entrega <span class="text-[10px]" :class="ctlOrd.k==='re'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('re')"></span></th><th class="p-2 w-8"></th></tr>
           </thead>
           <tbody>
             <template x-for="r in ctlF" :key="r.id">
@@ -499,24 +498,22 @@
                 <td class="p-1"><input list="ctlMtL" :value="r.mt" @change="ctlSet(r,'mt',$event.target.value)" class="w-36 px-1.5 py-1 border border-stone-300 rounded-md bg-white focus:outline-none focus:border-emerald-500" :class="ctlKind(r.mt)==='P'?'text-orange-700':'text-emerald-700'"></td>
                 <td class="p-1"><input list="ctlTrL" :value="r.tr" @change="ctlSet(r,'tr',$event.target.value)" class="w-32 px-1.5 py-1 border border-stone-300 rounded-md bg-white focus:outline-none focus:border-emerald-500"></td>
                 <td class="p-1 whitespace-nowrap"><input type="date" :value="r.ec" @change="ctlSet(r,'ec',$event.target.value)" class="px-1.5 py-1 border border-stone-300 rounded-md bg-white focus:outline-none focus:border-emerald-500" style="width:8.6rem"><span class="ml-1 text-stone-400" x-text="r.ech"></span></td>
-                <td class="p-1 whitespace-nowrap" style="background:#f0fdf4"><input type="date" :value="r.rc" @change="ctlSet(r,'rc',$event.target.value)" class="px-1.5 py-1 border border-emerald-300 rounded-md bg-white focus:outline-none focus:border-emerald-500" style="width:8.6rem"><span x-show="!r.rcM&&r.rc&&ctlPassDe(r.asn)===r.rc" class="ml-1 px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold" title="Preenchida pela data de Conclusão passaporte">passaporte</span></td>
-                <td class="p-1 text-center"><span x-show="ctlSlaC(r)" class="px-2 py-0.5 rounded-full font-bold" :class="ctlSlaC(r)==='OK'?'bg-emerald-100 text-emerald-800':'bg-red-100 text-red-700'" x-text="ctlSlaC(r)"></span></td>
+                <td class="p-1 whitespace-nowrap" style="background:#fff7ed"><input type="date" :value="r.rc" @change="ctlSet(r,'rc',$event.target.value)" class="px-1.5 py-1 border border-orange-200 rounded-md bg-orange-50 focus:outline-none focus:border-emerald-500" style="width:8.6rem" title="Preenchida pela Conclusão passaporte; pode editar. Apague para voltar ao automático"><span x-show="r.rcA" class="ml-1 px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold" title="Vinda da Conclusão passaporte (pela ASN)">passaporte</span><span x-show="r.rcM" class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold" title="Editada manualmente. Apague a data para voltar ao automático">manual</span></td>
                 <td class="p-1 text-right"><input type="number" step="0.01" min="0" :value="r.pk" @change="ctlSet(r,'pk',$event.target.value)" class="w-20 px-1.5 py-1 border border-stone-300 rounded-md bg-white text-right tabular-nums focus:outline-none focus:border-emerald-500"></td>
                 <td class="p-1 text-right"><input type="number" step="0.01" min="0" :value="r.pc" @change="ctlSet(r,'pc',$event.target.value)" class="w-20 px-1.5 py-1 border border-stone-300 rounded-md bg-white text-right tabular-nums focus:outline-none focus:border-emerald-500"></td>
                 <td class="p-1 whitespace-nowrap"><input type="date" :value="r.ee" @change="ctlSet(r,'ee',$event.target.value)" class="px-1.5 py-1 border border-stone-300 rounded-md bg-white focus:outline-none focus:border-emerald-500" style="width:8.6rem"><span class="ml-1 text-stone-400" x-text="r.eeh"></span></td>
-                <td class="p-1 whitespace-nowrap" style="background:#fff7ed"><input type="date" :value="r.re" @change="ctlSet(r,'re',$event.target.value)" class="px-1.5 py-1 border border-orange-300 rounded-md bg-white focus:outline-none focus:border-orange-500" style="width:8.6rem"><span x-show="r.reA&&!r.reM" class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold" title="Preenchida automaticamente pela Conclusão passaporte (Coletas agendadas)">ajustada</span></td>
-                <td class="p-1 text-center"><span x-show="ctlSlaE(r)" class="px-2 py-0.5 rounded-full font-bold" :class="ctlSlaE(r)==='OK'?'bg-emerald-100 text-emerald-800':'bg-red-100 text-red-700'" x-text="ctlSlaE(r)"></span></td>
+                <td class="p-1 whitespace-nowrap" style="background:#fff7ed"><input type="date" :value="r.re" @change="ctlSet(r,'re',$event.target.value)" class="px-1.5 py-1 border border-orange-200 rounded-md bg-orange-50 focus:outline-none focus:border-emerald-500" style="width:8.6rem" title="Preenchida pela Conclusão passaporte; pode editar. Apague para voltar ao automático"><span x-show="r.reA" class="ml-1 px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold" title="Vinda da Conclusão passaporte (pela ASN)">passaporte</span><span x-show="r.reM" class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold" title="Editada manualmente. Apague a data para voltar ao automático">manual</span></td>
                 <td class="p-1 text-center"><button @click="ctlDel(r)" class="p-1.5 rounded-md text-stone-400 hover:text-red-600 hover:bg-red-50 transition" title="Excluir esta ASN"><svg class="ic"><use href="#i-trash-2"/></svg></button></td>
               </tr>
             </template>
-            <tr x-show="!ctl.length"><td colspan="13" class="p-6 text-center text-stone-400 text-sm">Nenhuma ASN carregada. Clique em <b>Carregar planilha</b> (Controle NITRATO).</td></tr>
-            <tr x-show="ctl.length&&!ctlF.length"><td colspan="13" class="p-6 text-center text-stone-400 text-sm">Nenhuma ASN para os filtros escolhidos.</td></tr>
+            <tr x-show="!ctl.length"><td colspan="11" class="p-6 text-center text-stone-400 text-sm">Nenhuma ASN carregada. Clique em <b>Controle NITRATO</b>.</td></tr>
+            <tr x-show="ctl.length&&!ctlF.length"><td colspan="11" class="p-6 text-center text-stone-400 text-sm">Nenhuma ASN para os filtros escolhidos.</td></tr>
           </tbody>
         </table>
       </div>
       <datalist id="ctlMtL"><option value="UltrAN 100 - Denso"></option><option value="UltrAN 70 - Poroso"></option><option value="UltrAN 100 E- Denso"></option><option value="UltrAN 70 - Denso"></option></datalist>
       <datalist id="ctlTrL"><option value="Transul"></option><option value="Fernandes Amadeu"></option></datalist>
-      <p class="px-3 py-2 text-[11px] text-stone-500 border-t border-stone-100">Tudo é editável. A <b>Data Real Coleta</b> vem da planilha Controle NITRATO; a <b>Data Real Entrega</b> é preenchida automaticamente pela Conclusão passaporte das Coletas agendadas (se você digitar a data, ela passa a valer). A Data Estimada Entrega é a coleta estimada + 7 dias.</p>
+      <p class="px-3 py-2 text-[11px] text-stone-500 border-t border-stone-100">Tudo é editável. As datas <b>Estimada Coleta</b> e <b>Estimada Entrega</b> ficam como estão na planilha Controle NITRATO. A <b>Data Real Entrega</b> funciona como um PROCX: procura a ASN nas Coletas agendadas e traz a Conclusão passaporte (se não achar, fica vazia) e não é editável.</p>
     </div>
     <div class="bg-white rounded-xl border border-stone-200 shadow-sm p-2 w-full max-w-md">
       <div class="flex items-center gap-2 mb-1.5"><p class="text-[11px] font-bold text-stone-700">Tabela dinâmica — Data estimada de entrega</p><button @click="ctlPivExportar()" class="ml-auto shrink-0 px-2 py-1 bg-green-700 hover:bg-green-800 text-white rounded-md flex items-center gap-1 text-[11px] font-semibold transition" title="Baixa a tabela dinâmica em Excel (respeita os filtros)"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Exportar</button></div>
@@ -885,7 +882,7 @@ function sys(){
   const isoOf=dt=>dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());
   const memo={ver:-1,fk:'',D:null,P:null,F:null,Df:null,Pf:null,pr:null};
   return {
-    cloud:false, ctl:[], ctlFile:'', ctlAt:'', ctlBusy:false, ctlMsg:'', ctlFMes:'todos', ctlFPl:'todas', ctlFMt:'todos', ctlFSla:'todos', ctlQ:'', ctlOrd:{k:'ec',d:1}, progDestAll:{}, progDestHist:[], progPaleta:false, progPincel:null, simOv:{}, simOvO:{}, simCor:{}, simCorO:{}, simPincel:null, simCorHist:[], simPaleta:false, simUn:'salobo', simCores:['#FDE047','#86EFAC','#93C5FD','#FDBA74','#F9A8D4','#FCA5A5','#C4B5FD','#D1D5DB'], simOcSem:[], simOculto:[], _simVer:0, asnTr:'transul', asnMat:'Denso', unid:'salobo', _salRef:null, _sosRef:null, _salSnap:null, _sosSnap:null, _fromSos:false, imp:null, impBusy:false, coletas:[], colSel:{}, colOrd:'asc', colCol:'ini', colPesoFixo:47, colFile:'', colAt:'', colBusy:false, colSem:'todas', colMat:'todos', colSt:'todos', colMsg:'', _ver:0, filtroSemana:'todas', novoRole:'ver', emailMsg:'', novoEmail:'', emailRole:'ver', emailErr:'', myEmail:null, roPlat:false, roAcl:false, isAdm:false, uid:null, userNs:null, aclDoc:null, acl:{padrao:'editar',ver:[],editar:[],emails:[]}, aclOpen:false, addOpen:false, visitantes:[], busca:[], buscaQ:'', perfis:{}, shareOpen:false, shareLink:'https://claude.ai/artifact/Bir95QUBmuMF5mXmPcoYHs', tab:'painel', novoDia:'', novoDe:'', novoAte:'', toast:'', charts:{},
+    cloud:false, ctl:[], ctlFile:'', ctlAt:'', ctlBusy:false, ctlMsg:'', ctlFMes:'todos', ctlFPl:'todas', ctlFEc:'todas', ctlQ:'', ctlOrd:{k:'ec',d:1}, progDestAll:{}, progDestHist:[], progPaleta:false, progPincel:null, simOv:{}, simOvO:{}, simCor:{}, simCorO:{}, simPincel:null, simCorHist:[], simPaleta:false, simUn:'salobo', simCores:['#FDE047','#86EFAC','#93C5FD','#FDBA74','#F9A8D4','#FCA5A5','#C4B5FD','#D1D5DB'], simOcSem:[], simOculto:[], _simVer:0, asnTr:'transul', asnMat:'Denso', unid:'salobo', _salRef:null, _sosRef:null, _salSnap:null, _sosSnap:null, _fromSos:false, imp:null, impBusy:false, coletas:[], colSel:{}, colOrd:'asc', colCol:'ini', colPesoFixo:47, colFile:'', colAt:'', colBusy:false, colSem:'todas', colMat:'todos', colSt:'todos', colMsg:'', _ver:0, filtroSemana:'todas', novoRole:'ver', emailMsg:'', novoEmail:'', emailRole:'ver', emailErr:'', myEmail:null, roPlat:false, roAcl:false, isAdm:false, uid:null, userNs:null, aclDoc:null, acl:{padrao:'editar',ver:[],editar:[],emails:[]}, aclOpen:false, addOpen:false, visitantes:[], busca:[], buscaQ:'', perfis:{}, shareOpen:false, shareLink:'https://claude.ai/artifact/Bir95QUBmuMF5mXmPcoYHs', tab:'painel', novoDia:'', novoDe:'', novoAte:'', toast:'', charts:{},
     cfg:{eiD:546.12,eiP:236,limD:580,limP:227,cap:47,alerta:140,alertaMat:120},
     dias:[],
     selectedWeek:'', weekSel:0, ref:null, pend:{}, cfgDirty:false, syncTxt:'Carregando…', _seq:0, _cseq:0, _saving:false,
@@ -943,6 +940,7 @@ function sys(){
       return {seg,d:f('D'),p:f('P')};
     },
     init(){
+      this.$watch('coletas',()=>{try{this.ctlSync();}catch(e){}});   /* qualquer mudança nas Coletas agendadas (carga, exclusão) reflete na Data Real Entrega das ASNs */
       this.selectedWeek=this.mondayOf(this.todayISO);
       this.syncWeekSel();
       window.addEventListener('resize',()=>{Object.values(this.charts).forEach(c=>c&&c.resize());});
@@ -1324,7 +1322,7 @@ function sys(){
     },
     delDia(i){if(this.guardRO())return;if(confirm('Excluir este dia da programação?')){const k=this.key(this.dias[i].iso);this.dias.splice(i,1);this._ver++;this.pend[k]=++this._seq;this.flushSoon();}},
     /* ================= PLANILHA (Programação_Nitrato.xlsm): consumo, estoque e fila da unidade SALOBO ================= */
-    carregarSheetJS(){return new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>window.XLSX?ok(window.XLSX):no();sc.onerror=no;document.head.appendChild(sc);});},
+    carregarSheetJS(){return new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>window.XLSX?ok(window.XLSX):no();sc.onerror=()=>{const s2=document.createElement('script');s2.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s2.onload=()=>window.XLSX?ok(window.XLSX):no();s2.onerror=no;document.head.appendChild(s2);};document.head.appendChild(sc);});},
     /* lê as 3 abas (linhas cruas) e devolve: consumo por dia/material, e estoque + fila de "hoje" */
     lerPlanilha(S,hoje,un){un=un||'salobo';
       const pad=n=>String(n).padStart(2,'0');
@@ -1456,21 +1454,37 @@ function sys(){
     ctlKind(t){const x=this.colNm(t);return x.indexOf('denso')>=0?'D':x.indexOf('poroso')>=0?'P':'';},
     ctlTrNome(t){const x=this.colNm(t);if(!x)return '';if(x.indexOf('transul')>=0)return 'Transul';if(x.indexOf('fernandes')>=0||x==='fam'||x.indexOf('fam ')===0)return 'Fernandes Amadeu';return String(t).trim();},
     ctlPlNome(t){const x=String(t==null?'':t).trim();return x?x.charAt(0).toUpperCase()+x.slice(1).toLowerCase():'';},
-    ctlNova(o){return{id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),asn:'',pl:'Salobo',mt:'',tr:'',ec:'',ech:'',rc:'',ee:'',eeh:'',re:'',pk:47,pc:null,rcM:false,eeM:false,reM:false,reA:false,...o};},
+    ctlNova(o){return{id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),asn:'',pl:'Salobo',mt:'',tr:'',ec:'',ech:'',rc:'',rc0:'',rcA:false,ee:'',eeh:'',re:'',pk:47,pc:null,rcM:false,eeM:false,reM:false,reA:false,...o};},
     ctlCarregar(){try{const s=JSON.parse(localStorage.getItem('nitrato-controle-asn-v1'));if(s&&Array.isArray(s.rows)){this.ctl=s.rows.map((r,i)=>({...this.ctlNova({}),...r,id:r.id||('l'+i)}));this.ctlFile=s.file||'';this.ctlAt=s.at||'';}}catch(e){}this.ctlSync();},
     ctlSalvar(){try{localStorage.setItem('nitrato-controle-asn-v1',JSON.stringify({file:this.ctlFile,at:this.ctlAt,rows:this.ctl}));}catch(e){}},
     /* data de Conclusão passaporte da ASN, vinda das Coletas agendadas */
-    ctlPassDe(asn){const k=String(asn||'').trim().toUpperCase();if(!k)return null;const c=(this.coletas||[]).find(x=>String(x.asn||'').trim().toUpperCase()===k&&x.pass);if(!c)return null;const d=this.colDT(c.pass);return d?d.iso:null;},
-    /* regras automáticas: Est. Entrega = Est. Coleta + 7; Data Real Coleta = vem da planilha Controle NITRATO (ou digitada); Data Real Entrega = Conclusão passaporte das Coletas agendadas */
+    /* mapa ASN -> data da Conclusão passaporte. Casa pelos dígitos da ASN (ignora o 'V', espaços e traços) e aceita várias ASNs na mesma célula */
+    ctlPassMap(){const cs=this.coletas||[];if(this._pm&&this._pm.ref===cs&&this._pm.n===cs.length)return this._pm.map;
+      const map=new Map();
+      cs.forEach(c=>{if(!c||!c.pass)return;const d=this.colDT(c.pass);if(!d)return;
+        (String(c.asn==null?'':c.asn).match(/\d{6,}/g)||[]).forEach(k=>{const cur=map.get(k);if(!cur||d.iso<cur)map.set(k,d.iso);});});
+      this._pm={ref:cs,n:cs.length,map};return map;},
+    ctlPassDe(asn){const m=String(asn==null?'':asn).match(/\d{6,}/);if(!m)return null;return this.ctlPassMap().get(m[0])||null;},
+    /* regras automáticas: Est. Entrega = Est. Coleta + 7; Data Real Entrega = PROCX da Conclusão passaporte pelo número da ASN (não editável) */
     ctlAuto(r){const o={rc:false,re:false},set=(k,v)=>{if(r[k]!==v){r[k]=v;return true;}return false;};
-      if(!r.eeM)set('ee',r.ec?this.addDays(r.ec,7):'');
+      /* Data Estimada Coleta e Data Estimada Entrega ficam como estão na planilha (não mudam); só uma Data Estimada Entrega vazia é completada (coleta + 7 dias) */
+      if(!r.ee&&r.ec)set('ee',this.addDays(r.ec,7));
       const p=this.ctlPassDe(r.asn);
-      if(!r.reM){if(p){o.re=set('re',p);set('reA',true);}else if(r.reA){o.re=set('re','');set('reA',false);}}
+      /* Data Real Entrega = Conclusão passaporte da mesma ASN, preenchida automaticamente. Editável: se o usuário digitar uma data, ela é respeitada; apagar o campo volta ao automático */
+      if(!r.reM){
+        if(p){o.re=set('re',p);r.reA=true;}
+        else if(r.reA){o.re=set('re','');r.reA=false;}
+      }
+      /* Data Real Coleta = Conclusão passaporte da mesma ASN, automática e editável (digitar respeita; apagar volta ao automático) */
+      if(!r.rcM){
+        if(p){if(!r.rcA)r.rc0=r.rc||'';o.rc=set('rc',p);r.rcA=true;}
+        else if(r.rcA){o.rc=set('rc',r.rc0||'');r.rcA=false;}
+      }
       return o;},
     ctlSync(){let a=0,b=0;this.ctl.forEach(r=>{const o=this.ctlAuto(r);if(o.rc)a++;if(o.re)b++;});if(a||b)this.ctlSalvar();return{rc:a,re:b};},
     ctlSet(r,k,v){
       if(k==='ec'){r.ec=v||'';if(!v)r.ech='';}
-      else if(k==='rc'){r.rc=v||'';r.rcM=!!v;}
+      else if(k==='rc'){r.rc=v||'';r.rcM=!!v;r.rcA=false;}
       else if(k==='ee'){r.ee=v||'';r.eeM=!!v;r.eeh='';}
       else if(k==='re'){r.re=v||'';r.reM=!!v;r.reA=false;}
       else if(k==='pk'||k==='pc'){const x=String(v).trim().replace(',','.');r[k]=(x===''||isNaN(+x))?null:Math.round(+x*100)/100;}
@@ -1481,10 +1495,11 @@ function sys(){
     ctlSlaE(r){return r.ee&&r.re?(r.re<=r.ee?'OK':'Justificar'):'';},
     ctlMesDe(r){return String(r.ec||r.re||r.rc||'').slice(0,7);},
     ctlMesNome(m){if(!m)return 'Sem data';const[y,mm]=m.split('-'),n=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+mm-1]||mm;return n.charAt(0).toUpperCase()+n.slice(1)+' '+y;},
+    get ctlEcs(){return [...new Set(this.ctl.filter(r=>r.ec&&(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFPl==='todas'||r.pl===this.ctlFPl)).map(r=>r.ec))].sort();},
     get ctlMeses(){return [...new Set(this.ctl.map(r=>this.ctlMesDe(r)))].sort();},
     get ctlF(){const q=this.ctlQ.trim().toUpperCase();
-      return this.ctl.filter(r=>(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFPl==='todas'||r.pl===this.ctlFPl)&&(this.ctlFMt==='todos'||this.ctlKind(r.mt)===this.ctlFMt)
-        &&(this.ctlFSla==='todos'||(this.ctlFSla==='just'?(this.ctlSlaC(r)==='Justificar'||this.ctlSlaE(r)==='Justificar'):this.ctlFSla==='pend'?!r.re:true))&&(!q||String(r.asn).toUpperCase().indexOf(q)>=0))
+      return this.ctl.filter(r=>(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFPl==='todas'||r.pl===this.ctlFPl)&&(this.ctlFEc==='todas'||(r.ec||'')===this.ctlFEc)
+        &&(!q||String(r.asn).toUpperCase().indexOf(q)>=0))
         .sort((a,b)=>{const k=this.ctlOrd.k,d=this.ctlOrd.d,num=(k==='pk'||k==='pc'),dt=(k==='ec'||k==='rc'||k==='ee'||k==='re');
           const g=r=>k==='sc'?this.ctlSlaC(r):k==='se'?this.ctlSlaE(r):r[k];
           let x=g(a),y=g(b);const vx=x==null||x==='',vy=y==null||y==='';
@@ -1532,7 +1547,7 @@ function sys(){
     /* lê as abas do Controle NITRATO (qualquer aba com as colunas ASN, Data Estimada Coleta e Data Real Coleta) */
     ctlLer(X,wb){const nm=t=>this.colNm(t),rows=[],abas=[];
       wb.SheetNames.forEach(sn=>{const sh=wb.Sheets[sn];if(!sh)return;let M;try{M=X.utils.sheet_to_json(sh,{header:1,raw:true,defval:null});}catch(e){return;}
-        for(let r=0;r<Math.min(M.length,20);r++){const h=(M[r]||[]).map(nm),ix=p=>h.indexOf(p);
+        for(let r=0;r<Math.min(M.length,60);r++){const h=(M[r]||[]).map(v=>nm(v).replace(/\s+/g,' ')),ix=p=>{const e=h.indexOf(p);return e>=0?e:h.findIndex(t=>t&&(t===p||t.startsWith(p+' ')||t.startsWith(p)));};
           const c={asn:ix('asn'),pl:ix('planta'),mt:ix('material'),tr:ix('transportadora'),ec:ix('data estimada coleta'),rc:ix('data real coleta'),pk:ix('peso'),pc:ix('peso coletado'),ee:ix('data estimada entrega'),re:ix('data real entrega')};
           if(c.asn<0||c.ec<0||c.rc<0)continue;
           const pesoN=v=>{if(v==null||v==='')return null;const n=+String(v).replace(',','.');return isNaN(n)?null:Math.round(n*100)/100;};
@@ -1552,13 +1567,13 @@ function sys(){
         if(!R.rows.length){this.ctlMsg='Não encontrei a tabela de ASNs. Preciso das colunas ASN, Data Estimada Coleta e Data Real Coleta (planilha Controle NITRATO).';return;}
         const idx=new Map(this.ctl.map(r=>[r.asn,r]));let novos=0,atual=0;
         R.rows.forEach(x=>{
-          /* Data Real Coleta vem da planilha; Data Real Entrega vem da Conclusão passaporte (sem passaporte, fica o que estiver na planilha) */
-          const flags={rcM:!!x.rc,eeM:!!(x.ee&&x.ec&&x.ee!==this.addDays(x.ec,7)),reM:false,reA:false},cur=idx.get(x.asn);
+          /* as datas estimadas e a Data Real Coleta ficam como estão na planilha; só a Data Real Entrega vem da Conclusão passaporte (sem passaporte, fica o que estiver na planilha) */
+          const flags={rcM:false,rc0:x.rc||'',rcA:false,eeM:!!x.ee,reM:false,reA:false},cur=idx.get(x.asn);
           if(cur){Object.assign(cur,x,flags);atual++;}else{const r=this.ctlNova({...x,...flags});this.ctl.push(r);idx.set(x.asn,r);novos++;}});
         this.ctlFile=f.name;this.ctlAt=new Date().toLocaleString('pt-BR');
         const sy=this.ctlSync();this.ctlSalvar();
-        this.ctlFMes='todos';this.ctlFPl='todas';this.ctlFMt='todos';this.ctlFSla='todos';this.ctlQ='';
-        this.ctlMsg=R.rows.length+' ASN(s) lida(s) em '+R.abas.join(', ')+': '+novos+' nova(s), '+atual+' atualizada(s).'+(sy.re?' '+sy.re+' data(s) real da entrega preenchida(s) pela Conclusão passaporte.':'');
+        this.ctlFMes='todos';this.ctlFPl='todas';this.ctlFEc='todas';this.ctlQ='';
+        this.ctlMsg=R.rows.length+' ASN(s) lida(s) em '+R.abas.join(', ')+': '+novos+' nova(s), '+atual+' atualizada(s).'+((sy.re||sy.rc)?' Conclusão passaporte aplicada: '+sy.rc+' data(s) real da coleta e '+sy.re+' da entrega.':'');
         this.msg('ASNs carregadas');
       }catch(e){this.ctlMsg='Erro ao ler a planilha: '+String((e&&e.message)||e);}
       finally{this.ctlBusy=false;}
@@ -1571,7 +1586,7 @@ function sys(){
         const r=this.ctlNova({asn,pl:'Salobo',mt:k==='P'?'UltrAN 70 - Poroso':k==='D'?'UltrAN 100 - Denso':String(c.fila||''),tr:this.ctlTrNome(c.forn),ec:ee?this.addDays(ee,-7):'',ech:c.ini&&c.ini.hm?c.ini.hm:'',pk:+this.colPesoFixo||47});
         this.ctl.push(r);idx.set(asn,r);novos++;});
       const sy=this.ctlSync();this.ctlSalvar();
-      this.ctlMsg=(this.coletas||[]).length?(novos+' ASN(s) nova(s) trazida(s) das Coletas agendadas'+(sem?' ('+sem+' coleta(s) sem ASN ficaram de fora)':'')+'.'+(sy.re?' '+sy.re+' data(s) real da entrega preenchida(s) pela Conclusão passaporte.':'')):'Não há coletas agendadas carregadas. Use a aba Coletas agendadas primeiro.';},
+      this.ctlMsg=(this.coletas||[]).length?(novos+' ASN(s) nova(s) trazida(s) das Coletas agendadas'+(sem?' ('+sem+' coleta(s) sem ASN ficaram de fora)':'')+'.'+((sy.re||sy.rc)?' Conclusão passaporte aplicada: '+sy.rc+' data(s) real da coleta e '+sy.re+' da entrega.':'')):'Não há coletas agendadas carregadas. Use a aba Coletas agendadas primeiro.';},
     /* exporta no layout do Controle NITRATO: uma aba por mês, com as fórmulas de SLA e Data Estimada Entrega */
     async ctlExportar(){
       if(!this.ctl.length){this.msg('Não há ASNs para exportar');return;}
@@ -1600,8 +1615,7 @@ function sys(){
             put(6,r.rc?dt(r.rc,''):null,'dd/mm/yyyy');
             put(7,{formula:'IF(OR(E'+n+'="",F'+n+'=""),"",IF(F'+n+'<=E'+n+',"OK","Justificar"))',result:sc}).alignment={horizontal:'center'};
             put(8,r.pk==null?null:+r.pk,'0.00');put(9,r.pc==null?null:+r.pc,'0.00');
-            if(r.eeM||!r.ec)put(10,r.ee?dt(r.ee,r.eeh):null,'dd/mm/yyyy hh:mm');
-            else put(10,{formula:'IF(E'+n+'="","",E'+n+'+7)',result:ser(r.ec,r.ech,7)},'dd/mm/yyyy hh:mm');
+            put(10,r.ee?dt(r.ee,r.eeh):null,'dd/mm/yyyy hh:mm');
             put(11,r.re?dt(r.re,''):null,'dd/mm/yyyy');
             put(12,{formula:'IF(OR(J'+n+'="",K'+n+'=""),"",IF(K'+n+'<=J'+n+',"OK","Justificar"))',result:se}).alignment={horizontal:'center'};});
           const last=Math.max(4,3+rs.length);ws.autoFilter='A3:L'+last;
@@ -1634,11 +1648,11 @@ function sys(){
         ['peso',h=>h.indexOf('peso')>=0],['peso2',h=>h==='quantidade'||h.indexOf('tonelada')>=0],
         ['vei',h=>h.indexOf('veiculo')>=0],
         ['ini',h=>h.indexOf('inicio')>=0&&h.indexOf('janela')>=0],['ini2',h=>h.indexOf('janela')>=0],
-        ['pass',h=>h.indexOf('passaporte')>=0],['asn',h=>h.indexOf('asn')>=0],['st',h=>h.indexOf('status')>=0]];
+        ['pass0',h=>h.indexOf('conclus')>=0&&h.indexOf('passaporte')>=0],['pass',h=>h.indexOf('passaporte')>=0],['asn',h=>/(^|[^a-z])asn([^a-z]|$)/.test(h)],['st',h=>h.indexOf('status')>=0]];
       wb.SheetNames.forEach(sn=>{const sh=wb.Sheets[sn];if(!sh)return;let rows;try{rows=X.utils.sheet_to_json(sh,{header:1,raw:true,defval:null});}catch(e){return;}
         for(let r=0;r<Math.min(rows.length,25);r++){const h=(rows[r]||[]).map(nm),col={};
           K.forEach(([k,f])=>{const i=h.findIndex((x,ix)=>x&&f(x)&&!Object.values(col).includes(ix));if(i>=0)col[k]=i;});
-          const C={forn:col.forn!=null?col.forn:col.forn2,fila:col.fila!=null?col.fila:col.fila2,peso:col.peso!=null?col.peso:col.peso2,vei:col.vei,ini:col.ini!=null?col.ini:col.ini2,pass:col.pass,asn:col.asn,st:col.st};
+          const C={forn:col.forn!=null?col.forn:col.forn2,fila:col.fila!=null?col.fila:col.fila2,peso:col.peso!=null?col.peso:col.peso2,vei:col.vei,ini:col.ini!=null?col.ini:col.ini2,pass:col.pass0!=null?col.pass0:col.pass,asn:col.asn,st:col.st};
           if(C.fila==null||C.ini==null){if(C.fila!=null||C.ini!=null)falta.push(sn+' (linha '+(r+1)+'): faltou '+[C.fila==null?'Fila':'',C.ini==null?'Início da janela':''].filter(Boolean).join(', '));continue;}
           const out=[];let ign=0;
           for(let i=r+1;i<rows.length;i++){const x=rows[i];if(!x)continue;const fila=String(x[C.fila]==null?'':x[C.fila]).trim();if(!fila)continue;
@@ -1677,7 +1691,7 @@ function sys(){
         this.coletas=R.rows;this.colFile=f.name;this.colAt=new Date().toLocaleString('pt-BR');
         this.colSem='todas';this.colMat='todos';this.colSt='todos';this.colSel={};
         this.colSalvar();
-        this.ctlSync();   /* ASNs: a data real da entrega acompanha a Conclusão passaporte */
+        this.ctlSync();   /* ASNs: a Data Real Entrega acompanha a Conclusão passaporte */
         this.msg('Coletas atualizadas: '+R.rows.length+(R.ign?' ('+R.ign+' com status vazio ou No Show ignorada(s))':''));
       }catch(e){this.colMsg='Erro ao ler a planilha: '+String((e&&e.message)||e);}
       finally{this.colBusy=false;}
