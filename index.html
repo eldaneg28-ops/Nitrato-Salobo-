@@ -52,6 +52,61 @@
   .col-d7{border-left:2px solid #b91c1c!important;border-right:2px solid #b91c1c!important}
   thead th.hd1.col-d7,thead th.hd2.col-d7{background:#dc2626!important;color:#fff!important}
   thead th.hd2{background:#ffedd5!important;color:#7c2d12!important;border:1px solid #fdba74;text-align:center}
+
+  /* ===== TEMA VISUAL (cores e acabamento) — só aparência, não mexe nas contas ===== */
+  html{background:#eef3fb}
+  body{background:linear-gradient(160deg,#e8f5ee 0%,#eef3fb 38%,#f6effb 70%,#fdf1e6 100%) fixed;color:#1e293b}
+  header.bg-gradient-to-r{background:linear-gradient(110deg,#047857 0%,#0d9488 40%,#0369a1 72%,#6d28d9 100%)!important;border:0!important;border-radius:1rem!important;box-shadow:0 10px 28px -10px rgba(3,105,161,.55)!important;color:#fff}
+  header h1{color:#fff;font-size:1.3rem;letter-spacing:-.01em}
+  header p,header p.text-stone-500{color:#e0f2fe!important}
+  header .text-emerald-600{color:#a7f3d0!important}
+  header .text-amber-600{color:#fde68a!important}
+  header .text-red-600{color:#fecaca!important}
+  header div.bg-emerald-600{background:rgba(255,255,255,.22)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+  header button,header label{box-shadow:0 2px 6px rgba(0,0,0,.18)}
+  header button:hover,header label:hover{transform:translateY(-1px)}
+  button,label,select,input{transition:all .15s ease}
+  button:active:not(:disabled){transform:scale(.97)}
+  /* abas coloridas */
+  nav.flex{background:rgba(255,255,255,.85)!important;backdrop-filter:blur(6px);border:1px solid #dbe4f3!important;border-radius:1rem!important;padding:.35rem!important;box-shadow:0 4px 14px -6px rgba(30,41,59,.18)!important;overflow-x:auto}
+  nav.flex button{--c1:#10b981;--c2:#059669;--bg:#ecfdf5;--tx:#065f46;white-space:nowrap;background:var(--bg);color:var(--tx)!important;border-radius:.75rem!important}
+  nav.flex button:nth-of-type(2){--c1:#3b82f6;--c2:#1d4ed8;--bg:#eff6ff;--tx:#1e3a8a}
+  nav.flex button:nth-of-type(3){--c1:#f59e0b;--c2:#d97706;--bg:#fffbeb;--tx:#78350f}
+  nav.flex button:nth-of-type(4){--c1:#8b5cf6;--c2:#6d28d9;--bg:#f5f3ff;--tx:#4c1d95}
+  nav.flex button:nth-of-type(5){--c1:#ec4899;--c2:#be185d;--bg:#fdf2f8;--tx:#831843}
+  nav.flex button:nth-of-type(6){--c1:#06b6d4;--c2:#0e7490;--bg:#ecfeff;--tx:#164e63}
+  nav.flex button:nth-of-type(7){--c1:#f97316;--c2:#c2410c;--bg:#fff7ed;--tx:#7c2d12}
+  nav.flex button:nth-of-type(8){--c1:#64748b;--c2:#334155;--bg:#f1f5f9;--tx:#1e293b}
+  nav.flex button:hover{filter:brightness(.96)}
+  nav.flex button.bg-emerald-600{background:linear-gradient(135deg,var(--c1),var(--c2))!important;color:#fff!important;box-shadow:0 6px 14px -4px var(--c2)!important}
+  /* cartões */
+  .bg-white.rounded-xl.border{border-color:#dbe4f3!important;border-radius:1rem!important;box-shadow:0 1px 2px rgba(30,41,59,.05),0 8px 22px -12px rgba(30,41,59,.22)}
+  section h2{letter-spacing:-.01em}
+  /* campos e filtros */
+  select.bg-white,input.bg-white{border-color:#c7d2e6!important;border-radius:.7rem!important}
+  select.bg-white:hover,input.bg-white:hover{border-color:#6366f1!important}
+  select.bg-white:focus,input.bg-white:focus{outline:none;border-color:#6366f1!important;box-shadow:0 0 0 3px #e0e7ff}
+  .inp:focus,.inp2:focus{border-color:#6366f1;box-shadow:0 0 0 3px #e0e7ff}
+  /* tabela de ASNs */
+  .tbl-asn thead.bg-stone-100{background:linear-gradient(180deg,#e0f2fe,#dbeafe)!important;box-shadow:0 2px 0 #93c5fd}
+  .tbl-asn thead th{color:#0c4a6e;font-weight:700;padding-top:.6rem;padding-bottom:.6rem;border-right:1px solid #bfdbfe}
+  .tbl-asn thead th:hover{background:#bfdbfe!important}
+  .tbl-asn tbody tr{border-top:1px solid #e2e8f0!important}
+  .tbl-asn tbody tr:nth-child(even){background:#f4f8ff}
+  .tbl-asn tbody tr:nth-child(odd){background:#fff}
+  .tbl-asn tbody tr:hover{background:#e0f2fe}
+  .tbl-asn td{padding-top:.3rem;padding-bottom:.3rem}
+  .tbl-asn td input,.tbl-asn td select{border-color:#cbd5e1!important;border-radius:.5rem!important}
+  .tbl-asn td input:focus,.tbl-asn td select:focus{border-color:#6366f1!important;box-shadow:0 0 0 3px #e0e7ff}
+  /* tabelas em geral: cabeçalho de grupo e linhas */
+  thead.bg-stone-100{background:#e0f2fe}
+  tbody tr:hover td{filter:brightness(.985)}
+  /* barras de rolagem */
+  ::-webkit-scrollbar{height:12px;width:12px}
+  ::-webkit-scrollbar-track{background:#e8eef9;border-radius:8px}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#818cf8,#38bdf8);border-radius:8px;border:2px solid #e8eef9}
+  /* aviso de programação */
+  p.mt-2.text-red-600{background:#fef2f2;border:1px solid #fecaca;border-left:4px solid #dc2626;border-radius:.6rem;padding:.45rem .75rem;display:inline-block}
 </style>
 </head>
 <body class="bg-[#f5f2ec] text-stone-900" :class="readOnly?'ro':''" x-data="sys()" x-init="init()">
@@ -480,7 +535,7 @@
       </div>
       <div class="px-3 pb-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
         <select x-model="ctlFMes" @change="ctlFEc='todas'" class="px-3 py-2 border border-stone-300 rounded-lg bg-white"><option value="todos">Todos os meses</option><template x-for="m in ctlMeses" :key="'cm'+m"><option :value="m" x-text="ctlMesNome(m)"></option></template></select>
-        <select x-model="ctlFPl" @change="ctlFEc='todas'" class="px-3 py-2 border border-stone-300 rounded-lg bg-white"><option value="todas">Todas as plantas</option><option value="Salobo">Salobo</option><option value="Sossego">Sossego</option></select>
+        <select x-model="ctlFSem" @change="ctlFEc='todas'" class="px-3 py-2 border border-stone-300 rounded-lg bg-white" title="Semana (segunda a domingo) pela Data Estimada Coleta"><option value="todas">Todas as semanas</option><template x-for="w in ctlSems" :key="'cw'+w"><option :value="w" x-text="weekLabel(w)"></option></template></select>
         <select x-model="ctlFEc" class="px-3 py-2 border border-stone-300 rounded-lg bg-white" title="Filtrar pela Data Estimada Coleta"><option value="todas">Data Estimada Coleta: todas</option><template x-for="d in ctlEcs" :key="'ce'+d"><option :value="d" x-text="fmtDateBR(d)"></option></template></select>
         <select x-model="ctlFRe" class="px-3 py-2 border border-stone-300 rounded-lg bg-white" title="Filtrar pela Data Real Entrega"><option value="todas">Data Real Entrega: todas</option><option value="vazias">Sem data (zeradas)</option><template x-for="d in ctlRes" :key="'cr'+d"><option :value="d" x-text="fmtDateBR(d)"></option></template></select>
         <label x-show="ctlFRe!=='todas'&&ctlFRe!=='vazias'" class="flex items-center gap-1.5 px-2 py-2 border border-stone-300 rounded-lg bg-white cursor-pointer" title="Mostra também as ASNs sem Data Real Entrega"><input type="checkbox" x-model="ctlFReZ"> incluir sem data</label>
@@ -490,7 +545,7 @@
       </div>
       <p x-show="ctlMsg" class="mx-3 mb-3 text-xs rounded-lg border border-amber-300 bg-amber-50 text-amber-900 px-3 py-2" x-text="ctlMsg"></p>
       <div class="overflow-auto max-h-[70vh] border-t border-stone-200">
-        <table class="text-xs border-collapse" :style="'zoom:'+(ctlZoom/100)">
+        <table class="tbl-asn text-xs border-collapse" :style="'zoom:'+(ctlZoom/100)">
           <thead class="sticky top-0 bg-stone-100 text-stone-700 z-10">
             <tr><th class="px-1 py-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('asn')" title="Clique para ordenar">ASN <span class="text-[10px]" :class="ctlOrd.k==='asn'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('asn')"></span></th><th class="px-1 py-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('pl')" title="Clique para ordenar">Planta <span class="text-[10px]" :class="ctlOrd.k==='pl'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('pl')"></span></th><th class="px-1 py-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('mt')" title="Clique para ordenar">Material <span class="text-[10px]" :class="ctlOrd.k==='mt'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('mt')"></span></th><th class="px-1 py-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('tr')" title="Clique para ordenar">Transportadora <span class="text-[10px]" :class="ctlOrd.k==='tr'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('tr')"></span></th><th class="px-1 py-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('ec')" title="Clique para ordenar">Data Estimada Coleta <span class="text-[10px]" :class="ctlOrd.k==='ec'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('ec')"></span></th><th class="px-1 py-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('rc')" title="Clique para ordenar">Data Real Coleta <span class="text-[10px]" :class="ctlOrd.k==='rc'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('rc')"></span></th><th class="px-1 py-2 text-right cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('pk')" title="Clique para ordenar">Peso <span class="text-[10px]" :class="ctlOrd.k==='pk'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('pk')"></span></th><th class="px-1 py-2 text-right cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('pc')" title="Clique para ordenar">Peso Coletado <span class="text-[10px]" :class="ctlOrd.k==='pc'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('pc')"></span></th><th class="px-1 py-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('ee')" title="Clique para ordenar">Data Estimada Entrega <span class="text-[10px]" :class="ctlOrd.k==='ee'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('ee')"></span></th><th class="px-1 py-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" style="background:#ffedd5" @click="ctlOrdenar('re')" title="Clique para ordenar">Data Real Entrega <span class="text-[10px]" :class="ctlOrd.k==='re'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('re')"></span></th><th class="px-1 py-2 w-8"></th></tr>
           </thead>
@@ -886,7 +941,7 @@ function sys(){
   const isoOf=dt=>dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());
   const memo={ver:-1,fk:'',D:null,P:null,F:null,Df:null,Pf:null,pr:null};
   return {
-    cloud:false, ctl:[], ctlFile:'', ctlAt:'', ctlBusy:false, ctlMsg:'', ctlFMes:'todos', ctlZoom:(()=>{try{const z=+localStorage.getItem('nitrato-asn-zoom');return z>=50&&z<=200?z:100;}catch(e){return 100;}})(), ctlFPl:'todas', ctlFEc:'todas', ctlFRe:'todas', ctlFReZ:true, ctlQ:'', ctlOrd:{k:'ec',d:1}, progDestAll:{}, progDestHist:[], progPaleta:false, progPincel:null, simOv:{}, simOvO:{}, simCor:{}, simCorO:{}, simPincel:null, simCorHist:[], simPaleta:false, simUn:'salobo', simCores:['#FDE047','#86EFAC','#93C5FD','#FDBA74','#F9A8D4','#FCA5A5','#C4B5FD','#D1D5DB'], simOcSem:[], simOculto:[], _simVer:0, asnTr:'transul', asnMat:'Denso', unid:'salobo', _salRef:null, _sosRef:null, _salSnap:null, _sosSnap:null, _fromSos:false, imp:null, impBusy:false, coletas:[], colSel:{}, colOrd:'asc', colCol:'ini', colPesoFixo:47, colFile:'', colAt:'', colBusy:false, colSem:'todas', colMat:'todos', colSt:'todos', colMsg:'', _ver:0, filtroSemana:'todas', novoRole:'ver', emailMsg:'', novoEmail:'', emailRole:'ver', emailErr:'', myEmail:null, roPlat:false, roAcl:false, isAdm:false, uid:null, userNs:null, aclDoc:null, acl:{padrao:'editar',ver:[],editar:[],emails:[]}, aclOpen:false, addOpen:false, visitantes:[], busca:[], buscaQ:'', perfis:{}, shareOpen:false, shareLink:'https://claude.ai/artifact/Bir95QUBmuMF5mXmPcoYHs', tab:'painel', novoDia:'', novoDe:'', novoAte:'', toast:'', charts:{},
+    cloud:false, ctl:[], ctlFile:'', ctlAt:'', ctlBusy:false, ctlMsg:'', ctlFMes:'todos', ctlZoom:(()=>{try{const z=+localStorage.getItem('nitrato-asn-zoom');return z>=50&&z<=200?z:100;}catch(e){return 100;}})(), ctlFPl:'todas', ctlFSem:'todas', ctlFEc:'todas', ctlFRe:'todas', ctlFReZ:true, ctlQ:'', ctlOrd:{k:'ec',d:1}, progDestAll:{}, progDestHist:[], progPaleta:false, progPincel:null, simOv:{}, simOvO:{}, simCor:{}, simCorO:{}, simPincel:null, simCorHist:[], simPaleta:false, simUn:'salobo', simCores:['#FDE047','#86EFAC','#93C5FD','#FDBA74','#F9A8D4','#FCA5A5','#C4B5FD','#D1D5DB'], simOcSem:[], simOculto:[], _simVer:0, asnTr:'transul', asnMat:'Denso', unid:'salobo', _salRef:null, _sosRef:null, _salSnap:null, _sosSnap:null, _fromSos:false, imp:null, impBusy:false, coletas:[], colSel:{}, colOrd:'asc', colCol:'ini', colPesoFixo:47, colFile:'', colAt:'', colBusy:false, colSem:'todas', colMat:'todos', colSt:'todos', colMsg:'', _ver:0, filtroSemana:'todas', novoRole:'ver', emailMsg:'', novoEmail:'', emailRole:'ver', emailErr:'', myEmail:null, roPlat:false, roAcl:false, isAdm:false, uid:null, userNs:null, aclDoc:null, acl:{padrao:'editar',ver:[],editar:[],emails:[]}, aclOpen:false, addOpen:false, visitantes:[], busca:[], buscaQ:'', perfis:{}, shareOpen:false, shareLink:'https://claude.ai/artifact/Bir95QUBmuMF5mXmPcoYHs', tab:'painel', novoDia:'', novoDe:'', novoAte:'', toast:'', charts:{},
     cfg:{eiD:546.12,eiP:236,limD:580,limP:227,cap:47,alerta:140,alertaMat:120},
     dias:[],
     selectedWeek:'', weekSel:0, ref:null, pend:{}, cfgDirty:false, syncTxt:'Carregando…', _seq:0, _cseq:0, _saving:false,
@@ -1507,11 +1562,13 @@ function sys(){
     ctlSlaE(r){return r.ee&&r.re?(r.re<=r.ee?'OK':'Justificar'):'';},
     ctlMesDe(r){return String(r.ec||r.re||r.rc||'').slice(0,7);},
     ctlMesNome(m){if(!m)return 'Sem data';const[y,mm]=m.split('-'),n=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+mm-1]||mm;return n.charAt(0).toUpperCase()+n.slice(1)+' '+y;},
-    get ctlEcs(){return [...new Set(this.ctl.filter(r=>r.ec&&(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFPl==='todas'||r.pl===this.ctlFPl)).map(r=>r.ec))].sort();},
+    get ctlEcs(){return [...new Set(this.ctl.filter(r=>r.ec&&(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)).map(r=>r.ec))].sort();},
+    ctlSemDe(r){const d=r.ec||r.ee||r.rc||r.re;return d?this.mondayOf(d):'';},
+    get ctlSems(){return [...new Set(this.ctl.map(r=>this.ctlSemDe(r)).filter(Boolean))].sort();},
     get ctlRes(){return [...new Set(this.ctl.filter(r=>r.re).map(r=>r.re))].sort();},
     get ctlMeses(){return [...new Set(this.ctl.map(r=>this.ctlMesDe(r)))].sort();},
     get ctlF(){const q=this.ctlQ.trim().toUpperCase();
-      return this.ctl.filter(r=>(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFPl==='todas'||r.pl===this.ctlFPl)&&(this.ctlFEc==='todas'||(r.ec||'')===this.ctlFEc)
+      return this.ctl.filter(r=>(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)&&(this.ctlFEc==='todas'||(r.ec||'')===this.ctlFEc)
         &&(this.ctlFRe==='todas'||(this.ctlFRe==='vazias'?!r.re:(r.re===this.ctlFRe||(this.ctlFReZ&&!r.re))))
         &&(!q||String(r.asn).toUpperCase().indexOf(q)>=0))
         .sort((a,b)=>{const k=this.ctlOrd.k,d=this.ctlOrd.d,num=(k==='pk'||k==='pc'),dt=(k==='ec'||k==='rc'||k==='ee'||k==='re');
@@ -1583,11 +1640,11 @@ function sys(){
         R.rows.forEach(x=>{
           /* as datas estimadas e a Data Real Coleta ficam como estão na planilha; só a Data Real Entrega vem da Conclusão passaporte (sem passaporte, fica o que estiver na planilha) */
           const flags={rcM:false,rc0:x.rc||'',rcA:false,eeM:!!x.ee,reM:false,reA:false},cur=idx.get(x.asn);
-          if(cur){Object.assign(cur,x,flags);atual++;}else{const r=this.ctlNova({...x,...flags});this.ctl.push(r);idx.set(x.asn,r);novos++;}});
+          if(cur){atual++;}else{const r=this.ctlNova({...x,...flags});this.ctl.push(r);idx.set(x.asn,r);novos++;}});
         this.ctlFile=f.name;this.ctlAt=new Date().toLocaleString('pt-BR');
         const sy=this.ctlSync();this.ctlSalvar();
-        this.ctlFMes='todos';this.ctlFPl='todas';this.ctlFEc='todas';this.ctlQ='';
-        this.ctlMsg=R.rows.length+' ASN(s) lida(s) em '+R.abas.join(', ')+': '+novos+' nova(s), '+atual+' atualizada(s).'+((sy.re||sy.rc)?' Conclusão passaporte aplicada: '+sy.rc+' data(s) real da coleta e '+sy.re+' da entrega.':'');
+        this.ctlFMes='todos';this.ctlFSem='todas';this.ctlFEc='todas';this.ctlQ='';
+        this.ctlMsg=R.rows.length+' ASN(s) lida(s) em '+R.abas.join(', ')+': '+novos+' nova(s) acrescentada(s), '+atual+' já existia(m) no sistema e foi(ram) mantida(s) sem alteração.'+((sy.re||sy.rc)?' Conclusão passaporte aplicada: '+sy.rc+' data(s) real da coleta e '+sy.re+' da entrega.':'');
         this.msg('ASNs carregadas');
       }catch(e){this.ctlMsg='Erro ao ler a planilha: '+String((e&&e.message)||e);}
       finally{this.ctlBusy=false;}
