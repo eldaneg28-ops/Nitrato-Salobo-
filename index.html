@@ -870,9 +870,9 @@
     finally{busy=false;}};
   const sub=(cb,er)=>{const s={cb,er};subs.push(s);if(lastAll)cb(lastAll);if(!timer){timer=setInterval(tick,15000);if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});}tick();return()=>{const i=subs.indexOf(s);if(i>=0)subs.splice(i,1);};};
   const fbDb={
-    collection(n){const P=n==='sossego';return{
-      onSnapshot(cb,er){return sub(all=>cb({docs:all.filter(x=>P?(x[0].indexOf('sos_')===0&&x[0]!=='sos_cfg'):(x[0]!=='cfg'&&x[0].indexOf('sos_')!==0)).map(x=>({id:P?x[0].slice(4):x[0],data:()=>x[1]}))}),er);},
-      doc(id){const k=P?'sos_'+id:id;return{set:v=>put(k,v),delete:()=>del(k)};}};},
+    collection(n){const P=n==='sossego',Q=n==='compartilhado';return{
+      onSnapshot(cb,er){return sub(all=>cb({docs:all.filter(x=>Q?x[0].indexOf('x_')===0:P?(x[0].indexOf('sos_')===0&&x[0]!=='sos_cfg'):(x[0]!=='cfg'&&x[0].indexOf('sos_')!==0&&x[0].indexOf('x_')!==0)).map(x=>({id:Q?x[0].slice(2):P?x[0].slice(4):x[0],data:()=>x[1]}))}),er);},
+      doc(id){const k=Q?'x_'+id:P?'sos_'+id:id;return{set:v=>put(k,v),delete:()=>del(k)};}};},
     doc(path){const cid=/sossego/.test(String(path||''))?'sos_cfg':'cfg';return{
       onSnapshot(cb,er){return sub(all=>{const c=all.find(x=>x[0]===cid);cb({exists:!!c,data:()=>c?c[1]:{}});},er);},
       set:v=>put(cid,v)};}
@@ -1013,6 +1013,7 @@ function sys(){
       try{db=(window.claude&&window.claude.use)?await window.claude.use('db'):null;}catch(e){db=null;}
       if(!db){this.cloud=false;return this.initLocal();}
       this.cloud=true;
+      try{this.shInit(db);}catch(e){}
       try{const u=await window.claude.use('user');if(u){this.userNs=u;if((await u.can('data.write'))===false)this.roPlat=true;this.uid=await u.id();try{const me=await u.me();this.myEmail=(me&&me.email)||null;}catch(e){}this.isAdm=!!((await u.isOwner())||(await u.canEdit()));}}catch(e){}
       const daysC=db.collection('dias'),cfgD=db.doc('config/main'),st={cfg:{},days:{}};let gotD=false;
       const wrap=async fn=>{try{return await fn();}catch(e){throw Object.assign(new Error((e&&e.message)||'erro'),{code:'cloud_'+((e&&e.code)||'x')});}};
@@ -1523,7 +1524,53 @@ function sys(){
     ctlNova(o){return{id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),asn:'',pl:'Salobo',mt:'',tr:'',ec:'',ech:'',rc:'',rc0:'',rcA:false,ee:'',eeh:'',re:'',pk:47,pc:null,rcM:false,eeM:false,reM:false,reA:false,...o};},
     ctlCarregar(){try{const s=JSON.parse(localStorage.getItem('nitrato-controle-asn-v1'));if(s&&Array.isArray(s.rows)){this.ctl=s.rows.map((r,i)=>({...this.ctlNova({}),...r,id:r.id||('l'+i)}));this.ctlFile=s.file||'';this.ctlAt=s.at||'';}}catch(e){}this.ctlSync();},
     ctlZoomSet(d){const z=d===0?100:Math.max(50,Math.min(200,this.ctlZoom+d));this.ctlZoom=z;try{localStorage.setItem('nitrato-asn-zoom',String(z));}catch(e){}},
-    ctlSalvar(){try{localStorage.setItem('nitrato-controle-asn-v1',JSON.stringify({file:this.ctlFile,at:this.ctlAt,rows:this.ctl}));}catch(e){}},
+    ctlSalvar(){try{localStorage.setItem('nitrato-controle-asn-v1',JSON.stringify({file:this.ctlFile,at:this.ctlAt,rows:this.ctl}));}catch(e){}this.shAgenda('asn');},
+    /* ================= BASES NA NUVEM: ASNs e Coletas agendadas ficam salvas para todos que abrirem o link ================= */
+    shInit(db){
+      this._shC=db.collection('compartilhado');this._shReady={asn:false,col:false};this._shTm={};this._shBusy={};this._shAgain={};this._shCh={asn:[],col:[]};this._shN={asn:0,col:0};this._shOwn=new Set();
+      this._shC.onSnapshot(sn=>{const m={};sn.docs.forEach(d=>{m[d.id]=d.data();});try{this._shRecebe(m);}catch(e){}},()=>{});
+    },
+    _shRows(b){return b==='asn'?this.ctl:this.coletas;},
+    _shRecebe(m){
+      ['asn','col'].forEach(b=>{
+        const h=m[b+'_h'];
+        if(!h){ /* nuvem ainda vazia para esta base: sobe o que já existe neste navegador (uma vez) */
+          if(!this._shReady[b]){this._shReady[b]=true;if(this._shRows(b).length&&!this.readOnly)this.shEnvia(b);}
+          return;}
+        if(this._shOwn.has(h.ts)){this._shReady[b]=true;return;}      /* é o eco da nossa própria gravação */
+        if(this._shTm[b]||this._shBusy[b])return;                      /* há alteração local a caminho: ela prevalece */
+        const rows=[],js=[];
+        for(let i=0;i<(h.n||0);i++){const p=m[b+'_'+i];if(!p||!Array.isArray(p.rows))return;rows.push(...p.rows);js[i]=JSON.stringify(p.rows);}   /* gravação ainda em andamento: espera */
+        this._shReady[b]=true;this._shCh[b]=js;this._shN[b]=h.n||0;
+        if(b==='asn'){
+          this.ctl=rows.map((r,i)=>({...this.ctlNova({}),...r,id:r.id||('l'+i)}));this.ctlFile=h.file||'';this.ctlAt=h.at||'';
+          try{localStorage.setItem('nitrato-controle-asn-v1',JSON.stringify({file:this.ctlFile,at:this.ctlAt,rows:this.ctl}));}catch(e){}
+          try{this.ctlSync();}catch(e){}
+        }else{
+          this.coletas=rows.map((r,i)=>({...r,id:r.id||('l'+i),peso:this.colPesoFixo,vei:1}));this.colFile=h.file||'';this.colAt=h.at||'';
+          try{localStorage.setItem('nitrato-salobo-coletas-v1',JSON.stringify({file:this.colFile,at:this.colAt,rows:this.coletas}));}catch(e){}
+        }
+      });
+    },
+    shAgenda(b){
+      if(!this._shC||this.readOnly||!this._shReady||!this._shReady[b])return;
+      clearTimeout(this._shTm[b]);this._shTm[b]=setTimeout(()=>{this._shTm[b]=null;this.shEnvia(b);},1200);
+    },
+    async shEnvia(b){
+      if(!this._shC||this.readOnly)return;
+      if(this._shBusy[b]){this._shAgain[b]=true;return;}
+      this._shBusy[b]=true;
+      try{
+        const rows=this._shRows(b),file=b==='asn'?this.ctlFile:this.colFile,at=b==='asn'?this.ctlAt:this.colAt,CH=100,parts=[];
+        for(let i=0;i<rows.length;i+=CH)parts.push(rows.slice(i,i+CH));
+        const ts=Date.now()+'-'+Math.random().toString(36).slice(2,7);this._shOwn.add(ts);
+        for(let i=0;i<parts.length;i++){const j=JSON.stringify(parts[i]);if(this._shCh[b][i]!==j){await this._shC.doc(b+'_'+i).set({rows:JSON.parse(j)});this._shCh[b][i]=j;}}
+        await this._shC.doc(b+'_h').set({n:parts.length,tot:rows.length,file:file||'',at:at||'',ts});
+        for(let i=parts.length;i<(this._shN[b]||0);i++){await this._shC.doc(b+'_'+i).delete();}
+        this._shCh[b].length=parts.length;this._shN[b]=parts.length;this._shReady[b]=true;
+      }catch(e){this.msg('Não consegui salvar na nuvem agora; os dados ficaram salvos só neste navegador.');}
+      finally{this._shBusy[b]=false;if(this._shAgain[b]){this._shAgain[b]=false;this.shAgenda(b);}}
+    },
     /* data de Conclusão passaporte da ASN, vinda das Coletas agendadas */
     /* mapa ASN -> data da Conclusão passaporte. Casa pelos dígitos da ASN (ignora o 'V', espaços e traços) e aceita várias ASNs na mesma célula */
     ctlPassMap(){const cs=this.coletas||[];if(this._pm&&this._pm.ref===cs&&this._pm.n===cs.length)return this._pm.map;
@@ -1645,7 +1692,7 @@ function sys(){
         const sy=this.ctlSync();this.ctlSalvar();
         this.ctlFMes='todos';this.ctlFSem='todas';this.ctlFEc='todas';this.ctlQ='';
         this.ctlMsg=R.rows.length+' ASN(s) lida(s) em '+R.abas.join(', ')+': '+novos+' nova(s) acrescentada(s), '+atual+' já existia(m) no sistema e foi(ram) mantida(s) sem alteração.'+((sy.re||sy.rc)?' Conclusão passaporte aplicada: '+sy.rc+' data(s) real da coleta e '+sy.re+' da entrega.':'');
-        this.msg('ASNs carregadas');
+        this.msg(this.cloud?'ASNs carregadas e salvas na nuvem':'ASNs carregadas');
       }catch(e){this.ctlMsg='Erro ao ler a planilha: '+String((e&&e.message)||e);}
       finally{this.ctlBusy=false;}
     },
@@ -1737,7 +1784,7 @@ function sys(){
       return best?{ok:true,...best}:{ok:false,falta};
     },
     colCarregarLS(){try{const s=JSON.parse(localStorage.getItem('nitrato-salobo-coletas-v1'));if(s&&Array.isArray(s.rows)){this.coletas=s.rows.map((r,i)=>({...r,id:r.id||('l'+i),peso:this.colPesoFixo,vei:1}));this.colFile=s.file||'';this.colAt=s.at||'';}}catch(e){}},
-    colSalvar(){if(this.colSt!=='todos'&&!this.colStatusList.includes(this.colSt))this.colSt='todos';if(this.colMat!=='todos'&&!this.colMateriais.includes(this.colMat))this.colMat='todos';if(this.colSem!=='todas'&&!this.colSemanas.includes(this.colSem))this.colSem='todas';try{localStorage.setItem('nitrato-salobo-coletas-v1',JSON.stringify({file:this.colFile,at:this.colAt,rows:this.coletas}));}catch(e){}},
+    colSalvar(){if(this.colSt!=='todos'&&!this.colStatusList.includes(this.colSt))this.colSt='todos';if(this.colMat!=='todos'&&!this.colMateriais.includes(this.colMat))this.colMat='todos';if(this.colSem!=='todas'&&!this.colSemanas.includes(this.colSem))this.colSem='todas';try{localStorage.setItem('nitrato-salobo-coletas-v1',JSON.stringify({file:this.colFile,at:this.colAt,rows:this.coletas}));}catch(e){}this.shAgenda('col');},
     /* edita a data (tipo 'd') ou o horário (tipo 't') do início da janela de uma coleta */
     colSetData(r,v,tipo){const iso=tipo==='d'?v:(r.ini?r.ini.iso:''),hm=tipo==='t'?v:(r.ini?r.ini.hm:'');
       if(!iso){if(tipo==='d')r.ini=null;this.colSalvar();return;}
@@ -1763,7 +1810,7 @@ function sys(){
         this.colSem='todas';this.colMat='todos';this.colSt='todos';this.colSel={};
         this.colSalvar();
         this.ctlSync();   /* ASNs: a Data Real Entrega acompanha a Conclusão passaporte */
-        this.msg('Coletas atualizadas: '+R.rows.length+(R.ign?' ('+R.ign+' com status vazio ou No Show ignorada(s))':''));
+        this.msg('Coletas atualizadas: '+R.rows.length+(R.ign?' ('+R.ign+' com status vazio ou No Show ignorada(s))':'')+(this.cloud?' — salvas na nuvem para todos':''));
       }catch(e){this.colMsg='Erro ao ler a planilha: '+String((e&&e.message)||e);}
       finally{this.colBusy=false;}
     },
