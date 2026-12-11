@@ -1484,8 +1484,8 @@ function sys(){
       const p=this.ctlPassDe(r.asn);
       /* Data Real Entrega = Conclusão passaporte da mesma ASN, preenchida automaticamente. Editável: se o usuário digitar uma data, ela é respeitada; apagar o campo volta ao automático */
       if(!r.reM){
+        /* se a ASN sumir das Coletas agendadas (nova planilha), a Data Real Entrega já preenchida é MANTIDA */
         if(p){o.re=set('re',p);r.reA=true;}
-        else if(r.reA){o.re=set('re','');r.reA=false;}
       }
       /* Data Real Coleta = Conclusão passaporte da mesma ASN, automática e editável (digitar respeita; apagar volta ao automático) */
       if(!r.rcM){
