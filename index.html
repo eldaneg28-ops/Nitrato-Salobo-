@@ -1721,10 +1721,10 @@ function sys(){
             break;}});
         if(!ach){this.ctlMsg='Não encontrei as colunas ASN e Peso Coletado nessa planilha.';return;}
         if(!pesos.size){this.ctlMsg='A coluna Peso Coletado está sem valores.';return;}
-        const idx=new Map(this.ctl.map(r=>[String(r.asn).toUpperCase(),r]));let ok=0,conv=0;const falt=[];
-        pesos.forEach((p,asn)=>{const r=idx.get(asn);if(!r){falt.push(asn);return;}r.pc=p.v;if(p.conv)conv++;ok++;try{this.ctlAuto(r);}catch(e){}});
+        const idx=new Map(this.ctl.map(r=>[String(r.asn).toUpperCase(),r]));let ok=0,conv=0,mant=0;const falt=[];
+        pesos.forEach((p,asn)=>{const r=idx.get(asn);if(!r){falt.push(asn);return;}if(r.pc!=null&&r.pc!==''&&+r.pc!==0){mant++;return;}r.pc=p.v;if(p.conv)conv++;ok++;try{this.ctlAuto(r);}catch(e){}});
         this.ctlSalvar();
-        this.ctlMsg='Peso real de entrega: '+ok+' ASN(s) atualizada(s) com o Peso Coletado'+(conv?' ('+conv+' convertida(s) para milheiro, t)':'')+'.'+(falt.length?' '+falt.length+' ASN(s) da planilha não estão no sistema e foram ignoradas'+(falt.length<=6?': '+falt.join(', '):'')+'.':'')+(this.cloud?' Salvo na nuvem para todos.':'');
+        this.ctlMsg='Peso real de entrega: '+ok+' ASN(s) preenchida(s) com o Peso Coletado'+(mant?'; '+mant+' já tinha(m) peso e foi(ram) mantida(s) sem alteração':'')+(conv?' ('+conv+' convertida(s) para milheiro, t)':'')+'.'+(falt.length?' '+falt.length+' ASN(s) da planilha não estão no sistema e foram ignoradas'+(falt.length<=6?': '+falt.join(', '):'')+'.':'')+(this.cloud?' Salvo na nuvem para todos.':'');
       }catch(e){this.ctlMsg='Erro ao ler a planilha: '+String((e&&e.message)||e);}
       finally{this.ctlBusy=false;}
     },
