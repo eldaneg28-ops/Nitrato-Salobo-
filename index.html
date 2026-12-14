@@ -562,7 +562,7 @@
           </div>
         </div>
         <label x-show="ctlFReL.some(x=>x!=='vazias')" class="flex items-center gap-1.5 px-2 py-2 border border-stone-300 rounded-lg bg-white cursor-pointer" title="Mostra também as ASNs sem Data Real Entrega"><input type="checkbox" x-model="ctlFReZ"> incluir sem data</label>
-        <input x-model="ctlQ" placeholder="Buscar ASN ou obs…" class="px-3 py-2 border border-stone-300 rounded-lg bg-white w-40">
+        <input x-model="ctlQ" placeholder="Buscar ASN(s): separe por espaço ou vírgula" class="px-3 py-2 border border-stone-300 rounded-lg bg-white w-72">
         <div class="inline-flex items-center gap-1 ml-auto font-semibold" title="Zoom da tabela de ASNs"><button type="button" @click="ctlZoomSet(-10)" class="w-8 h-8 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-base leading-none" title="Diminuir">−</button><button type="button" @click="ctlZoomSet(0)" class="px-2 h-8 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 tabular-nums min-w-[3.2rem]" title="Voltar a 100%" x-text="ctlZoom+'%'"></button><button type="button" @click="ctlZoomSet(10)" class="w-8 h-8 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-base leading-none" title="Aumentar">+</button></div>
         <span class="text-stone-500 font-normal">Peso previsto <b class="text-stone-800" x-text="ctlN(ctlTot.pk)"></b> t · Peso coletado <b class="text-stone-800" x-text="ctlN(ctlTot.pc)"></b> t · <b :class="ctlTot.j?'text-red-600':'text-emerald-700'" x-text="ctlTot.j+' a justificar'"></b></span>
       </div>
@@ -1641,10 +1641,10 @@ function sys(){
     get ctlSems(){return [...new Set(this.ctl.map(r=>this.ctlSemDe(r)).filter(Boolean))].sort();},
     get ctlRes(){return [...new Set(this.ctl.filter(r=>r.re).map(r=>r.re))].sort();},
     get ctlMeses(){return [...new Set(this.ctl.map(r=>this.ctlMesDe(r)))].sort();},
-    get ctlF(){const q=this.ctlQ.trim().toUpperCase();
+    get ctlF(){const qs=this.ctlQ.toUpperCase().split(/[\s,;|]+/).filter(Boolean);
       return this.ctl.filter(r=>(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)&&(!this.ctlFEcL.length||this.ctlFEcL.includes(r.ec||''))
         &&(!this.ctlFReL.length||(r.re?this.ctlFReL.includes(r.re):(this.ctlFReL.includes('vazias')||(this.ctlFReZ&&this.ctlFReL.some(x=>x!=='vazias')))))
-        &&(!q||String(r.asn).toUpperCase().indexOf(q)>=0||String(r.obs||'').toUpperCase().indexOf(q)>=0))
+        &&(!qs.length||qs.some(q=>String(r.asn).toUpperCase().indexOf(q)>=0||String(r.obs||'').toUpperCase().indexOf(q)>=0)))
         .sort((a,b)=>{const k=this.ctlOrd.k,d=this.ctlOrd.d,num=(k==='pk'||k==='pc'),dt=(k==='ec'||k==='rc'||k==='ee'||k==='re');
           const g=r=>k==='sc'?this.ctlSlaC(r):k==='se'?this.ctlSlaE(r):r[k];
           let x=g(a),y=g(b);const vx=x==null||x==='',vy=y==null||y==='';
