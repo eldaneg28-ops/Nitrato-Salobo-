@@ -539,7 +539,7 @@
       <div class="p-3 flex flex-wrap items-center gap-2">
         <span class="p-1.5 rounded-lg bg-emerald-100 text-emerald-700"><svg class="ic"><use href="#i-clipboard-list"/></svg></span>
         <h2 class="font-bold text-base">ASNs</h2>
-        <span class="text-xs text-stone-400" x-text="ctlF.length+' de '+ctl.length+' ASN(s)'"></span>
+        <span class="text-xs text-stone-400" x-text="unNome+' · '+ctlF.length+' de '+ctlU.length+' ASN(s)'"></span>
         <span x-show="ctlFile" class="text-xs text-stone-400" x-text="'· '+ctlFile+(ctlAt?' · '+ctlAt:'')"></span>
         <div class="ml-auto flex flex-wrap items-center gap-2 text-xs font-semibold">
           <label class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg flex items-center gap-1.5 transition cursor-pointer" :class="ctlBusy?'opacity-60 pointer-events-none':''" title="Escolha a planilha Controle NITRATO (.xlsx/.xlsm)"><svg class="ic"><use href="#i-upload"/></svg><span x-text="ctlBusy?'Lendo planilha…':'Controle NITRATO'"></span><input type="file" accept=".xlsx,.xlsm,.xls,.xlsb,.csv" class="hidden" @change="ctlImportar($event)"></label>
@@ -560,7 +560,7 @@
           </div>
         </div>
         <div class="relative" x-data="{o:false}" @click.outside="o=false" @keydown.escape.window="o=false">
-          <button type="button" @click="o=!o" class="px-3 py-2 border border-stone-300 rounded-lg bg-white flex items-center gap-1.5 hover:border-indigo-400" :class="ctlFReL.length?'border-indigo-400 bg-indigo-50 text-indigo-900':''" title="Filtrar por uma ou várias Datas Reais de Entrega (inclui as zeradas)"><span x-text="ctlFReL.length?('Data Real Entrega: '+(ctlFReL.length===1?(ctlFReL[0]==='vazias'?'sem data':fmtDateBR(ctlFReL[0])):ctlFReL.length+' selecionadas')):'Data Real Entrega: todas'"></span><span class="text-[10px]">▾</span></button>
+          <button type="button" @click="o=!o" class="px-3 py-2 border border-stone-300 rounded-lg bg-white flex items-center gap-1.5 hover:border-indigo-400" :class="ctlFReL.length?'border-indigo-400 bg-indigo-50 text-indigo-900':''" title="Filtrar por uma ou várias Datas Reais de Entrega (inclui as zeradas)"><span x-text="ctlFReL.length?('Data Estimada Entrega: '+(ctlFReL.length===1?(ctlFReL[0]==='vazias'?'sem data':fmtDateBR(ctlFReL[0])):ctlFReL.length+' selecionadas')):'Data Estimada Entrega: todas'"></span><span class="text-[10px]">▾</span></button>
           <div x-show="o" x-cloak class="absolute z-30 mt-1 w-64 max-h-80 overflow-auto bg-white border border-stone-200 rounded-xl shadow-xl p-1.5">
             <div class="flex gap-1 p-1 mb-1 border-b border-stone-100 sticky top-0 bg-white"><button type="button" @click="ctlFReL=[...ctlRes]" class="px-2 py-1 rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Marcar todas</button><button type="button" @click="ctlFReL=[]" class="px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200">Limpar</button><button type="button" @click="o=false" class="ml-auto px-2 py-1 rounded-md bg-emerald-600 text-white hover:bg-emerald-700">OK</button></div>
             <label class="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-amber-50 cursor-pointer font-semibold text-amber-800"><input type="checkbox" value="vazias" x-model="ctlFReL"><span>Sem data (zeradas)</span></label>
@@ -568,7 +568,7 @@
             <p x-show="!ctlRes.length&&!ctlFReL.length" class="px-2 py-2 text-stone-400">Nenhuma data disponível</p>
           </div>
         </div>
-        <label x-show="ctlFReL.some(x=>x!=='vazias')" class="flex items-center gap-1.5 px-2 py-2 border border-stone-300 rounded-lg bg-white cursor-pointer" title="Mostra também as ASNs sem Data Real Entrega"><input type="checkbox" x-model="ctlFReZ"> incluir sem data</label>
+        <label x-show="ctlFReL.some(x=>x!=='vazias')" class="flex items-center gap-1.5 px-2 py-2 border border-stone-300 rounded-lg bg-white cursor-pointer" title="Mostra também as ASNs sem Data Estimada Entrega"><input type="checkbox" x-model="ctlFReZ"> incluir sem data</label>
         <input x-model="ctlQ" placeholder="Buscar ASN(s): separe por espaço ou vírgula" class="px-3 py-2 border border-stone-300 rounded-lg bg-white w-72">
         <div class="inline-flex items-center gap-1 ml-auto font-semibold" title="Zoom da tabela de ASNs"><button type="button" @click="ctlZoomSet(-10)" class="w-8 h-8 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-base leading-none" title="Diminuir">−</button><button type="button" @click="ctlZoomSet(0)" class="px-2 h-8 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 tabular-nums min-w-[3.2rem]" title="Voltar a 100%" x-text="ctlZoom+'%'"></button><button type="button" @click="ctlZoomSet(10)" class="w-8 h-8 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-base leading-none" title="Aumentar">+</button></div>
         <span class="text-stone-500 font-normal">Peso previsto <b class="text-stone-800" x-text="ctlN(ctlTot.pk)"></b> t · Peso coletado <b class="text-stone-800" x-text="ctlN(ctlTot.pc)"></b> t · <b :class="ctlTot.j?'text-red-600':'text-emerald-700'" x-text="ctlTot.j+' a justificar'"></b></span>
@@ -596,8 +596,8 @@
                 <td class="px-0.5 py-1 text-center"><button @click="ctlDel(r)" class="p-1.5 rounded-md text-stone-400 hover:text-red-600 hover:bg-red-50 transition" title="Excluir esta ASN"><svg class="ic"><use href="#i-trash-2"/></svg></button></td>
               </tr>
             </template>
-            <tr x-show="!ctl.length"><td colspan="12" class="p-6 text-center text-stone-400 text-sm">Nenhuma ASN carregada. Clique em <b>Controle NITRATO</b>.</td></tr>
-            <tr x-show="ctl.length&&!ctlF.length"><td colspan="12" class="p-6 text-center text-stone-400 text-sm">Nenhuma ASN para os filtros escolhidos.</td></tr>
+            <tr x-show="!ctlU.length"><td colspan="12" class="p-6 text-center text-stone-400 text-sm">Nenhuma ASN carregada. Clique em <b>Controle NITRATO</b>.</td></tr>
+            <tr x-show="ctlU.length&&!ctlF.length"><td colspan="12" class="p-6 text-center text-stone-400 text-sm">Nenhuma ASN para os filtros escolhidos.</td></tr>
           </tbody>
         </table>
       </div>
@@ -1360,6 +1360,7 @@ function sys(){
       this.simLoad();
       this._ver++;this.selectedWeek=this.mondayOf(this.todayISO);this.syncWeekSel();
       try{document.title='Programação de Nitrato - '+this.unNome;}catch(e){}
+      this.ctlFMes='todos';this.ctlFSem='todas';this.ctlFEcL=[];this.ctlFReL=[];this.ctlQ='';   /* filtros das ASNs recomeçam ao trocar de mina */
       this.setTab(u==='sossego'?'prog':'painel');
     },
     setTab(t){this.tab=t;if(t==='asns')this.ctlSync();if(t==='painel')this.$nextTick(()=>this.renderCharts());},
@@ -1643,14 +1644,17 @@ function sys(){
     ctlSlaE(r){return r.ee&&r.re?(r.re<=r.ee?'OK':'Justificar'):'';},
     ctlMesDe(r){return String(r.ec||r.re||r.rc||'').slice(0,7);},
     ctlMesNome(m){if(!m)return 'Sem data';const[y,mm]=m.split('-'),n=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+mm-1]||mm;return n.charAt(0).toUpperCase()+n.slice(1)+' '+y;},
-    get ctlEcs(){return [...new Set(this.ctl.filter(r=>r.ec&&(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)).map(r=>r.ec))].sort();},
+    /* cada mina enxerga só as suas ASNs (coluna Planta); o que não é Sossego fica no Salobo */
+    ctlUn(r){return String(r&&r.pl||'').trim().toLowerCase()==='sossego'?'sossego':'salobo';},
+    get ctlU(){return this.ctl.filter(r=>this.ctlUn(r)===(this.unid==='sossego'?'sossego':'salobo'));},
+    get ctlEcs(){return [...new Set(this.ctlU.filter(r=>r.ec&&(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)).map(r=>r.ec))].sort();},
     ctlSemDe(r){const d=r.ec||r.ee||r.rc||r.re;return d?this.mondayOf(d):'';},
-    get ctlSems(){return [...new Set(this.ctl.map(r=>this.ctlSemDe(r)).filter(Boolean))].sort();},
-    get ctlRes(){return [...new Set(this.ctl.filter(r=>r.re).map(r=>r.re))].sort();},
-    get ctlMeses(){return [...new Set(this.ctl.map(r=>this.ctlMesDe(r)))].sort();},
+    get ctlSems(){return [...new Set(this.ctlU.map(r=>this.ctlSemDe(r)).filter(Boolean))].sort();},
+    get ctlRes(){return [...new Set(this.ctlU.filter(r=>r.ee).map(r=>r.ee))].sort();},
+    get ctlMeses(){return [...new Set(this.ctlU.map(r=>this.ctlMesDe(r)))].sort();},
     get ctlF(){const qs=this.ctlQ.toUpperCase().split(/[\s,;|]+/).filter(Boolean);
-      return this.ctl.filter(r=>(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)&&(!this.ctlFEcL.length||this.ctlFEcL.includes(r.ec||''))
-        &&(!this.ctlFReL.length||(r.re?this.ctlFReL.includes(r.re):(this.ctlFReL.includes('vazias')||(this.ctlFReZ&&this.ctlFReL.some(x=>x!=='vazias')))))
+      return this.ctlU.filter(r=>(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)&&(!this.ctlFEcL.length||this.ctlFEcL.includes(r.ec||''))
+        &&(!this.ctlFReL.length||(r.ee?this.ctlFReL.includes(r.ee):(this.ctlFReL.includes('vazias')||(this.ctlFReZ&&this.ctlFReL.some(x=>x!=='vazias')))))
         &&(!qs.length||qs.some(q=>String(r.asn).toUpperCase().indexOf(q)>=0||String(r.obs||'').toUpperCase().indexOf(q)>=0)))
         .sort((a,b)=>{const k=this.ctlOrd.k,d=this.ctlOrd.d,num=(k==='pk'||k==='pc'),dt=(k==='ec'||k==='rc'||k==='ee'||k==='re');
           const g=r=>k==='sc'?this.ctlSlaC(r):k==='se'?this.ctlSlaE(r):r[k];
@@ -1693,7 +1697,7 @@ function sys(){
     ctlSeta(k){return this.ctlOrd.k===k?(this.ctlOrd.d===1?'▲':'▼'):'↕';},
     get ctlTot(){const f=this.ctlF;return{n:f.length,pk:f.reduce((a,r)=>a+(+r.pk||0),0),pc:f.reduce((a,r)=>a+(+r.pc||0),0),j:f.filter(r=>this.ctlSlaC(r)==='Justificar'||this.ctlSlaE(r)==='Justificar').length};},
     ctlN(v){return v==null||v===''?'':(+v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});},
-    ctlAdd(){this.ctl.unshift(this.ctlNova({ec:this.todayISO,mt:'UltrAN 100 - Denso',tr:'Transul'}));this.ctlAuto(this.ctl[0]);this.ctlSalvar();},
+    ctlAdd(){this.ctl.unshift(this.ctlNova({pl:this.unid==='sossego'?'Sossego':'Salobo',ec:this.todayISO,mt:'UltrAN 100 - Denso',tr:'Transul'}));this.ctlAuto(this.ctl[0]);this.ctlSalvar();},
     ctlDel(r){if(!confirm('Excluir a ASN '+(r.asn||'(sem número)')+'?'))return;this.ctl=this.ctl.filter(x=>x.id!==r.id);this.ctlSalvar();},
     ctlDelF(){const ids=new Set(this.ctlF.map(r=>r.id));if(!ids.size)return;if(!confirm('Excluir '+ids.size+' ASN(s) que estão aparecendo na tabela (filtros atuais)?'))return;this.ctl=this.ctl.filter(r=>!ids.has(r.id));this.ctlSalvar();this.msg(ids.size+' ASN(s) excluída(s)');},
     /* lê as abas do Controle NITRATO (qualquer aba com as colunas ASN, Data Estimada Coleta e Data Real Coleta) */
@@ -1751,7 +1755,8 @@ function sys(){
         this.ctlFile=f.name;this.ctlAt=new Date().toLocaleString('pt-BR');
         const sy=this.ctlSync();this.ctlSalvar();
         this.ctlFMes='todos';this.ctlFSem='todas';this.ctlFEcL=[];this.ctlFReL=[];this.ctlQ='';
-        this.ctlMsg=R.rows.length+' ASN(s) lida(s) em '+R.abas.join(', ')+': '+novos+' nova(s) acrescentada(s), '+atual+' já existia(m) no sistema e foi(ram) mantida(s) sem alteração.'+((sy.re||sy.rc)?' Conclusão passaporte aplicada: '+sy.rc+' data(s) real da coleta e '+sy.re+' da entrega.':'');
+        const nS=R.rows.filter(x=>this.ctlUn(x)==='sossego').length,nL=R.rows.length-nS;
+        this.ctlMsg=R.rows.length+' ASN(s) lida(s) em '+R.abas.join(', ')+' ('+nL+' do Salobo e '+nS+' do Sossego, cada uma na página da sua mina): '+novos+' nova(s) acrescentada(s), '+atual+' já existia(m) no sistema e foi(ram) mantida(s) sem alteração.'+((sy.re||sy.rc)?' Conclusão passaporte aplicada: '+sy.rc+' data(s) real da coleta e '+sy.re+' da entrega.':'');
         this.msg(this.cloud?'ASNs carregadas e salvas na nuvem':'ASNs carregadas');
       }catch(e){this.ctlMsg='Erro ao ler a planilha: '+String((e&&e.message)||e);}
       finally{this.ctlBusy=false;}
