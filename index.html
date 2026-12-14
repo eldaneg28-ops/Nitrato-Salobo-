@@ -107,6 +107,13 @@
   ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#818cf8,#38bdf8);border-radius:8px;border:2px solid #e8eef9}
   /* aviso de programação */
   p.mt-2.text-red-600{background:#fef2f2;border:1px solid #fecaca;border-left:4px solid #dc2626;border-radius:.6rem;padding:.45rem .75rem;display:inline-block}
+
+  /* linha reagendada: destaque vermelho na linha inteira */
+  .tbl-asn tbody tr.row-reag,.tbl-asn tbody tr.row-reag td{background:#fee2e2!important}
+  .tbl-asn tbody tr.row-reag:hover,.tbl-asn tbody tr.row-reag:hover td{background:#fecaca!important}
+  .tbl-asn tbody tr.row-reag td:first-child{box-shadow:inset 5px 0 0 #dc2626}
+  .tbl-asn tbody tr.row-reag td input,.tbl-asn tbody tr.row-reag td select{background:#fff1f2!important;border-color:#f87171!important;color:#7f1d1d}
+  .tbl-asn tbody tr.row-reag td input[list="ctlObsL"]{background:#fecaca!important;border-color:#dc2626!important;color:#991b1b;font-weight:700}
 </style>
 </head>
 <body class="bg-[#f5f2ec] text-stone-900" :class="readOnly?'ro':''" x-data="sys()" x-init="init()">
@@ -551,7 +558,7 @@
           </thead>
           <tbody>
             <template x-for="r in ctlF" :key="r.id">
-              <tr class="border-t border-stone-100 hover:bg-stone-50">
+              <tr class="border-t border-stone-100 hover:bg-stone-50" :class="/reagend/i.test(r.obs||'')?'row-reag':''">
                 <td class="px-0.5 py-1"><input :value="r.asn" @change="ctlSet(r,'asn',$event.target.value)" class="w-28 px-1.5 py-1 border border-stone-300 rounded-md bg-white font-semibold uppercase focus:outline-none focus:border-emerald-500"></td>
                 <td class="px-0.5 py-1"><select x-model="r.pl" @change="ctlSet(r,'pl',r.pl)" class="px-1.5 py-1 border border-stone-300 rounded-md bg-white"><option>Salobo</option><option>Sossego</option></select></td>
                 <td class="px-0.5 py-1"><input list="ctlMtL" :value="r.mt" @change="ctlSet(r,'mt',$event.target.value)" class="w-36 px-1.5 py-1 border border-stone-300 rounded-md bg-white focus:outline-none focus:border-emerald-500" :class="ctlKind(r.mt)==='P'?'text-orange-700':'text-emerald-700'"></td>
@@ -562,7 +569,7 @@
                 <td class="px-0.5 py-1 text-right"><input type="number" step="0.01" min="0" :value="r.pc" @change="ctlSet(r,'pc',$event.target.value)" class="w-20 px-1.5 py-1 border border-stone-300 rounded-md bg-white text-right tabular-nums focus:outline-none focus:border-emerald-500"></td>
                 <td class="px-0.5 py-1 whitespace-nowrap"><input type="date" :value="r.ee" @change="ctlSet(r,'ee',$event.target.value)" class="px-1.5 py-1 border border-stone-300 rounded-md bg-white focus:outline-none focus:border-emerald-500" style="width:8.6rem"><span class="ml-0.5 text-stone-400" x-text="r.eeh"></span></td>
                 <td class="px-0.5 py-1 whitespace-nowrap" style="background:#fff7ed"><input type="date" :value="r.re" @change="ctlSet(r,'re',$event.target.value)" class="px-1.5 py-1 border border-orange-200 rounded-md bg-orange-50 focus:outline-none focus:border-emerald-500" style="width:8.6rem" title="Preenchida pela Conclusão passaporte; pode editar. Apague para voltar ao automático"><span x-show="r.reA" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold" title="Vinda da Conclusão passaporte (pela ASN)">passaporte</span><span x-show="r.reM" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold" title="Editada manualmente. Apague a data para voltar ao automático">manual</span></td>
-                <td class="px-0.5 py-1 whitespace-nowrap" style="background:#fffbeb"><input list="ctlObsL" :value="r.obs" @change="ctlSet(r,'obs',$event.target.value)" placeholder="Obs. (ex.: Reagendado)" maxlength="200" class="w-56 px-1.5 py-1 border rounded-md focus:outline-none focus:border-amber-500" :class="/reagend/i.test(r.obs||'')?'border-amber-400 bg-amber-100 text-amber-900 font-bold':'border-amber-200 bg-white'" title="Escreva aqui observações, como Reagendado para 15/12"></td>
+                <td class="px-0.5 py-1 whitespace-nowrap" style="background:#fffbeb"><input list="ctlObsL" :value="r.obs" @change="ctlSet(r,'obs',$event.target.value)" placeholder="Obs. (ex.: Reagendado)" maxlength="200" class="w-56 px-1.5 py-1 border rounded-md focus:outline-none focus:border-amber-500" :class="/reagend/i.test(r.obs||'')?'border-red-500 bg-red-100 text-red-800 font-bold':'border-amber-200 bg-white'" title="Escreva aqui observações, como Reagendado para 15/12"></td>
                 <td class="px-0.5 py-1 text-center"><button @click="ctlDel(r)" class="p-1.5 rounded-md text-stone-400 hover:text-red-600 hover:bg-red-50 transition" title="Excluir esta ASN"><svg class="ic"><use href="#i-trash-2"/></svg></button></td>
               </tr>
             </template>
