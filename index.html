@@ -121,6 +121,10 @@
   .tbl-asn td.cel-sel input,.tbl-asn td.cel-sel select{background:#e0e7ff!important;border-color:#6366f1!important;color:#1e1b4b!important}
   #selToast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1e1b4b;color:#fff;padding:.55rem 1rem;border-radius:.75rem;font-size:13px;font-weight:600;box-shadow:0 10px 24px -8px rgba(0,0,0,.5);z-index:99;opacity:0;pointer-events:none;transition:opacity .2s}
   #selToast.on{opacity:1}
+  .tbl-asn.arrastando{user-select:none}
+  .tbl-asn.arrastando input,.tbl-asn.arrastando select,.tbl-asn.arrastando button{pointer-events:none}
+  .tbl-asn.cpativo ::selection{background:transparent}
+  .tbl-asn td.cp-sel{outline:2px solid #6366f1;outline-offset:-2px;background:#e0e7ff!important}
 </style>
 </head>
 <body class="bg-[#f5f2ec] text-stone-900" :class="readOnly?'ro':''" x-data="sys()" x-init="init()">
@@ -534,7 +538,7 @@
   </section>
 
   <!-- ================= ASNs ================= -->
-  <section x-show="tab==='asns'" x-cloak class="space-y-3" x-init="ctlCarregar()">
+  <section x-show="tab==='asns'" x-cloak class="space-y-3" x-init="ctlCarregar();ctlCpInit()">
     <div class="bg-white rounded-xl border border-stone-200 shadow-sm">
       <div class="p-3 flex flex-wrap items-center gap-2">
         <span class="p-1.5 rounded-lg bg-emerald-100 text-emerald-700"><svg class="ic"><use href="#i-clipboard-list"/></svg></span>
@@ -551,6 +555,7 @@
       <div class="px-3 pb-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
         <select x-model="ctlFMes" @change="ctlFEcL=[]" class="px-3 py-2 border border-stone-300 rounded-lg bg-white"><option value="todos">Todos os meses</option><template x-for="m in ctlMeses" :key="'cm'+m"><option :value="m" x-text="ctlMesNome(m)"></option></template></select>
         <select x-model="ctlFSem" @change="ctlFEcL=[]" class="px-3 py-2 border border-stone-300 rounded-lg bg-white" title="Semana (segunda a domingo) pela Data Estimada Coleta"><option value="todas">Todas as semanas</option><template x-for="w in ctlSems" :key="'cw'+w"><option :value="w" x-text="weekLabel(w)"></option></template></select>
+        <select x-model="ctlFMt" class="px-3 py-2 border border-stone-300 rounded-lg bg-white" title="Filtrar por material"><option value="todos">Todos os materiais</option><template x-for="m in ctlMats" :key="'cmt'+m"><option :value="m" x-text="m"></option></template></select>
         <div class="relative" x-data="{o:false}" @click.outside="o=false" @keydown.escape.window="o=false">
           <button type="button" @click="o=!o" class="px-3 py-2 border border-stone-300 rounded-lg bg-white flex items-center gap-1.5 hover:border-indigo-400" :class="ctlFEcL.length?'border-indigo-400 bg-indigo-50 text-indigo-900':''" title="Filtrar por uma ou várias Datas Estimadas de Coleta"><span x-text="ctlFEcL.length?('Data Estimada Coleta: '+(ctlFEcL.length===1?(ctlFEcL[0]==='vazias'?'sem data':fmtDateBR(ctlFEcL[0])):ctlFEcL.length+' selecionadas')):'Data Estimada Coleta: todas'"></span><span class="text-[10px]">▾</span></button>
           <div x-show="o" x-cloak class="absolute z-30 mt-1 w-64 max-h-80 overflow-auto bg-white border border-stone-200 rounded-xl shadow-xl p-1.5">
@@ -575,11 +580,11 @@
       </div>
       <p x-show="ctlMsg" class="mx-3 mb-3 text-xs rounded-lg border border-amber-300 bg-amber-50 text-amber-900 px-3 py-2" x-text="ctlMsg"></p>
       <div class="overflow-auto max-h-[70vh] border-t border-stone-200">
-        <table class="tbl-asn text-xs border-collapse" :style="'zoom:'+(ctlZoom/100)">
+        <table class="tbl-asn text-xs border-collapse" :class="{arrastando:ctlArr}" :style="'zoom:'+(ctlZoom/100)">
           <thead class="sticky top-0 bg-stone-100 text-stone-700 z-10">
             <tr><th class="px-1 py-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('asn')" title="Clique para ordenar">ASN <span class="text-[10px]" :class="ctlOrd.k==='asn'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('asn')"></span></th><th class="px-1 py-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('pl')" title="Clique para ordenar">Planta <span class="text-[10px]" :class="ctlOrd.k==='pl'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('pl')"></span></th><th class="px-1 py-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('mt')" title="Clique para ordenar">Material <span class="text-[10px]" :class="ctlOrd.k==='mt'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('mt')"></span></th><th class="px-1 py-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('tr')" title="Clique para ordenar">Transportadora <span class="text-[10px]" :class="ctlOrd.k==='tr'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('tr')"></span></th><th class="px-1 py-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('ec')" title="Clique para ordenar">Data Estimada Coleta <span class="text-[10px]" :class="ctlOrd.k==='ec'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('ec')"></span></th><th class="px-1 py-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('rc')" title="Clique para ordenar">Data Real Coleta <span class="text-[10px]" :class="ctlOrd.k==='rc'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('rc')"></span></th><th class="px-1 py-2 text-right cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('pk')" title="Clique para ordenar">Peso <span class="text-[10px]" :class="ctlOrd.k==='pk'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('pk')"></span></th><th class="px-1 py-2 text-right cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('pc')" title="Clique para ordenar">Peso Coletado <span class="text-[10px]" :class="ctlOrd.k==='pc'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('pc')"></span></th><th class="px-1 py-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" @click="ctlOrdenar('ee')" title="Clique para ordenar">Data Estimada Entrega <span class="text-[10px]" :class="ctlOrd.k==='ee'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('ee')"></span></th><th class="px-1 py-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" style="background:#ffedd5" @click="ctlOrdenar('re')" title="Clique para ordenar">Data Real Entrega <span class="text-[10px]" :class="ctlOrd.k==='re'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('re')"></span></th><th class="px-1 py-2 text-left cursor-pointer select-none hover:bg-stone-200 whitespace-nowrap" style="background:#fef3c7" @click="ctlOrdenar('obs')" title="Observação (ex.: Reagendado). Clique para ordenar">Obs. / Reagendado <span class="text-[10px]" :class="ctlOrd.k==='obs'?'text-emerald-700':'text-stone-400'" x-text="ctlSeta('obs')"></span></th><th class="px-1 py-2 w-8"></th></tr>
           </thead>
-          <tbody>
+          <tbody @mousedown="ctlCpDown($event)" @mouseover="ctlCpOver($event)">
             <template x-for="r in ctlF" :key="r.id">
               <tr class="border-t border-stone-100 hover:bg-stone-50" :class="/reagend/i.test(r.obs||'')?'row-reag':''">
                 <td class="px-0.5 py-1"><input :value="r.asn" @change="ctlSet(r,'asn',$event.target.value)" class="w-28 px-1.5 py-1 border border-stone-300 rounded-md bg-white font-semibold uppercase focus:outline-none focus:border-emerald-500"></td>
@@ -599,6 +604,9 @@
             <tr x-show="!ctlU.length"><td colspan="12" class="p-6 text-center text-stone-400 text-sm">Nenhuma ASN carregada. Clique em <b>Controle NITRATO</b>.</td></tr>
             <tr x-show="ctlU.length&&!ctlF.length"><td colspan="12" class="p-6 text-center text-stone-400 text-sm">Nenhuma ASN para os filtros escolhidos.</td></tr>
           </tbody>
+          <tfoot x-show="ctlF.length" class="sticky bottom-0 bg-sky-100 text-sky-900 font-bold z-10">
+            <tr class="border-t-2 border-sky-300"><td colspan="6" class="px-2 py-2 text-right">Total <span class="font-normal text-sky-700" x-text="'('+ctlTot.n+' ASN'+(ctlTot.n===1?'':'s')+(ctlF.length<ctlU.length?' filtradas':'')+')'"></span></td><td class="px-2 py-2 text-right tabular-nums" x-text="ctlN(ctlTot.pk)" title="Peso previsto total (somente o que está filtrado)"></td><td class="px-2 py-2 text-right tabular-nums" x-text="ctlN(ctlTot.pc)" title="Peso coletado total (somente o que está filtrado)"></td><td colspan="4"></td></tr>
+          </tfoot>
         </table>
       </div>
       <datalist id="ctlMtL"><option value="UltrAN 100 - Denso"></option><option value="UltrAN 70 - Poroso"></option><option value="UltrAN 100 E- Denso"></option><option value="UltrAN 70 - Denso"></option></datalist>
@@ -973,7 +981,7 @@ function sys(){
   const isoOf=dt=>dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());
   const memo={ver:-1,fk:'',D:null,P:null,F:null,Df:null,Pf:null,pr:null};
   return {
-    cloud:false, ctl:[], ctlFile:'', ctlAt:'', ctlBusy:false, ctlMsg:'', ctlFMes:'todos', ctlZoom:(()=>{try{const z=+localStorage.getItem('nitrato-asn-zoom');return z>=50&&z<=200?z:100;}catch(e){return 100;}})(), ctlFPl:'todas', ctlFSem:'todas', ctlFEcL:[], ctlFReL:[], ctlFReZ:true, ctlQ:'', ctlOrd:{k:'ec',d:1}, progDestAll:{}, progDestHist:[], progPaleta:false, progPincel:null, simOv:{}, simOvO:{}, simCor:{}, simCorO:{}, simPincel:null, simCorHist:[], simPaleta:false, simUn:'salobo', simCores:['#FDE047','#86EFAC','#93C5FD','#FDBA74','#F9A8D4','#FCA5A5','#C4B5FD','#D1D5DB'], simOcSem:[], simOculto:[], _simVer:0, asnTr:'transul', asnMat:'Denso', unid:'salobo', _salRef:null, _sosRef:null, _salSnap:null, _sosSnap:null, _fromSos:false, imp:null, impBusy:false, coletas:[], colSel:{}, colOrd:'asc', colCol:'ini', colPesoFixo:47, colFile:'', colAt:'', colBusy:false, colSem:'todas', colMat:'todos', colSt:'todos', colMsg:'', _ver:0, filtroSemana:'todas', novoRole:'ver', emailMsg:'', novoEmail:'', emailRole:'ver', emailErr:'', myEmail:null, roPlat:false, roAcl:false, isAdm:false, uid:null, userNs:null, aclDoc:null, acl:{padrao:'editar',ver:[],editar:[],emails:[]}, aclOpen:false, addOpen:false, visitantes:[], busca:[], buscaQ:'', perfis:{}, shareOpen:false, shareLink:'https://claude.ai/artifact/Bir95QUBmuMF5mXmPcoYHs', tab:'painel', novoDia:'', novoDe:'', novoAte:'', toast:'', charts:{},
+    cloud:false, ctl:[], ctlFile:'', ctlAt:'', ctlBusy:false, ctlMsg:'', ctlFMes:'todos', ctlFMt:'todos', ctlArr:false, _cp:null, _cpIni:null, _cpOk:false, ctlZoom:(()=>{try{const z=+localStorage.getItem('nitrato-asn-zoom');return z>=50&&z<=200?z:100;}catch(e){return 100;}})(), ctlFPl:'todas', ctlFSem:'todas', ctlFEcL:[], ctlFReL:[], ctlFReZ:true, ctlQ:'', ctlOrd:{k:'ec',d:1}, progDestAll:{}, progDestHist:[], progPaleta:false, progPincel:null, simOv:{}, simOvO:{}, simCor:{}, simCorO:{}, simPincel:null, simCorHist:[], simPaleta:false, simUn:'salobo', simCores:['#FDE047','#86EFAC','#93C5FD','#FDBA74','#F9A8D4','#FCA5A5','#C4B5FD','#D1D5DB'], simOcSem:[], simOculto:[], _simVer:0, asnTr:'transul', asnMat:'Denso', unid:'salobo', _salRef:null, _sosRef:null, _salSnap:null, _sosSnap:null, _fromSos:false, imp:null, impBusy:false, coletas:[], colSel:{}, colOrd:'asc', colCol:'ini', colPesoFixo:47, colFile:'', colAt:'', colBusy:false, colSem:'todas', colMat:'todos', colSt:'todos', colMsg:'', _ver:0, filtroSemana:'todas', novoRole:'ver', emailMsg:'', novoEmail:'', emailRole:'ver', emailErr:'', myEmail:null, roPlat:false, roAcl:false, isAdm:false, uid:null, userNs:null, aclDoc:null, acl:{padrao:'editar',ver:[],editar:[],emails:[]}, aclOpen:false, addOpen:false, visitantes:[], busca:[], buscaQ:'', perfis:{}, shareOpen:false, shareLink:'https://claude.ai/artifact/Bir95QUBmuMF5mXmPcoYHs', tab:'painel', novoDia:'', novoDe:'', novoAte:'', toast:'', charts:{},
     cfg:{eiD:546.12,eiP:236,limD:580,limP:227,cap:47,alerta:140,alertaMat:120},
     dias:[],
     selectedWeek:'', weekSel:0, ref:null, pend:{}, cfgDirty:false, syncTxt:'Carregando…', _seq:0, _cseq:0, _saving:false,
@@ -1360,7 +1368,7 @@ function sys(){
       this.simLoad();
       this._ver++;this.selectedWeek=this.mondayOf(this.todayISO);this.syncWeekSel();
       try{document.title='Programação de Nitrato - '+this.unNome;}catch(e){}
-      this.ctlFMes='todos';this.ctlFSem='todas';this.ctlFEcL=[];this.ctlFReL=[];this.ctlQ='';   /* filtros das ASNs recomeçam ao trocar de mina */
+      this.ctlFMes='todos';this.ctlFMt='todos';this.ctlFSem='todas';this.ctlFEcL=[];this.ctlFReL=[];this.ctlQ='';   /* filtros das ASNs recomeçam ao trocar de mina */
       this.setTab(u==='sossego'?'prog':'painel');
     },
     setTab(t){this.tab=t;if(t==='asns')this.ctlSync();if(t==='painel')this.$nextTick(()=>this.renderCharts());},
@@ -1558,6 +1566,31 @@ function sys(){
     ctlNova0(o){return{id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),asn:'',pl:'Salobo',mt:'',tr:'',ec:'',ech:'',rc:'',rc0:'',rcA:false,ee:'',eeh:'',re:'',obs:'',pk:47,pc:null,rcM:false,eeM:false,reM:false,reA:false,...o};},
     ctlMil(v){const n=this.colNum(v);if(n==null)return null;return Math.round((Math.abs(n)>=1000?n/1000:n)*100)/100;},
     ctlCarregar(){try{const s=JSON.parse(localStorage.getItem('nitrato-controle-asn-v1'));if(s&&Array.isArray(s.rows)){this.ctl=s.rows.map((r,i)=>({...this.ctlNova({}),...r,id:r.id||('l'+i)}));this.ctlFile=s.file||'';this.ctlAt=s.at||'';}}catch(e){}this.ctlSync();},
+    /* ---- COPIAR PELO CURSOR: arraste do mouse sobre as células marca um bloco (várias colunas/linhas); Ctrl+C ou "Copiar" do botão direito copia em formato de planilha ---- */
+    ctlCpInit(){if(this._cpOk)return;this._cpOk=true;
+      document.addEventListener('copy',e=>{if(!this._cp||!document.querySelector('.tbl-asn .cp-sel'))return;const t=this.ctlCpTexto();if(e.clipboardData){e.clipboardData.setData('text/plain',t);e.preventDefault();this.msg(document.querySelectorAll('.tbl-asn .cp-sel').length+' célula(s) copiada(s)');}});
+      document.addEventListener('mouseup',()=>{if(this._cpIni){this._cpIni=null;this.ctlArr=false;if(this._cp)this.ctlCpNativa();}});
+      document.addEventListener('mousedown',e=>{if(e.button!==0||!this._cp)return;if(e.target.closest&&e.target.closest('.tbl-asn tbody'))return;this.ctlCpLimpa();});
+      document.addEventListener('keydown',e=>{if(e.key==='Escape')this.ctlCpLimpa();});},
+    ctlCpCel(e){const td=e.target&&e.target.closest?e.target.closest('td'):null;if(!td||td.colSpan>1)return null;const tr=td.parentElement,tb=tr&&tr.parentElement;if(!tb||tb.tagName!=='TBODY')return null;return{td,tb,r:[...tb.children].filter(x=>x.tagName==='TR'&&x.style.display!=='none').indexOf(tr),c:td.cellIndex};},
+    ctlCpLimpa(){document.querySelectorAll('.tbl-asn .cp-sel').forEach(x=>x.classList.remove('cp-sel'));this._cp=null;this.ctlArr=false;const t=document.querySelector('.tbl-asn');if(t)t.classList.remove('cpativo');},
+    ctlCpPinta(){const a=this._cp;if(!a)return;document.querySelectorAll('.tbl-asn .cp-sel').forEach(x=>x.classList.remove('cp-sel'));
+      const rs=[...a.tb.children].filter(x=>x.tagName==='TR'&&x.style.display!=='none'),r0=Math.min(a.r,a.r2),r1=Math.max(a.r,a.r2),c0=Math.min(a.c,a.c2),c1=Math.max(a.c,a.c2);
+      for(let r=r0;r<=r1;r++){const tr=rs[r];if(!tr)continue;for(let c=c0;c<=c1;c++){const td=tr.cells[c];if(td)td.classList.add('cp-sel');}}},
+    /* deixa uma seleção nativa do navegador, para o "Copiar" do botão direito ficar habilitado */
+    ctlCpNativa(){try{const tds=[...document.querySelectorAll('.tbl-asn .cp-sel')];if(!tds.length)return;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const r=document.createRange();r.setStartBefore(tds[0]);r.setEndAfter(tds[tds.length-1]);const g=window.getSelection();g.removeAllRanges();g.addRange(r);const t=document.querySelector('.tbl-asn');if(t)t.classList.add('cpativo');}catch(x){}},
+    ctlCpDown(e){if(e.button===2){if(e.target.closest&&e.target.closest('td.cp-sel'))return;this.ctlCpLimpa();return;}
+      if(e.button!==0)return;const x=this.ctlCpCel(e);this.ctlCpLimpa();if(!x)return;this._cpIni={tb:x.tb,r:x.r,c:x.c};},
+    ctlCpOver(e){if(!this._cpIni||!(e.buttons&1))return;const x=this.ctlCpCel(e);if(!x||x.tb!==this._cpIni.tb)return;
+      if(!this._cp){if(x.r===this._cpIni.r&&x.c===this._cpIni.c)return;this._cp={tb:x.tb,r:this._cpIni.r,c:this._cpIni.c,r2:x.r,c2:x.c};this.ctlArr=true;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const g=window.getSelection();if(g)g.removeAllRanges();}
+      else{this._cp.r2=x.r;this._cp.c2=x.c;}
+      this.ctlCpPinta();},
+    ctlCpTexto(){const tds=[...document.querySelectorAll('.tbl-asn .cp-sel')],lin=new Map();
+      tds.forEach(td=>{const tr=td.parentElement;if(!lin.has(tr))lin.set(tr,[]);const el=td.querySelector('input,select');let t;
+        if(el){t=el.value||'';if(el.type==='date'&&t)t=this.fmtDateBR(t);else if(el.type==='number')t=t.replace('.',',');}
+        else t=td.querySelector('button')?'':td.innerText.trim();
+        lin.get(tr).push(t);});
+      return [...lin.values()].map(a=>a.join('\t')).join('\n');},
     ctlZoomSet(d){const z=d===0?100:Math.max(50,Math.min(200,this.ctlZoom+d));this.ctlZoom=z;try{localStorage.setItem('nitrato-asn-zoom',String(z));}catch(e){}},
     ctlSalvar(){try{localStorage.setItem('nitrato-controle-asn-v1',JSON.stringify({file:this.ctlFile,at:this.ctlAt,rows:this.ctl}));}catch(e){}this.shAgenda('asn');},
     /* ================= BASES NA NUVEM: ASNs e Coletas agendadas ficam salvas para todos que abrirem o link ================= */
@@ -1647,13 +1680,14 @@ function sys(){
     /* cada mina enxerga só as suas ASNs (coluna Planta); o que não é Sossego fica no Salobo */
     ctlUn(r){return String(r&&r.pl||'').trim().toLowerCase()==='sossego'?'sossego':'salobo';},
     get ctlU(){return this.ctl.filter(r=>this.ctlUn(r)===(this.unid==='sossego'?'sossego':'salobo'));},
+    get ctlMats(){return [...new Set(this.ctlU.map(r=>String(r.mt||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));},
     get ctlEcs(){return [...new Set(this.ctlU.filter(r=>r.ec&&(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)).map(r=>r.ec))].sort();},
     ctlSemDe(r){const d=r.ec||r.ee||r.rc||r.re;return d?this.mondayOf(d):'';},
     get ctlSems(){return [...new Set(this.ctlU.map(r=>this.ctlSemDe(r)).filter(Boolean))].sort();},
     get ctlRes(){return [...new Set(this.ctlU.filter(r=>r.ee).map(r=>r.ee))].sort();},
     get ctlMeses(){return [...new Set(this.ctlU.map(r=>this.ctlMesDe(r)))].sort();},
     get ctlF(){const qs=this.ctlQ.toUpperCase().split(/[\s,;|]+/).filter(Boolean);
-      return this.ctlU.filter(r=>(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)&&(!this.ctlFEcL.length||this.ctlFEcL.includes(r.ec||''))
+      return this.ctlU.filter(r=>(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFMt==='todos'||String(r.mt||'').trim()===this.ctlFMt)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)&&(!this.ctlFEcL.length||this.ctlFEcL.includes(r.ec||''))
         &&(!this.ctlFReL.length||(r.ee?this.ctlFReL.includes(r.ee):(this.ctlFReL.includes('vazias')||(this.ctlFReZ&&this.ctlFReL.some(x=>x!=='vazias')))))
         &&(!qs.length||qs.some(q=>String(r.asn).toUpperCase().indexOf(q)>=0||String(r.obs||'').toUpperCase().indexOf(q)>=0)))
         .sort((a,b)=>{const k=this.ctlOrd.k,d=this.ctlOrd.d,num=(k==='pk'||k==='pc'),dt=(k==='ec'||k==='rc'||k==='ee'||k==='re');
@@ -1754,7 +1788,7 @@ function sys(){
           if(cur){atual++;}else{const r=this.ctlNova({...x,...flags});this.ctl.push(r);idx.set(x.asn,r);novos++;}});
         this.ctlFile=f.name;this.ctlAt=new Date().toLocaleString('pt-BR');
         const sy=this.ctlSync();this.ctlSalvar();
-        this.ctlFMes='todos';this.ctlFSem='todas';this.ctlFEcL=[];this.ctlFReL=[];this.ctlQ='';
+        this.ctlFMes='todos';this.ctlFMt='todos';this.ctlFSem='todas';this.ctlFEcL=[];this.ctlFReL=[];this.ctlQ='';
         const nS=R.rows.filter(x=>this.ctlUn(x)==='sossego').length,nL=R.rows.length-nS;
         this.ctlMsg=R.rows.length+' ASN(s) lida(s) em '+R.abas.join(', ')+' ('+nL+' do Salobo e '+nS+' do Sossego, cada uma na página da sua mina): '+novos+' nova(s) acrescentada(s), '+atual+' já existia(m) no sistema e foi(ram) mantida(s) sem alteração.'+((sy.re||sy.rc)?' Conclusão passaporte aplicada: '+sy.rc+' data(s) real da coleta e '+sy.re+' da entrega.':'');
         this.msg(this.cloud?'ASNs carregadas e salvas na nuvem':'ASNs carregadas');
@@ -1773,7 +1807,7 @@ function sys(){
     /* exporta no layout do Controle NITRATO: uma aba por mês, com as fórmulas de SLA e Data Estimada Entrega */
     async ctlExportar(){
       /* exporta SOMENTE o que está aparecendo na tabela (respeita mês, semana, datas, busca e ordem dos filtros) */
-      const base=this.ctlF.slice(),filtrado=this.ctlFMes!=='todos'||this.ctlFSem!=='todas'||this.ctlFEcL.length>0||this.ctlFReL.length>0||!!this.ctlQ.trim();
+      const base=this.ctlF.slice(),filtrado=this.ctlFMes!=='todos'||this.ctlFMt!=='todos'||this.ctlFSem!=='todas'||this.ctlFEcL.length>0||this.ctlFReL.length>0||!!this.ctlQ.trim();
       if(!base.length){this.msg(filtrado?'Nenhuma ASN nos filtros escolhidos para exportar':'Não há ASNs para exportar');return;}
       let X;try{X=await this.carregarExcelJS();}catch(e){X=null;}
       const grupos={};base.forEach(r=>{const m=this.ctlMesDe(r);(grupos[m]||(grupos[m]=[])).push(r);});
