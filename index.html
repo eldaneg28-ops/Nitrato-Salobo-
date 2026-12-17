@@ -124,6 +124,9 @@
   .tbl-asn.arrastando{user-select:none}
   .tbl-asn.arrastando input,.tbl-asn.arrastando select,.tbl-asn.arrastando button{pointer-events:none}
   .tbl-asn.cpativo ::selection{background:transparent}
+  .tbl-cp.arrastando{user-select:none;cursor:cell}
+  .tbl-cp.cpativo ::selection{background:transparent}
+  .tbl-cp td.cp-sel{outline:2px solid #6366f1;outline-offset:-2px;background:#e0e7ff!important}
   .tbl-asn td.cp-sel{outline:2px solid #6366f1;outline-offset:-2px;background:#e0e7ff!important}
 </style>
 </head>
@@ -448,6 +451,14 @@
             <option value="todos">Todos os status</option>
             <template x-for="s in colStatusList" :key="'cst'+s"><option :value="s" x-text="s"></option></template>
           </select>
+          <div class="relative" x-data="{ab:false}" @click.outside="ab=false" @keydown.escape="ab=false">
+            <button type="button" @click="ab=!ab" :aria-expanded="ab" class="px-3 py-2 border border-stone-300 rounded-lg bg-white flex items-center gap-1.5"><span x-text="!colDatasSel.length?'Todas as datas':(colDatasSel.length===1?fmtDateBR(colDatasSel[0]):colDatasSel.length+' datas')"></span><span class="text-stone-400">▾</span></button>
+            <div x-show="ab" x-cloak class="absolute left-0 z-30 mt-1 w-48 max-h-64 overflow-auto bg-white border border-stone-300 rounded-lg shadow-lg p-1">
+              <button type="button" @click="colFDatas=[]" class="w-full text-left px-2 py-1.5 rounded text-emerald-700 hover:bg-stone-100">Limpar (todas as datas)</button>
+              <template x-for="d in colDatas" :key="'cd'+d"><label class="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-stone-100 cursor-pointer"><input type="checkbox" class="w-4 h-4 accent-emerald-600" :value="d" x-model="colFDatas"><span x-text="fmtDateBR(d)"></span></label></template>
+              <p x-show="!colDatas.length" class="px-2 py-1.5 text-stone-400">Nenhuma data carregada</p>
+            </div>
+          </div>
           <button x-show="colSelN>0" @click="colExcluirSel()" class="px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg flex items-center gap-1.5 transition"><svg class="ic"><use href="#i-trash-2"/></svg><span x-text="'Excluir selecionadas ('+colSelN+')'"></span></button>
           <label class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg flex items-center gap-1.5 transition cursor-pointer" :class="colBusy?'opacity-60 pointer-events-none':''" title="Escolha a planilha de coletas agendadas (.xlsx/.xlsm/.xls/.csv)"><svg class="ic"><use href="#i-file-spreadsheet"/></svg><span x-text="colBusy?'Lendo planilha…':'Relatório checktime'"></span><input type="file" accept=".xlsx,.xlsm,.xls,.csv" class="hidden" @change="atualizarColetas($event)"></label>
           <button @click="exportRelatorioColetas()" class="px-3 py-2 bg-stone-800 hover:bg-stone-900 text-white rounded-lg flex items-center gap-1.5 transition"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Exportar relatório</button>
@@ -505,8 +516,8 @@
     <div x-show="coletas.length" data-copia class="bg-white rounded-xl border border-stone-200 shadow-sm p-3">
       <div class="flex flex-wrap items-center gap-2 mb-2"><p class="text-xs font-bold text-stone-700">Tabela dinâmica — veículos de hoje (<span x-text="fmtDateBR(todayISO)"></span>)</p><span class="text-[11px] text-stone-500" x-text="colHojeTot.v+' veículo(s) · '+colHojeTot.p+' com passaporte concluído'"></span><button type="button" @click="copiarTabela($event)" class="ml-auto shrink-0 px-2 py-1 bg-stone-700 hover:bg-stone-800 text-white rounded-md flex items-center gap-1 text-[11px] font-semibold transition" title="Copia a tabela como imagem">📋 Copiar</button></div>
       <div class="overflow-auto max-h-[60vh]">
-        <table class="w-full text-sm border-collapse">
-          <thead><tr class="bg-stone-100 text-stone-700 text-xs"><th class="p-1.5 text-left border border-stone-300">Fila / Fornecedor</th><th class="p-1.5 text-center border border-stone-300">Janela</th><th class="p-1.5 text-center border border-stone-300">ASN</th><th class="p-1.5 text-center border border-stone-300">Conclusão passaporte</th><th class="p-1.5 text-center border border-stone-300">Status</th></tr></thead>
+        <table class="tbl-cp w-full text-sm border-collapse" :class="{arrastando:ctlArr}" @mousedown="ctlCpInit();ctlCpDown($event)" @mouseover="ctlCpOver($event)">
+          <thead class="cursor-pointer" title="Clique no título para selecionar a coluna" @click="ctlCpColuna($event)"><tr class="bg-stone-100 text-stone-700 text-xs"><th class="p-1.5 text-left border border-stone-300">Fila / Fornecedor</th><th class="p-1.5 text-center border border-stone-300">Janela</th><th class="p-1.5 text-center border border-stone-300">ASN</th><th class="p-1.5 text-center border border-stone-300">Conclusão passaporte</th><th class="p-1.5 text-center border border-stone-300">Status</th></tr></thead>
           <tbody>
             <template x-for="r in colHojeRows" :key="r.k">
               <tr :class="r.g?'bg-sky-200 font-bold':r.cls">
@@ -1004,7 +1015,7 @@ function sys(){
   const isoOf=dt=>dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());
   const memo={ver:-1,fk:'',D:null,P:null,F:null,Df:null,Pf:null,pr:null};
   return {
-    cloud:false, ctlHist:[], _ctlUn:null, _ctlFIgn:null, ctl:[], ctlFile:'', ctlAt:'', ctlBusy:false, ctlMsg:'', ctlFMes:'todos', ctlFMt:'todos', ctlArr:false, _cp:null, _cpIni:null, _cpOk:false, ctlZoom:(()=>{try{const z=+localStorage.getItem('nitrato-asn-zoom');return z>=50&&z<=200?z:100;}catch(e){return 100;}})(), ctlFPl:'todas', ctlFSem:'todas', ctlFEcL:[], ctlFReL:[], ctlFReZ:true, ctlQ:'', ctlOrd:{k:'ec',d:1}, progDestAll:{}, progDestHist:[], progPaleta:false, progPincel:null, simOv:{}, simOvO:{}, simCor:{}, simCorO:{}, simPincel:null, simCorHist:[], simPaleta:false, simUn:'salobo', simCores:['#FDE047','#86EFAC','#93C5FD','#FDBA74','#F9A8D4','#FCA5A5','#C4B5FD','#D1D5DB'], simOcSem:[], simOculto:[], _simVer:0, asnTr:'transul', asnMat:'Denso', unid:'salobo', _salRef:null, _sosRef:null, _salSnap:null, _sosSnap:null, _fromSos:false, imp:null, impBusy:false, coletas:[], colSel:{}, colOrd:'asc', colCol:'ini', colPesoFixo:47, colFile:'', colAt:'', colBusy:false, colSem:'todas', colMat:'todos', colSt:'todos', colMsg:'', _ver:0, filtroSemana:'todas', novoRole:'ver', emailMsg:'', novoEmail:'', emailRole:'ver', emailErr:'', myEmail:null, roPlat:false, roAcl:false, isAdm:false, uid:null, userNs:null, aclDoc:null, acl:{padrao:'editar',ver:[],editar:[],emails:[]}, aclOpen:false, addOpen:false, visitantes:[], busca:[], buscaQ:'', perfis:{}, shareOpen:false, shareLink:'https://claude.ai/artifact/Bir95QUBmuMF5mXmPcoYHs', tab:'painel', novoDia:'', novoDe:'', novoAte:'', toast:'', charts:{},
+    cloud:false, ctlHist:[], _ctlUn:null, _ctlFIgn:null, ctl:[], ctlFile:'', ctlAt:'', ctlBusy:false, ctlMsg:'', ctlFMes:'todos', ctlFMt:'todos', ctlArr:false, _cp:null, _cpIni:null, _cpOk:false, ctlZoom:(()=>{try{const z=+localStorage.getItem('nitrato-asn-zoom');return z>=50&&z<=200?z:100;}catch(e){return 100;}})(), ctlFPl:'todas', ctlFSem:'todas', colFDatas:[], ctlFEcL:[], ctlFReL:[], ctlFReZ:true, ctlQ:'', ctlOrd:{k:'ec',d:1}, progDestAll:{}, progDestHist:[], progPaleta:false, progPincel:null, simOv:{}, simOvO:{}, simCor:{}, simCorO:{}, simPincel:null, simCorHist:[], simPaleta:false, simUn:'salobo', simCores:['#FDE047','#86EFAC','#93C5FD','#FDBA74','#F9A8D4','#FCA5A5','#C4B5FD','#D1D5DB'], simOcSem:[], simOculto:[], _simVer:0, asnTr:'transul', asnMat:'Denso', unid:'salobo', _salRef:null, _sosRef:null, _salSnap:null, _sosSnap:null, _fromSos:false, imp:null, impBusy:false, coletas:[], colSel:{}, colOrd:'asc', colCol:'ini', colPesoFixo:47, colFile:'', colAt:'', colBusy:false, colSem:'todas', colMat:'todos', colSt:'todos', colMsg:'', _ver:0, filtroSemana:'todas', novoRole:'ver', emailMsg:'', novoEmail:'', emailRole:'ver', emailErr:'', myEmail:null, roPlat:false, roAcl:false, isAdm:false, uid:null, userNs:null, aclDoc:null, acl:{padrao:'editar',ver:[],editar:[],emails:[]}, aclOpen:false, addOpen:false, visitantes:[], busca:[], buscaQ:'', perfis:{}, shareOpen:false, shareLink:'https://claude.ai/artifact/Bir95QUBmuMF5mXmPcoYHs', tab:'painel', novoDia:'', novoDe:'', novoAte:'', toast:'', charts:{},
     cfg:{eiD:546.12,eiP:236,limD:580,limP:227,cap:47,alerta:140,alertaMat:120},
     dias:[],
     selectedWeek:'', weekSel:0, ref:null, pend:{}, cfgDirty:false, syncTxt:'Carregando…', _seq:0, _cseq:0, _saving:false,
@@ -1591,29 +1602,34 @@ function sys(){
     ctlCarregar(){try{const s=JSON.parse(localStorage.getItem('nitrato-controle-asn-v1'));if(s&&Array.isArray(s.rows)){this.ctl=s.rows.map((r,i)=>({...this.ctlNova({}),...r,id:r.id||('l'+i)}));this.ctlFile=s.file||'';this.ctlAt=s.at||'';}}catch(e){}this.ctlSync();},
     /* ---- COPIAR PELO CURSOR: arraste do mouse sobre as células marca um bloco (várias colunas/linhas); Ctrl+C ou "Copiar" do botão direito copia em formato de planilha ---- */
     ctlCpInit(){if(this._cpOk)return;this._cpOk=true;
-      document.addEventListener('copy',e=>{if(!this._cp||!document.querySelector('.tbl-asn .cp-sel'))return;const t=this.ctlCpTexto();if(e.clipboardData){e.clipboardData.setData('text/plain',t);e.preventDefault();this.msg(document.querySelectorAll('.tbl-asn .cp-sel').length+' célula(s) copiada(s)');}});
+      document.addEventListener('copy',e=>{if(!this._cp||!document.querySelector(':is(.tbl-asn,.tbl-cp) .cp-sel'))return;const t=this.ctlCpTexto();if(e.clipboardData){e.clipboardData.setData('text/plain',t);e.preventDefault();this.msg(document.querySelectorAll(':is(.tbl-asn,.tbl-cp) .cp-sel').length+' célula(s) copiada(s)');}});
       document.addEventListener('mouseup',()=>{if(this._cpIni){this._cpIni=null;this.ctlArr=false;if(this._cp)this.ctlCpNativa();}});
-      document.addEventListener('mousedown',e=>{if(e.button!==0||!this._cp)return;if(e.target.closest&&e.target.closest('.tbl-asn tbody'))return;this.ctlCpLimpa();});
+      document.addEventListener('mousedown',e=>{if(e.button!==0||!this._cp)return;if(e.target.closest&&e.target.closest(':is(.tbl-asn,.tbl-cp) tbody'))return;this.ctlCpLimpa();});
       document.addEventListener('keydown',e=>{if(e.key==='Escape')this.ctlCpLimpa();});},
     ctlCpCel(e){const td=e.target&&e.target.closest?e.target.closest('td'):null;if(!td||td.colSpan>1)return null;const tr=td.parentElement,tb=tr&&tr.parentElement;if(!tb||tb.tagName!=='TBODY')return null;return{td,tb,r:[...tb.children].filter(x=>x.tagName==='TR'&&x.style.display!=='none').indexOf(tr),c:td.cellIndex};},
-    ctlCpLimpa(){document.querySelectorAll('.tbl-asn .cp-sel').forEach(x=>x.classList.remove('cp-sel'));this._cp=null;this.ctlArr=false;const t=document.querySelector('.tbl-asn');if(t)t.classList.remove('cpativo');},
-    ctlCpPinta(){const a=this._cp;if(!a)return;document.querySelectorAll('.tbl-asn .cp-sel').forEach(x=>x.classList.remove('cp-sel'));
+    ctlCpLimpa(){document.querySelectorAll(':is(.tbl-asn,.tbl-cp) .cp-sel').forEach(x=>x.classList.remove('cp-sel'));this._cp=null;this.ctlArr=false;document.querySelectorAll('.cpativo').forEach(t=>t.classList.remove('cpativo'));},
+    ctlCpPinta(){const a=this._cp;if(!a)return;document.querySelectorAll(':is(.tbl-asn,.tbl-cp) .cp-sel').forEach(x=>x.classList.remove('cp-sel'));
       const rs=[...a.tb.children].filter(x=>x.tagName==='TR'&&x.style.display!=='none'),r0=Math.min(a.r,a.r2),r1=Math.max(a.r,a.r2),c0=Math.min(a.c,a.c2),c1=Math.max(a.c,a.c2);
       for(let r=r0;r<=r1;r++){const tr=rs[r];if(!tr)continue;for(let c=c0;c<=c1;c++){const td=tr.cells[c];if(td)td.classList.add('cp-sel');}}},
     /* deixa uma seleção nativa do navegador, para o "Copiar" do botão direito ficar habilitado */
-    ctlCpNativa(){try{const tds=[...document.querySelectorAll('.tbl-asn .cp-sel')];if(!tds.length)return;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const r=document.createRange();r.setStartBefore(tds[0]);r.setEndAfter(tds[tds.length-1]);const g=window.getSelection();g.removeAllRanges();g.addRange(r);const t=document.querySelector('.tbl-asn');if(t)t.classList.add('cpativo');}catch(x){}},
+    ctlCpNativa(){try{const tds=[...document.querySelectorAll(':is(.tbl-asn,.tbl-cp) .cp-sel')];if(!tds.length)return;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const r=document.createRange();r.setStartBefore(tds[0]);r.setEndAfter(tds[tds.length-1]);const g=window.getSelection();g.removeAllRanges();g.addRange(r);const t=tds[0].closest('table');if(t)t.classList.add('cpativo');}catch(x){}},
     ctlCpDown(e){if(e.button===2){if(e.target.closest&&e.target.closest('td.cp-sel'))return;this.ctlCpLimpa();return;}
       if(e.button!==0)return;const x=this.ctlCpCel(e);this.ctlCpLimpa();if(!x)return;this._cpIni={tb:x.tb,r:x.r,c:x.c};},
     ctlCpOver(e){if(!this._cpIni||!(e.buttons&1))return;const x=this.ctlCpCel(e);if(!x||x.tb!==this._cpIni.tb)return;
       if(!this._cp){if(x.r===this._cpIni.r&&x.c===this._cpIni.c)return;this._cp={tb:x.tb,r:this._cpIni.r,c:this._cpIni.c,r2:x.r,c2:x.c};this.ctlArr=true;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const g=window.getSelection();if(g)g.removeAllRanges();}
       else{this._cp.r2=x.r;this._cp.c2=x.c;}
       this.ctlCpPinta();},
-    ctlCpTexto(){const tds=[...document.querySelectorAll('.tbl-asn .cp-sel')],lin=new Map();
+    ctlCpTexto(){const tds=[...document.querySelectorAll(':is(.tbl-asn,.tbl-cp) .cp-sel')],lin=new Map();
       tds.forEach(td=>{const tr=td.parentElement;if(!lin.has(tr))lin.set(tr,[]);const el=td.querySelector('input,select');let t;
         if(el){t=el.value||'';if(el.type==='date'&&t)t=this.fmtDateBR(t);else if(el.type==='number')t=t.replace('.',',');}
         else t=td.querySelector('button')?'':td.innerText.trim();
         lin.get(tr).push(t);});
       return [...lin.values()].map(a=>a.join('\t')).join('\n');},
+    /* clique no título: marca a coluna inteira (só as linhas de veículo, sem subtotais e total) */
+    ctlCpColuna(e){const th=e.target.closest('th');if(!th)return;this.ctlCpInit();this.ctlCpLimpa();
+      const tb=th.closest('table').tBodies[0];
+      [...tb.rows].filter(tr=>tr.style.display!=='none'&&!/bg-sky-/.test(tr.className)&&tr.cells.length>1).forEach(tr=>{const td=tr.cells[th.cellIndex];if(td)td.classList.add('cp-sel');});
+      this._cp={};this.ctlCpNativa();},
     ctlZoomSet(d){const z=d===0?100:Math.max(50,Math.min(200,this.ctlZoom+d));this.ctlZoom=z;try{localStorage.setItem('nitrato-asn-zoom',String(z));}catch(e){}},
     ctlSalvar(){try{localStorage.setItem('nitrato-controle-asn-v1',JSON.stringify({file:this.ctlFile,at:this.ctlAt,rows:this.ctl}));}catch(e){}this.shAgenda('asn');},
     /* ================= BASES NA NUVEM: ASNs e Coletas agendadas ficam salvas para todos que abrirem o link ================= */
@@ -1968,7 +1984,9 @@ function sys(){
     get colSemanas(){return [...new Set(this.colVis.filter(r=>r.ini).map(r=>this.mondayOf(r.ini.iso)))].sort();},
     get colMateriais(){return [...new Set(this.colVis.map(r=>r.mat))].sort();},
     get colStatusList(){return [...new Set(this.colVis.map(r=>r.st).filter(Boolean))].sort();},
-    get coletasF(){return this.colVis.filter(r=>(this.colSem==='todas'||(r.ini&&this.mondayOf(r.ini.iso)===this.colSem))&&(this.colMat==='todos'||r.mat===this.colMat)&&(this.colSt==='todos'||r.st===this.colSt))
+    get colDatas(){return [...new Set(this.colVis.map(r=>r.ini&&r.ini.iso).filter(Boolean))].sort();},
+    get colDatasSel(){const d=this.colDatas;return this.colFDatas.filter(x=>d.includes(x)).sort();},
+    get coletasF(){const ds=this.colDatasSel;return this.colVis.filter(r=>(!ds.length||(r.ini&&ds.includes(r.ini.iso)))&&(this.colSem==='todas'||(r.ini&&this.mondayOf(r.ini.iso)===this.colSem))&&(this.colMat==='todos'||r.mat===this.colMat)&&(this.colSt==='todos'||r.st===this.colSt))
       .slice().sort((a,b)=>{const x=this.colKey(a,this.colCol),y=this.colKey(b,this.colCol);
         let c=typeof x==='number'?x-y:String(x).localeCompare(String(y),'pt-BR',{numeric:true});
         if(c===0)c=((a.ini&&a.ini.ts)||0)-((b.ini&&b.ini.ts)||0);return this.colOrd==='desc'?-c:c;});},
