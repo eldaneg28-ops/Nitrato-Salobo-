@@ -782,7 +782,7 @@
       <button @click="nextWeek()" class="px-3 py-2 border border-stone-300 rounded-lg hover:bg-stone-50 text-sm font-semibold">›</button>
       <div class="ml-auto flex flex-wrap gap-2">
         <button @click="copiarEmail()" class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg flex items-center gap-1.5 text-sm font-semibold transition" title="Copia o texto e a tabela desta mina para colar no corpo do e-mail" ><svg class="ic"><use href="#i-mail"/></svg>Copiar para e-mail</button>
-        <button @click="demRestaurar()" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg text-sm font-semibold transition" title="Volta a divisão automática (70% Transul / 30% FAM) nos dias que você digitou">↺ Divisão automática</button>
+        <button @click="demRestaurar()" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg text-sm font-semibold transition" title="Volta a divisão padrão (70% Transul / 30% FAM) e apaga os valores que você digitou nesta semana">↺ Divisão automática</button>
         <button @click="exportDemanda()" class="px-3 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg flex items-center gap-1.5 text-sm font-semibold transition"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Exportar Excel</button>
       </div>
     </div>
@@ -803,7 +803,7 @@
         <tbody>
           <template x-for="(r,k) in demanda.rows" :key="k">
             <tr :class="r.g?'sep-prod':''">
-              <td class="p-2 font-bold text-white bg-teal-700 whitespace-nowrap" x-text="r.g"></td>
+              <td class="p-2 font-bold text-white bg-teal-700 whitespace-nowrap"><span x-text="r.g"></span><template x-if="r.pc"><span class="ml-2 inline-flex items-center gap-0.5"><input type="text" size="3" inputmode="decimal" :value="r.pc==='T'?demanda.pT:demanda.pF" @change="demPctEdit(r.pc,$event)" @focus="$event.target.select()" class="w-14 h-7 px-1 text-right rounded bg-white text-teal-900 font-bold focus:outline-none focus:ring-2 focus:ring-sky-300" title="Editável: digite a porcentagem desta transportadora; a outra completa os 100% e tudo é recalculado"><span>%</span></span></template></td>
               <td class="p-2 font-semibold text-stone-700 whitespace-nowrap" x-text="r.l"></td>
               <template x-for="(v,j) in r.v" :key="j">
                 <td class="text-right" :class="r.k?'p-0':'p-2'">
@@ -817,8 +817,9 @@
         </tbody>
       </table>
     </div>
+    <p class="text-xs text-sky-700 px-1 font-semibold" x-show="unid!=='sossego'">A porcentagem de cada transportadora (Transul e FAM) também é editável: ao digitar uma, a outra completa os 100% e os veículos de todos os dias são recalculados. A porcentagem vale para a semana escolhida.</p>
     <p class="text-xs text-sky-700 px-1 font-semibold">As células azuis das transportadoras (Transul/FAM, Denso e Poroso) são editáveis: ao digitar uma, a outra transportadora completa o total de veículos do dia. Em negrito = valor digitado. O Excel, o e-mail e o Criar ASN usam esses valores.</p>
-    <p class="text-xs text-stone-500 px-1" x-text="unid==='sossego'?'Os veículos vêm da Entrega Planejada da Programação, com 47 t por veículo. Na planilha, as toneladas usam 50 t por veículo. No Sossego todo o volume é da Transul.':'Os veículos vêm da Entrega Planejada da Programação, com 47 t por veículo. Na planilha, as toneladas usam 50 t por veículo. Transul carrega 70% e FAM 30% do total semanal de veículos de Salobo, arredondado e distribuído nos dias.'">Os veículos vêm da Entrega Planejada da Programação, com 47 t por veículo. Na planilha, as toneladas usam 50 t por veículo. Transul carrega 70% e FAM 30% do total semanal de veículos de Salobo, arredondado e distribuído nos dias.</p>
+    <p class="text-xs text-stone-500 px-1" x-text="unid==='sossego'?'Os veículos vêm da Entrega Planejada da Programação, com 47 t por veículo. Na planilha, as toneladas usam 50 t por veículo. No Sossego todo o volume é da Transul.':'Os veículos vêm da Entrega Planejada da Programação, com 47 t por veículo. Na planilha, as toneladas usam 50 t por veículo. Transul e FAM dividem o total semanal de veículos de Salobo conforme a porcentagem digitada (padrão 70% e 30%), arredondado e distribuído nos dias.'">Os veículos vêm da Entrega Planejada da Programação, com 47 t por veículo. Na planilha, as toneladas usam 50 t por veículo. Transul e FAM dividem o total semanal de veículos de Salobo conforme a porcentagem digitada (padrão 70% e 30%), arredondado e distribuído nos dias.</p>
     <details class="bg-white rounded-xl border border-stone-200 shadow-sm">
       <summary class="px-4 py-3 cursor-pointer text-sm font-semibold text-stone-700 select-none">Pré-visualização do e-mail (<span x-text="unNome"></span>) — é isto que o botão <b>Copiar para e-mail</b> copia</summary>
       <div class="p-4 border-t border-stone-200 overflow-auto" x-html="emailDemanda.html"></div>
@@ -2106,12 +2107,12 @@ function sys(){
     get demanda(){const s=this.selectedWeek;if(!s)return {dias:[],rows:[]};
       const dias=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map((n,k)=>{const iso=this.addDays(s,k),d=this.dias.find(x=>x.iso===iso);
         const vD=d?this.vei(d.D[2]):0,vP=d?this.vei(d.P[2]):0;return {iso,n,vD,vP,tD:0,tP:0,fD:0,fP:0};});
-      const so=this.unid==='sossego';
+      const so=this.unid==='sossego',pRaw=(this.cfg.demPct||{})[s],pT=(pRaw!=null&&pRaw>=0&&pRaw<=100)?pRaw:70,pF=Math.round((100-pT)*100)/100;
       if(so){dias.forEach(d=>{d.tD=d.vD;d.fD=0;d.tP=d.vP;d.fP=0;});}   /* Sossego: 100% Transul, sem FAM */
       else{
       const it=[];dias.forEach((d,k)=>{it.push({d,p:'D',o:k*2,v:d.vD});it.push({d,p:'P',o:k*2+1,v:d.vP});});
-      const T=it.reduce((a,x)=>a+x.v,0),alvo=Math.round(+(T*0.7).toFixed(6));
-      it.forEach(x=>{const ideal=x.v*0.7+1e-9;x.b=Math.floor(ideal);x.fr=ideal-x.b;});
+      const T=it.reduce((a,x)=>a+x.v,0),alvo=Math.round(+(T*pT/100).toFixed(6));
+      it.forEach(x=>{const ideal=x.v*pT/100+1e-9;x.b=Math.floor(ideal);x.fr=ideal-x.b;});
       let r=alvo-it.reduce((a,x)=>a+x.b,0);
       [...it].sort((a,b)=>b.fr-a.fr||a.o-b.o).forEach(x=>{if(r>0&&x.v>0&&x.fr>1e-6){x.b++;r--;}});
       it.forEach(x=>{if(x.p==='D'){x.d.tD=x.b;x.d.fD=x.v-x.b;}else{x.d.tP=x.b;x.d.fP=x.v-x.b;}});
@@ -2121,10 +2122,16 @@ function sys(){
       dias.forEach(d=>{const o=ov[d.iso];if(!o)return;
         [['vD','tD','fD'],['vP','tP','fP']].forEach(([v,t,f])=>{const a=o[t],b=o[f];if(a==null&&b==null)return;
           if(b==null){d[t]=a;d[f]=so?0:Math.max(0,d[v]-a);}else if(a==null){d[f]=b;d[t]=Math.max(0,d[v]-b);}else{d[t]=a;d[f]=b;}});});
-      const R=(g,l,f,k)=>({g,l,k,v:dias.map(f),o:k?dias.map(d=>(ov[d.iso]||{})[k]!=null):null});
+      const R=(g,l,f,k,pc)=>({g,l,k,pc,v:dias.map(f),o:k?dias.map(d=>(ov[d.iso]||{})[k]!=null):null});
       const rows=[R(this.unNome,'Denso (ton aprox.)',d=>d.vD*50),R('','Poroso (ton aprox.)',d=>d.vP*50),R('','Denso (Qtd veículos)',d=>d.vD),R('','Poroso (Qtd veículos)',d=>d.vP),
-        ...(so?[R('TRANSUL','Denso',d=>d.tD,'tD'),R('','Poroso',d=>d.tP,'tP')]:[R('TRANSUL 70%','Denso',d=>d.tD,'tD'),R('','Poroso',d=>d.tP,'tP'),R('FAM 30%','Denso',d=>d.fD,'fD'),R('','Poroso',d=>d.fP,'fP')])];
-      rows.forEach(r=>{r.t=r.v.reduce((a,b)=>a+b,0);});return {dias,rows};},
+        ...(so?[R('TRANSUL','Denso',d=>d.tD,'tD'),R('','Poroso',d=>d.tP,'tP')]:[R('TRANSUL','Denso',d=>d.tD,'tD','T'),R('','Poroso',d=>d.tP,'tP'),R('FAM','Denso',d=>d.fD,'fD','F'),R('','Poroso',d=>d.fP,'fP')])];
+      rows.forEach(r=>{r.t=r.v.reduce((a,b)=>a+b,0);});return {dias,rows,pT,pF};},
+    /* porcentagem digitada de uma transportadora: a outra completa os 100% e os veículos são redistribuídos automaticamente */
+    demPctEdit(qual,e){const s=this.selectedWeek;if(!s)return;const raw=String(e.target.value).trim().replace('%','').replace(',','.'),dm=this.demanda,atual=qual==='T'?dm.pT:dm.pF;
+      if(raw===''){e.target.value=atual;return;}
+      const n=parseFloat(raw);if(isNaN(n)||n<0||n>100){this.msg('Digite uma porcentagem de 0 a 100.');e.target.value=atual;return;}
+      const t=Math.round((qual==='T'?n:100-n)*100)/100,o={...(this.cfg.demPct||{})};
+      if(t===70)delete o[s];else o[s]=t;this.cfg.demPct=o;this.persistCfg();},
     /* edição da tabela das transportadoras (Demanda de nitrato) */
     demEdit(iso,k,e){const raw=String(e.target.value).trim().replace(',','.'),dm=this.demanda,j=dm.dias.findIndex(d=>d.iso===iso),cur=dm.rows.find(r=>r.k===k),volta=()=>{e.target.value=cur&&cur.v[j]?cur.v[j]:'';};
       const o={...(this.cfg.demOv||{})},c={...(o[iso]||{})};
@@ -2132,6 +2139,7 @@ function sys(){
       else{const n=Math.round(parseFloat(raw));if(isNaN(n)||n<0){this.msg('Digite a quantidade de veículos (número inteiro).');volta();return;}c[k]=n;}
       if(Object.keys(c).length)o[iso]=c;else delete o[iso];this.cfg.demOv=o;this.persistCfg();},
     demRestaurar(){const s=this.selectedWeek;if(!s)return;const o={...(this.cfg.demOv||{})};let n=0;for(let k=0;k<7;k++){const iso=this.addDays(s,k);if(o[iso]){delete o[iso];n++;}}
+      const pc={...(this.cfg.demPct||{})};if(pc[s]!=null){delete pc[s];n++;this.cfg.demPct=pc;}
       if(!n){this.msg('Nada digitado nesta semana.');return;}this.cfg.demOv=o;this.persistCfg();},
     /* ================= E-MAIL DA DEMANDA (Salobo + Sossego) ================= */
     /* dias de uma unidade, mesmo quando ela não é a que está aberta (usa o último dado sincronizado) */
