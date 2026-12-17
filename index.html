@@ -538,7 +538,7 @@
   </section>
 
   <!-- ================= ASNs ================= -->
-  <section x-show="tab==='asns'" x-cloak class="space-y-3" x-init="ctlCarregar();ctlCpInit();_ctlUn=unid;$watch('ctlFKey',(n,o)=>ctlFiltroMudou(n,o))" @keydown.ctrl.z.window="if(tab==='asns'&&ctlHist.length&&!['INPUT','TEXTAREA','SELECT'].includes($event.target.tagName)){$event.preventDefault();ctlDesfazer()}">
+  <section x-show="tab==='asns'" x-cloak class="space-y-3" x-init="ctlCarregar();ctlCpInit();_ctlUn=unid">
     <div class="bg-white rounded-xl border border-stone-200 shadow-sm">
       <div class="p-3 flex flex-wrap items-center gap-2">
         <span class="p-1.5 rounded-lg bg-emerald-100 text-emerald-700"><svg class="ic"><use href="#i-clipboard-list"/></svg></span>
@@ -549,13 +549,13 @@
           <label class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg flex items-center gap-1.5 transition cursor-pointer" :class="ctlBusy?'opacity-60 pointer-events-none':''" title="Escolha a planilha Controle NITRATO (.xlsx/.xlsm)"><svg class="ic"><use href="#i-upload"/></svg><span x-text="ctlBusy?'Lendo planilha…':'Controle NITRATO'"></span><input type="file" accept=".xlsx,.xlsm,.xls,.xlsb,.csv" class="hidden" @change="ctlImportar($event)"></label>
           <label class="px-3 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg flex items-center gap-1.5 transition cursor-pointer" :class="ctlBusy?'opacity-60 pointer-events-none':''" title="Envie uma planilha com as colunas ASN e Peso Coletado. Só o Peso Coletado é usado; valores em kg são convertidos para milheiro (t) automaticamente"><svg class="ic"><use href="#i-upload"/></svg><span x-text="ctlBusy?'Lendo planilha…':'Peso real de entrega'"></span><input type="file" accept=".xlsx,.xlsm,.xls,.xlsb,.csv" class="hidden" @change="ctlImportarPeso($event)"></label>
           <button @click="ctlExportar()" class="px-3 py-2 bg-stone-800 hover:bg-stone-900 text-white rounded-lg flex items-center gap-1.5 transition" title="Baixa somente as ASNs que estão aparecendo na tabela (conforme os filtros), no layout do Controle NITRATO (uma aba por mês)"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Exportar planilha <span class="opacity-80 tabular-nums" x-text="'('+ctlF.length+')'"></span></button>
-          <button @click="ctlDesfazer()" :disabled="!ctlHist.length" class="px-3 py-2 bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 rounded-lg flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed" :title="ctlHist.length?('Desfaz: '+ctlHist[ctlHist.length-1].l+' (Ctrl+Z)'):'Nada para desfazer'">↶ Desfazer <span x-show="ctlHist.length" class="opacity-60 tabular-nums" x-text="'('+ctlHist.length+')'"></span></button>
+          <button @click="ctlLimparFiltros()" :disabled="!ctlTemFiltro" class="px-3 py-2 bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 rounded-lg flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed" title="Limpa todos os filtros e a busca das ASNs">🧹 Limpar</button>
           <button x-show="ctlF.length" @click="ctlDelF()" class="px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg flex items-center gap-1.5 transition" title="Exclui as ASNs que estão aparecendo (respeita os filtros)"><svg class="ic"><use href="#i-trash-2"/></svg>Excluir filtradas</button>
         </div>
       </div>
       <div class="px-3 pb-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
         <select x-model="ctlFMes" @change="ctlFEcL=[]" class="px-3 py-2 border border-stone-300 rounded-lg bg-white"><option value="todos">Todos os meses</option><template x-for="m in ctlMeses" :key="'cm'+m"><option :value="m" x-text="ctlMesNome(m)"></option></template></select>
-        <select x-model="ctlFSem" @change="ctlFEcL=[]" class="px-3 py-2 border border-stone-300 rounded-lg bg-white" title="Semana (segunda a domingo) pela Data Estimada Coleta"><option value="todas">Todas as semanas</option><template x-for="w in ctlSems" :key="'cw'+w"><option :value="w" x-text="weekLabel(w)"></option></template></select>
+        
         <select x-model="ctlFMt" class="px-3 py-2 border border-stone-300 rounded-lg bg-white" title="Filtrar por material"><option value="todos">Todos os materiais</option><template x-for="m in ctlMats" :key="'cmt'+m"><option :value="m" x-text="m"></option></template></select>
         <div class="relative" x-data="{o:false}" @click.outside="o=false" @keydown.escape.window="o=false">
           <button type="button" @click="o=!o" class="px-3 py-2 border border-stone-300 rounded-lg bg-white flex items-center gap-1.5 hover:border-indigo-400" :class="ctlFEcL.length?'border-indigo-400 bg-indigo-50 text-indigo-900':''" title="Filtrar por uma ou várias Datas Estimadas de Coleta"><span x-text="ctlFEcL.length?('Data Estimada Coleta: '+(ctlFEcL.length===1?(ctlFEcL[0]==='vazias'?'sem data':fmtDateBR(ctlFEcL[0])):ctlFEcL.length+' selecionadas')):'Data Estimada Coleta: todas'"></span><span class="text-[10px]">▾</span></button>
@@ -1678,6 +1678,8 @@ function sys(){
       const soQ=Object.keys(a).every(k=>k==='q'||JSON.stringify(a[k])===JSON.stringify(b[k]));
       if(soQ&&last&&last.t==='f'&&last.q&&now-last.ts<2000){last.ts=now;return;}   /* digitação na busca vira um único passo */
       this.ctlHist.push({t:'f',l:'filtro',f:o,q:soQ,ts:now});if(this.ctlHist.length>30)this.ctlHist.shift();},
+    get ctlTemFiltro(){return this.ctlFMes!=='todos'||this.ctlFSem!=='todas'||this.ctlFMt!=='todos'||this.ctlFEcL.length>0||this.ctlFReL.length>0||!!String(this.ctlQ||'').trim();},
+    ctlLimparFiltros(){this.ctlFMes='todos';this.ctlFSem='todas';this.ctlFMt='todos';this.ctlFEcL=[];this.ctlFReL=[];this.ctlFReZ=true;this.ctlQ='';this.msg('Filtros limpos');},
     ctlDesfazer(){const h=this.ctlHist.pop();if(!h){this.msg('Nada para desfazer');return;}
       if(h.t==='f'){const f=JSON.parse(h.f);if(h.f!==this.ctlFKey)this._ctlFIgn=h.f;
         this.ctlFMes=f.m;this.ctlFSem=f.s;this.ctlFMt=f.t;this.ctlFEcL=f.e;this.ctlFReL=f.r;this.ctlFReZ=f.z;this.ctlQ=f.q;this.msg('Desfeito: filtro');return;}
@@ -1889,22 +1891,21 @@ function sys(){
         ['peso',h=>h.indexOf('peso')>=0],['peso2',h=>h==='quantidade'||h.indexOf('tonelada')>=0],
         ['vei',h=>h.indexOf('veiculo')>=0],
         ['ini',h=>h.indexOf('inicio')>=0&&h.indexOf('janela')>=0],['ini2',h=>h.indexOf('janela')>=0],
-        ['pass0',h=>h.indexOf('conclus')>=0&&h.indexOf('passaporte')>=0],['pass',h=>h.indexOf('passaporte')>=0],['asn',h=>/(^|[^a-z])asn([^a-z]|$)/.test(h)],['nfe',h=>h.indexOf('status')>=0&&/nf[ -]?e|nota/.test(h)],['st',h=>h.indexOf('status')>=0&&!/nf[ -]?e|nota/.test(h)]];
+        ['pass0',h=>h.indexOf('conclus')>=0&&h.indexOf('passaporte')>=0],['pass',h=>h.indexOf('passaporte')>=0],['asn',h=>/(^|[^a-z])asn([^a-z]|$)/.test(h)],['st',h=>h.indexOf('status')>=0]];
       wb.SheetNames.forEach(sn=>{const sh=wb.Sheets[sn];if(!sh)return;let rows;try{rows=X.utils.sheet_to_json(sh,{header:1,raw:true,defval:null});}catch(e){return;}
         for(let r=0;r<Math.min(rows.length,25);r++){const h=(rows[r]||[]).map(nm),col={};
           K.forEach(([k,f])=>{const i=h.findIndex((x,ix)=>x&&f(x)&&!Object.values(col).includes(ix));if(i>=0)col[k]=i;});
-          const C={forn:col.forn!=null?col.forn:col.forn2,fila:col.fila!=null?col.fila:col.fila2,peso:col.peso!=null?col.peso:col.peso2,vei:col.vei,ini:col.ini!=null?col.ini:col.ini2,pass:col.pass0!=null?col.pass0:col.pass,asn:col.asn,st:col.st,nfe:col.nfe};
+          const C={forn:col.forn!=null?col.forn:col.forn2,fila:col.fila!=null?col.fila:col.fila2,peso:col.peso!=null?col.peso:col.peso2,vei:col.vei,ini:col.ini!=null?col.ini:col.ini2,pass:col.pass0!=null?col.pass0:col.pass,asn:col.asn,st:col.st};
           if(C.fila==null||C.ini==null){if(C.fila!=null||C.ini!=null)falta.push(sn+' (linha '+(r+1)+'): faltou '+[C.fila==null?'Fila':'',C.ini==null?'Início da janela':''].filter(Boolean).join(', '));continue;}
-          const out=[];let ign=0,ignC=0,ignI=0;
+          const out=[];let ign=0;const stCols=h.map((x,ix)=>x&&x.indexOf('status')>=0?ix:-1).filter(ix=>ix>=0);   /* todas as colunas de status */
           for(let i=r+1;i<rows.length;i++){const x=rows[i];if(!x)continue;const fila=String(x[C.fila]==null?'':x[C.fila]).trim();if(!fila)continue;
             const ini=this.colDT(x[C.ini]);if(!ini)continue;
+            if(stCols.some(ix=>/cancel/.test(nm(x[ix]==null?'':String(x[ix]))))){ign++;continue;}   /* status Cancelada: não puxa */
             if(C.st!=null){const sv=nm(x[C.st]==null?'':String(x[C.st]));if(!sv||/no[\s_-]*show/.test(sv)){ign++;continue;}}   /* status vazio ou No Show: não contabiliza */
-            if(C.st!=null&&/cancel/.test(nm(x[C.st]==null?'':String(x[C.st])))){ignC++;continue;}   /* status Cancelada: não puxa */
-            if(C.nfe!=null&&/inapt/.test(nm(x[C.nfe]==null?'':String(x[C.nfe])))){ignI++;continue;}   /* NFE STATUS Inapta: não puxa */
             const t=nm(fila),mat=t.indexOf('denso')>=0?'Nitrato Denso':t.indexOf('poroso')>=0?'Nitrato Poroso':fila;
             const pv=C.pass!=null?x[C.pass]:null,pd=this.colDT(pv);
                         out.push({forn:C.forn!=null&&x[C.forn]!=null?String(x[C.forn]).trim():'',fila,mat,id:'c'+Date.now().toString(36)+'-'+out.length,peso:this.colPesoFixo,vei:1,ini,pass:pd?this.colFmtDT(pd):(pv==null?'':String(pv).trim()),asn:C.asn!=null&&x[C.asn]!=null?String(x[C.asn]).trim():'',st:C.st!=null&&x[C.st]!=null?String(x[C.st]).trim():''});}
-          if(out.length&&(!best||out.length>best.rows.length))best={sheet:sn,rows:out,ign,ignC,ignI};
+          if(out.length&&(!best||out.length>best.rows.length))best={sheet:sn,rows:out,ign};
           break;}});
       return best?{ok:true,...best}:{ok:false,falta};
     },
@@ -1935,7 +1936,7 @@ function sys(){
         this.colSem='todas';this.colMat='todos';this.colSt='todos';this.colSel={};
         this.colSalvar();
         this.ctlSync();   /* ASNs: a Data Real Entrega acompanha a Conclusão passaporte */
-        this.msg('Coletas atualizadas: '+R.rows.length+(R.ign?' ('+R.ign+' com status vazio ou No Show ignorada(s))':'')+(R.ignC?' · '+R.ignC+' Cancelada(s) ignorada(s)':'')+(R.ignI?' · '+R.ignI+' com NFE inapta ignorada(s)':'')+(this.cloud?' — salvas na nuvem para todos':''));
+        this.msg('Coletas atualizadas: '+R.rows.length+(R.ign?' ('+R.ign+' com status vazio, No Show ou Cancelada ignorada(s))':'')+(this.cloud?' — salvas na nuvem para todos':''));
       }catch(e){this.colMsg='Erro ao ler a planilha: '+String((e&&e.message)||e);}
       finally{this.colBusy=false;}
     },
