@@ -1889,20 +1889,22 @@ function sys(){
         ['peso',h=>h.indexOf('peso')>=0],['peso2',h=>h==='quantidade'||h.indexOf('tonelada')>=0],
         ['vei',h=>h.indexOf('veiculo')>=0],
         ['ini',h=>h.indexOf('inicio')>=0&&h.indexOf('janela')>=0],['ini2',h=>h.indexOf('janela')>=0],
-        ['pass0',h=>h.indexOf('conclus')>=0&&h.indexOf('passaporte')>=0],['pass',h=>h.indexOf('passaporte')>=0],['asn',h=>/(^|[^a-z])asn([^a-z]|$)/.test(h)],['st',h=>h.indexOf('status')>=0]];
+        ['pass0',h=>h.indexOf('conclus')>=0&&h.indexOf('passaporte')>=0],['pass',h=>h.indexOf('passaporte')>=0],['asn',h=>/(^|[^a-z])asn([^a-z]|$)/.test(h)],['nfe',h=>h.indexOf('status')>=0&&/nf[ -]?e|nota/.test(h)],['st',h=>h.indexOf('status')>=0&&!/nf[ -]?e|nota/.test(h)]];
       wb.SheetNames.forEach(sn=>{const sh=wb.Sheets[sn];if(!sh)return;let rows;try{rows=X.utils.sheet_to_json(sh,{header:1,raw:true,defval:null});}catch(e){return;}
         for(let r=0;r<Math.min(rows.length,25);r++){const h=(rows[r]||[]).map(nm),col={};
           K.forEach(([k,f])=>{const i=h.findIndex((x,ix)=>x&&f(x)&&!Object.values(col).includes(ix));if(i>=0)col[k]=i;});
-          const C={forn:col.forn!=null?col.forn:col.forn2,fila:col.fila!=null?col.fila:col.fila2,peso:col.peso!=null?col.peso:col.peso2,vei:col.vei,ini:col.ini!=null?col.ini:col.ini2,pass:col.pass0!=null?col.pass0:col.pass,asn:col.asn,st:col.st};
+          const C={forn:col.forn!=null?col.forn:col.forn2,fila:col.fila!=null?col.fila:col.fila2,peso:col.peso!=null?col.peso:col.peso2,vei:col.vei,ini:col.ini!=null?col.ini:col.ini2,pass:col.pass0!=null?col.pass0:col.pass,asn:col.asn,st:col.st,nfe:col.nfe};
           if(C.fila==null||C.ini==null){if(C.fila!=null||C.ini!=null)falta.push(sn+' (linha '+(r+1)+'): faltou '+[C.fila==null?'Fila':'',C.ini==null?'Início da janela':''].filter(Boolean).join(', '));continue;}
-          const out=[];let ign=0;
+          const out=[];let ign=0,ignC=0,ignI=0;
           for(let i=r+1;i<rows.length;i++){const x=rows[i];if(!x)continue;const fila=String(x[C.fila]==null?'':x[C.fila]).trim();if(!fila)continue;
             const ini=this.colDT(x[C.ini]);if(!ini)continue;
             if(C.st!=null){const sv=nm(x[C.st]==null?'':String(x[C.st]));if(!sv||/no[\s_-]*show/.test(sv)){ign++;continue;}}   /* status vazio ou No Show: não contabiliza */
+            if(C.st!=null&&/cancel/.test(nm(x[C.st]==null?'':String(x[C.st])))){ignC++;continue;}   /* status Cancelada: não puxa */
+            if(C.nfe!=null&&/inapt/.test(nm(x[C.nfe]==null?'':String(x[C.nfe])))){ignI++;continue;}   /* NFE STATUS Inapta: não puxa */
             const t=nm(fila),mat=t.indexOf('denso')>=0?'Nitrato Denso':t.indexOf('poroso')>=0?'Nitrato Poroso':fila;
             const pv=C.pass!=null?x[C.pass]:null,pd=this.colDT(pv);
                         out.push({forn:C.forn!=null&&x[C.forn]!=null?String(x[C.forn]).trim():'',fila,mat,id:'c'+Date.now().toString(36)+'-'+out.length,peso:this.colPesoFixo,vei:1,ini,pass:pd?this.colFmtDT(pd):(pv==null?'':String(pv).trim()),asn:C.asn!=null&&x[C.asn]!=null?String(x[C.asn]).trim():'',st:C.st!=null&&x[C.st]!=null?String(x[C.st]).trim():''});}
-          if(out.length&&(!best||out.length>best.rows.length))best={sheet:sn,rows:out,ign};
+          if(out.length&&(!best||out.length>best.rows.length))best={sheet:sn,rows:out,ign,ignC,ignI};
           break;}});
       return best?{ok:true,...best}:{ok:false,falta};
     },
@@ -1933,7 +1935,7 @@ function sys(){
         this.colSem='todas';this.colMat='todos';this.colSt='todos';this.colSel={};
         this.colSalvar();
         this.ctlSync();   /* ASNs: a Data Real Entrega acompanha a Conclusão passaporte */
-        this.msg('Coletas atualizadas: '+R.rows.length+(R.ign?' ('+R.ign+' com status vazio ou No Show ignorada(s))':'')+(this.cloud?' — salvas na nuvem para todos':''));
+        this.msg('Coletas atualizadas: '+R.rows.length+(R.ign?' ('+R.ign+' com status vazio ou No Show ignorada(s))':'')+(R.ignC?' · '+R.ignC+' Cancelada(s) ignorada(s)':'')+(R.ignI?' · '+R.ignI+' com NFE inapta ignorada(s)':'')+(this.cloud?' — salvas na nuvem para todos':''));
       }catch(e){this.colMsg='Erro ao ler a planilha: '+String((e&&e.message)||e);}
       finally{this.colBusy=false;}
     },
