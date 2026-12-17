@@ -501,33 +501,31 @@
 
     <!-- TABELAS DINÂMICAS (seguem os filtros acima) -->
     <p x-show="colPassN>0" class="text-xs rounded-lg border border-sky-200 bg-sky-50 text-sky-900 px-3 py-2" x-text="colPassN+' coleta(s) com data de Conclusão passaporte não entram nas tabelas dinâmicas.'"></p>
-    <!-- VEÍCULOS DE HOJE: chegada do veículo e conclusão do passaporte -->
+    <!-- VEÍCULOS DE HOJE: conclusão do passaporte -->
     <div x-show="coletas.length" data-copia class="bg-white rounded-xl border border-stone-200 shadow-sm p-3">
-      <div class="flex flex-wrap items-center gap-2 mb-2"><p class="text-xs font-bold text-stone-700">Tabela dinâmica — veículos de hoje (<span x-text="fmtDateBR(todayISO)"></span>)</p><span class="text-[11px] text-stone-500" x-text="colHojeTot.v+' veículo(s) · '+colHojeTot.c+' chegaram · '+colHojeTot.p+' com passaporte concluído'"></span><button type="button" @click="copiarTabela($event)" class="ml-auto shrink-0 px-2 py-1 bg-stone-700 hover:bg-stone-800 text-white rounded-md flex items-center gap-1 text-[11px] font-semibold transition" title="Copia a tabela para colar no Excel ou no e-mail">📋 Copiar</button></div>
-      <p x-show="colHoje.length&&colHoje.every(r=>r.cheg===undefined)" class="text-[11px] rounded-md border border-amber-200 bg-amber-50 text-amber-900 px-2 py-1 mb-2">Reenvie o Relatório checktime para trazer a coluna CHEGADA DO VEÍCULO.</p>
+      <div class="flex flex-wrap items-center gap-2 mb-2"><p class="text-xs font-bold text-stone-700">Tabela dinâmica — veículos de hoje (<span x-text="fmtDateBR(todayISO)"></span>)</p><span class="text-[11px] text-stone-500" x-text="colHojeTot.v+' veículo(s) · '+colHojeTot.p+' com passaporte concluído'"></span><button type="button" @click="copiarTabela($event)" class="ml-auto shrink-0 px-2 py-1 bg-stone-700 hover:bg-stone-800 text-white rounded-md flex items-center gap-1 text-[11px] font-semibold transition" title="Copia a tabela como imagem">📋 Copiar</button></div>
       <div class="overflow-auto max-h-[60vh]">
         <table class="w-full text-sm border-collapse">
-          <thead><tr class="bg-stone-100 text-stone-700 text-xs"><th class="p-1.5 text-left border border-stone-300">Fila / Fornecedor</th><th class="p-1.5 text-center border border-stone-300">Janela</th><th class="p-1.5 text-center border border-stone-300">ASN</th><th class="p-1.5 text-center border border-stone-300">Chegada do veículo</th><th class="p-1.5 text-center border border-stone-300">Conclusão passaporte</th><th class="p-1.5 text-center border border-stone-300">Status</th></tr></thead>
+          <thead><tr class="bg-stone-100 text-stone-700 text-xs"><th class="p-1.5 text-left border border-stone-300">Fila / Fornecedor</th><th class="p-1.5 text-center border border-stone-300">Janela</th><th class="p-1.5 text-center border border-stone-300">ASN</th><th class="p-1.5 text-center border border-stone-300">Conclusão passaporte</th><th class="p-1.5 text-center border border-stone-300">Status</th></tr></thead>
           <tbody>
             <template x-for="r in colHojeRows" :key="r.k">
               <tr :class="r.g?'bg-sky-200 font-bold':r.cls">
                 <td class="p-1.5 border border-stone-300" x-text="r.l"></td>
                 <td class="p-1.5 border border-stone-300 text-center" x-text="r.j"></td>
                 <td class="p-1.5 border border-stone-300 text-center" x-text="r.g?'':r.asn"></td>
-                <td class="p-1.5 border border-stone-300 text-center" x-text="r.c"></td>
                 <td class="p-1.5 border border-stone-300 text-center" x-text="r.p"></td>
                 <td class="p-1.5 border border-stone-300 text-center" x-text="r.g?'':r.st"></td>
               </tr>
             </template>
-            <tr x-show="!colHoje.length"><td colspan="6" class="p-4 text-center text-stone-400 text-sm border border-stone-300">Nenhum veículo com janela de coleta hoje nas coletas carregadas.</td></tr>
-            <tr x-show="colHoje.length" class="bg-sky-100 font-bold text-red-700"><td class="p-1.5 border border-stone-300">Total Geral</td><td class="p-1.5 border border-stone-300 text-center" x-text="colHojeTot.v+' veíc.'"></td><td class="p-1.5 border border-stone-300"></td><td class="p-1.5 border border-stone-300 text-center" x-text="colHojeTot.c+' chegaram'"></td><td class="p-1.5 border border-stone-300 text-center" x-text="colHojeTot.p+' concluído(s)'"></td><td class="p-1.5 border border-stone-300"></td></tr>
+            <tr x-show="!colHoje.length"><td colspan="5" class="p-4 text-center text-stone-400 text-sm border border-stone-300">Nenhum veículo com janela de coleta hoje nas coletas carregadas.</td></tr>
+            <tr x-show="colHoje.length" class="bg-sky-100 font-bold text-red-700"><td class="p-1.5 border border-stone-300">Total Geral</td><td class="p-1.5 border border-stone-300 text-center" x-text="colHojeTot.v+' veíc.'"></td><td class="p-1.5 border border-stone-300"></td><td class="p-1.5 border border-stone-300 text-center" x-text="colHojeTot.p+' concluído(s)'"></td><td class="p-1.5 border border-stone-300"></td></tr>
           </tbody>
         </table>
       </div>
     </div>
     <div x-show="coletasF.length" class="grid grid-cols-1 lg:grid-cols-2 gap-3">
       <div data-copia class="bg-white rounded-xl border border-stone-200 shadow-sm p-3">
-        <div class="flex items-center gap-2 mb-2"><p class="text-xs font-bold text-stone-700">Tabela dinâmica — por fila e data</p><button type="button" @click="copiarTabela($event)" class="ml-auto shrink-0 px-2 py-1 bg-stone-700 hover:bg-stone-800 text-white rounded-md flex items-center gap-1 text-[11px] font-semibold transition" title="Copia a tabela para colar no Excel ou no e-mail">📋 Copiar</button></div>
+        <div class="flex items-center gap-2 mb-2"><p class="text-xs font-bold text-stone-700">Tabela dinâmica — por fila e data</p><button type="button" @click="copiarTabela($event)" class="ml-auto shrink-0 px-2 py-1 bg-stone-700 hover:bg-stone-800 text-white rounded-md flex items-center gap-1 text-[11px] font-semibold transition" title="Copia a tabela como imagem">📋 Copiar</button></div>
         <div class="overflow-auto max-h-[60vh]">
           <table class="w-full text-sm border-collapse">
             <thead><tr class="bg-stone-100 text-stone-700 text-xs"><th class="p-1.5 text-left border border-stone-300"><button type="button" @click="colOrdenar('ini')" class="inline-flex items-center gap-1 select-none" title="Ordenar datas">Agendados/Confirmados <span :class="colCol==='ini'?'text-stone-700':'text-stone-300'" x-text="colSeta('ini')"></span></button></th><th class="p-1.5 text-right border border-stone-300">Soma de peso</th><th class="p-1.5 text-right border border-stone-300">Soma de veículos</th></tr></thead>
@@ -545,7 +543,7 @@
         </div>
       </div>
       <div data-copia class="bg-white rounded-xl border border-stone-200 shadow-sm p-3">
-        <div class="flex items-center gap-2 mb-2"><p class="text-xs font-bold text-stone-700">Tabela dinâmica — por data (sem material)</p><button type="button" @click="copiarTabela($event)" class="ml-auto shrink-0 px-2 py-1 bg-stone-700 hover:bg-stone-800 text-white rounded-md flex items-center gap-1 text-[11px] font-semibold transition" title="Copia a tabela para colar no Excel ou no e-mail">📋 Copiar</button></div>
+        <div class="flex items-center gap-2 mb-2"><p class="text-xs font-bold text-stone-700">Tabela dinâmica — por data (sem material)</p><button type="button" @click="copiarTabela($event)" class="ml-auto shrink-0 px-2 py-1 bg-stone-700 hover:bg-stone-800 text-white rounded-md flex items-center gap-1 text-[11px] font-semibold transition" title="Copia a tabela como imagem">📋 Copiar</button></div>
         <div class="overflow-auto max-h-[60vh]">
           <table class="w-full text-sm border-collapse">
             <thead><tr class="bg-stone-100 text-stone-700 text-xs"><th class="p-1.5 text-left border border-stone-300"><button type="button" @click="colOrdenar('ini')" class="inline-flex items-center gap-1 select-none" title="Ordenar datas">Data <span :class="colCol==='ini'?'text-stone-700':'text-stone-300'" x-text="colSeta('ini')"></span></button></th><th class="p-1.5 text-right border border-stone-300">Soma de peso</th><th class="p-1.5 text-right border border-stone-300">Soma de veículos</th></tr></thead>
@@ -640,7 +638,7 @@
       <p class="px-3 py-2 text-[11px] text-stone-500 border-t border-stone-100">Tudo é editável. As datas <b>Estimada Coleta</b> e <b>Estimada Entrega</b> ficam como estão na planilha Controle NITRATO. A <b>Data Real Entrega</b> funciona como um PROCX: procura a ASN nas Coletas agendadas e traz a Conclusão passaporte (se não achar, fica vazia) e não é editável.</p>
     </div>
     <div data-copia class="bg-white rounded-xl border border-stone-200 shadow-sm p-2 w-full max-w-md">
-      <div class="flex items-center gap-2 mb-1.5"><p class="text-[11px] font-bold text-stone-700">Tabela dinâmica — Data estimada de entrega</p><button type="button" @click="copiarTabela($event)" class="ml-auto shrink-0 px-2 py-1 bg-stone-700 hover:bg-stone-800 text-white rounded-md flex items-center gap-1 text-[11px] font-semibold transition" title="Copia a tabela para colar no Excel ou no e-mail">📋 Copiar</button><button @click="ctlPivExportar()" class="shrink-0 px-2 py-1 bg-green-700 hover:bg-green-800 text-white rounded-md flex items-center gap-1 text-[11px] font-semibold transition" title="Baixa a tabela dinâmica em Excel (respeita os filtros)"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Exportar</button></div>
+      <div class="flex items-center gap-2 mb-1.5"><p class="text-[11px] font-bold text-stone-700">Tabela dinâmica — Data estimada de entrega</p><button type="button" @click="copiarTabela($event)" class="ml-auto shrink-0 px-2 py-1 bg-stone-700 hover:bg-stone-800 text-white rounded-md flex items-center gap-1 text-[11px] font-semibold transition" title="Copia a tabela como imagem">📋 Copiar</button><button @click="ctlPivExportar()" class="shrink-0 px-2 py-1 bg-green-700 hover:bg-green-800 text-white rounded-md flex items-center gap-1 text-[11px] font-semibold transition" title="Baixa a tabela dinâmica em Excel (respeita os filtros)"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Exportar</button></div>
       <div class="overflow-auto max-h-[40vh]">
         <table class="w-full text-xs border-collapse">
           <thead><tr class="bg-stone-100 text-stone-700 text-[11px]"><th class="px-1.5 py-0.5 text-left border border-stone-300"><button type="button" @click="ctlPivDir=-ctlPivDir" class="inline-flex items-center gap-1 select-none" title="Ordenar datas">Data Estimada Entrega <span class="text-stone-700" x-text="ctlPivDir===1?'↑':'↓'"></span></button></th><th class="px-1.5 py-0.5 text-right border border-stone-300">Soma de peso</th><th class="px-1.5 py-0.5 text-right border border-stone-300">Soma de veículos</th></tr></thead>
@@ -1983,35 +1981,54 @@ function sys(){
     get colTot(){return this.coletasF.reduce((a,r)=>{a.p+=+r.peso||0;a.v+=+r.vei||0;return a;},{p:0,v:0});},
     colPeso(v){return(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3});},
     /* TABELAS DINÂMICAS (sobre as coletas filtradas): 1) Fila > Data  2) só por Data (sem material) */
-    /* veículos de hoje (data de início da janela = hoje), das transportadoras visíveis, com Chegada do veículo e Conclusão passaporte */
+    /* veículos de hoje (data de início da janela = hoje), das transportadoras visíveis, com Conclusão passaporte */
     colTemCheg(r){const t=String(r.cheg==null?'':r.cheg).trim();return t!==''&&t!=='-';},
     get colHoje(){const h=this.todayISO;return this.colVis.filter(r=>r.ini&&r.ini.iso===h).slice().sort((a,b)=>(a.ini.ts-b.ini.ts)||String(a.forn).localeCompare(String(b.forn),'pt-BR'));},
     get colHojeRows(){const g={};this.colHoje.forEach(r=>{(g[r.fila]||(g[r.fila]=[])).push(r);});const o=[];
       Object.keys(g).sort((a,b)=>a.localeCompare(b,'pt-BR')).forEach(f=>{const a=g[f];
-        o.push({k:'g'+f,g:true,l:f,j:a.length+' veíc.',c:a.filter(r=>this.colTemCheg(r)).length+' chegaram',p:a.filter(r=>this.colTemPass(r)).length+' concluído(s)'});
-        a.forEach(r=>o.push({k:'v'+r.id,g:false,r,l:r.forn||'(sem fornecedor)',j:r.ini&&r.ini.hm?r.ini.hm:'—',asn:r.asn||'—',c:this.colTemCheg(r)?r.cheg:'—',p:this.colTemPass(r)?r.pass:'—',st:r.st||'—',cls:this.colTemPass(r)?'bg-emerald-50':(this.colTemCheg(r)?'bg-amber-50':'')}));});
+        o.push({k:'g'+f,g:true,l:f,j:a.length+' veíc.',p:a.filter(r=>this.colTemPass(r)).length+' concluído(s)'});
+        a.forEach(r=>o.push({k:'v'+r.id,g:false,r,l:r.forn||'(sem fornecedor)',j:r.ini&&r.ini.hm?r.ini.hm:'—',asn:r.asn||'—',p:this.colTemPass(r)?r.pass:'—',st:r.st||'—',cls:this.colTemPass(r)?'bg-emerald-50':''}));});
       return o;},
-    get colHojeTot(){const a=this.colHoje;return{v:a.length,c:a.filter(r=>this.colTemCheg(r)).length,p:a.filter(r=>this.colTemPass(r)).length};},
-    /* copia qualquer tabela (HTML para colar no Excel/e-mail + texto separado por tabulação) */
+    get colHojeTot(){const a=this.colHoje;return{v:a.length,p:a.filter(r=>this.colTemPass(r)).length};},
+    /* copia a tabela dinâmica como imagem PNG (título + todas as linhas, mesmo as fora da rolagem) */
     async copiarTabela(ev){
       const box=ev.currentTarget.closest('[data-copia]'),t=box&&box.querySelector('table');if(!t){this.msg('Tabela não encontrada.');return;}
-      const c=t.cloneNode(true);c.querySelectorAll('template,button svg').forEach(n=>n.remove());
-      c.querySelectorAll('tr').forEach(tr=>{if(tr.style.display==='none'||getComputedStyle(tr).display==='none')tr.remove();});
-      const lim=x=>x.replace(/[↑↓↕⇅▲▼]/g,'').replace(/\s+/g,' ').trim();
-      const linhas=[...c.querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>lim(td.textContent)));
-      c.setAttribute('style','border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt;');
-      c.querySelectorAll('th,td').forEach(td=>{td.removeAttribute('class');td.setAttribute('style','border:1px solid #999;padding:3px 8px;'+(td.tagName==='TH'?'background:#e7e5e4;font-weight:bold;':''));td.textContent=lim(td.textContent);});
-      const html=c.outerHTML,texto=linhas.map(l=>l.join('\t')).join('\n');
+      const blob=this.tabelaPNG(box,t);
       try{
-        if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([texto],{type:'text/plain'})})]);this.msg('Tabela copiada. Cole no Excel ou no e-mail (Ctrl+V).');return;}
-        throw new Error('sem ClipboardItem');
+        await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+        this.msg('Imagem da tabela copiada. Cole com Ctrl+V.');
       }catch(e){
-        try{const div=document.createElement('div');div.contentEditable='true';div.style.cssText='position:fixed;left:-9999px;top:0;background:#fff;';div.innerHTML=html;document.body.appendChild(div);
-          const r=document.createRange();r.selectNodeContents(div);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);
-          const ok=document.execCommand('copy');sel.removeAllRanges();document.body.removeChild(div);
-          this.msg(ok?'Tabela copiada. Cole no Excel ou no e-mail (Ctrl+V).':'Não consegui copiar automaticamente. Selecione a tabela e copie.');
-        }catch(e2){this.msg('Não consegui copiar automaticamente. Selecione a tabela e copie.');}
+        try{await this.baixar(await blob,'Tabela_dinamica.png','image/png');this.msg('O navegador não permitiu copiar. A imagem foi baixada.');}
+        catch(e2){this.msg('Não consegui gerar a imagem da tabela.');}
       }
+    },
+    tabelaPNG(box,t){
+      const lim=x=>x.replace(/[↑↓↕⇅▲▼]/g,'').replace(/\s+/g,' ').trim();
+      const vazio=c=>!c||c==='transparent'||c==='rgba(0, 0, 0, 0)';
+      const base=t.getBoundingClientRect(),titulo=box.querySelector('p'),txt=titulo?lim(titulo.textContent):'';
+      const m=8,topo=txt?28:0,larg=Math.ceil(base.width)+m*2,alt=Math.ceil(base.height)+m*2+topo;
+      const esc=Math.min(2,16000/alt),cv=document.createElement('canvas');cv.width=Math.ceil(larg*esc);cv.height=Math.ceil(alt*esc);
+      const g=cv.getContext('2d');g.scale(esc,esc);g.fillStyle='#fff';g.fillRect(0,0,larg,alt);g.textBaseline='middle';
+      const fam=getComputedStyle(t).fontFamily;
+      if(txt){g.font='bold 13px '+fam;g.fillStyle='#44403c';g.fillText(txt,m,m+10,larg-m*2);}
+      t.querySelectorAll('tr').forEach(tr=>{
+        const fundo=getComputedStyle(tr).backgroundColor;
+        [...tr.children].forEach(td=>{
+          const r=td.getBoundingClientRect();if(!r.width||!r.height)return;
+          const s=getComputedStyle(td),x=r.left-base.left+m,y=r.top-base.top+m+topo;
+          const bg=vazio(s.backgroundColor)?fundo:s.backgroundColor;
+          if(!vazio(bg)){g.fillStyle=bg;g.fillRect(x,y,r.width,r.height);}
+          g.strokeStyle='#d6d3d1';g.lineWidth=1;g.strokeRect(x,y,r.width,r.height);
+          g.font=s.fontWeight+' '+s.fontSize+' '+fam;g.fillStyle=s.color;
+          const util=r.width-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight),linhas=[];
+          lim(td.textContent).split(' ').forEach(p=>{const u=linhas.length-1,j=u<0?p:linhas[u]+' '+p;if(u>=0&&g.measureText(j).width<=util+1)linhas[u]=j;else linhas.push(p);});
+          const al=s.textAlign==='center'?'center':(s.textAlign==='right'||s.textAlign==='end'?'right':'left');
+          const tx=al==='center'?x+r.width/2:al==='right'?x+r.width-parseFloat(s.paddingRight):x+parseFloat(s.paddingLeft);
+          const lh=parseFloat(s.lineHeight)||parseFloat(s.fontSize)*1.35;
+          g.textAlign=al;linhas.forEach((l,i)=>g.fillText(l,tx,y+r.height/2+(i-(linhas.length-1)/2)*lh));g.textAlign='left';
+        });
+      });
+      return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('sem imagem')),'image/png'));
     },
     colTemPass(r){const t=String(r.pass==null?'':r.pass).trim();return t!==''&&t!=='-';},
     get colPivotBase(){return this.coletasF.filter(r=>!this.colTemPass(r));},
