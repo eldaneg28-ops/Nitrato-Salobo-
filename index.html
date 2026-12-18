@@ -782,9 +782,19 @@
       <button @click="nextWeek()" class="px-3 py-2 border border-stone-300 rounded-lg hover:bg-stone-50 text-sm font-semibold">›</button>
       <div class="ml-auto flex flex-wrap gap-2">
         <button @click="copiarEmail()" class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg flex items-center gap-1.5 text-sm font-semibold transition" title="Copia o texto e a tabela desta mina para colar no corpo do e-mail" ><svg class="ic"><use href="#i-mail"/></svg>Copiar para e-mail</button>
+        <button @click="demColarOpen=!demColarOpen" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg flex items-center gap-1.5 text-sm font-semibold transition" title="Cole aqui células copiadas do Excel para preencher as linhas das transportadoras"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Colar do Excel</button>
         <button @click="demRestaurar()" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg text-sm font-semibold transition" title="Volta a divisão padrão (70% Transul / 30% FAM) e apaga os valores que você digitou nesta semana">↺ Divisão automática</button>
         <button @click="exportDemanda()" class="px-3 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg flex items-center gap-1.5 text-sm font-semibold transition"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Exportar Excel</button>
       </div>
+    </div>
+    <div x-show="demColarOpen" x-cloak class="bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2">
+      <p class="text-sm text-amber-900 font-semibold">Copie as células no Excel (Ctrl+C) e cole abaixo (Ctrl+V). A primeira linha vai para <span x-text="unid==='sossego'?'Transul Denso':'Transul Denso'"></span> e as seguintes seguem a ordem da tabela (Transul Poroso<span x-show="unid!=='sossego'">, FAM Denso, FAM Poroso</span>); as colunas vão de Seg a Dom.</p>
+      <textarea x-model="demColarTxt" rows="5" placeholder="Cole aqui as células do Excel" class="w-full p-2 border border-stone-300 rounded-lg text-sm font-mono bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+      <div class="flex gap-2">
+        <button @click="demColarBtn()" class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-sm font-semibold transition">Aplicar na tabela</button>
+        <button @click="demColarOpen=false;demColarTxt=''" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg text-sm font-semibold transition">Fechar</button>
+      </div>
+      <p class="text-xs text-amber-800">Dica: você também pode clicar numa célula azul da tabela e colar (Ctrl+V) direto: o bloco copiado preenche a partir dela. Célula vazia limpa o valor digitado; "-" vale 0. Colunas de rótulo (texto) são ignoradas.</p>
     </div>
     <div class="bg-white rounded-xl border border-stone-200 shadow-sm overflow-auto">
       <table class="border-collapse tbl-prog w-full text-sm">
@@ -808,7 +818,7 @@
               <template x-for="(v,j) in r.v" :key="j">
                 <td class="text-right" :class="r.k?'p-0':'p-2'">
                   <template x-if="!r.k"><span x-text="v?fmt(v):'-'"></span></template>
-                  <template x-if="r.k"><input type="text" size="1" inputmode="numeric" placeholder="-" :value="v||''" @change="demEdit(demanda.dias[j].iso,r.k,$event)" class="w-full min-w-[3.5rem] h-9 px-2 text-right bg-sky-50 hover:bg-sky-100 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400" :class="r.o&&r.o[j]?'font-bold text-sky-700':'text-stone-700'" title="Editável: digite a quantidade de veículos desta transportadora"></template>
+                  <template x-if="r.k"><input type="text" size="1" inputmode="numeric" placeholder="-" :value="v||''" @change="demEdit(demanda.dias[j].iso,r.k,$event)" @paste="demPaste($event,demanda.dias[j].iso,r.k)" class="w-full min-w-[3.5rem] h-9 px-2 text-right bg-sky-50 hover:bg-sky-100 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-400" :class="r.o&&r.o[j]?'font-bold text-sky-700':'text-stone-700'" title="Editável: digite a quantidade de veículos desta transportadora"></template>
                 </td>
               </template>
               <td class="p-2 text-right font-bold bg-stone-50" x-text="fmt(r.t)"></td>
@@ -1016,7 +1026,7 @@ function sys(){
   const isoOf=dt=>dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());
   const memo={ver:-1,fk:'',D:null,P:null,F:null,Df:null,Pf:null,pr:null};
   return {
-    cloud:false, ctlHist:[], _ctlUn:null, _ctlFIgn:null, ctl:[], ctlFile:'', ctlAt:'', ctlBusy:false, ctlMsg:'', ctlFMes:'todos', ctlFMt:'todos', ctlArr:false, _cp:null, _cpIni:null, _cpOk:false, ctlZoom:(()=>{try{const z=+localStorage.getItem('nitrato-asn-zoom');return z>=50&&z<=200?z:100;}catch(e){return 100;}})(), ctlFPl:'todas', ctlFSem:'todas', colFDatas:[], ctlFEcL:[], ctlFReL:[], ctlFReZ:true, ctlQ:'', ctlOrd:{k:'ec',d:1}, progDestAll:{}, progDestHist:[], progPaleta:false, progPincel:null, simOv:{}, simOvO:{}, simCor:{}, simCorO:{}, simPincel:null, simCorHist:[], simPaleta:false, simUn:'salobo', simCores:['#FDE047','#86EFAC','#93C5FD','#FDBA74','#F9A8D4','#FCA5A5','#C4B5FD','#D1D5DB'], simOcSem:[], simOculto:[], _simVer:0, asnTr:'transul', asnMat:'Denso', unid:'salobo', _salRef:null, _sosRef:null, _salSnap:null, _sosSnap:null, _fromSos:false, imp:null, impBusy:false, coletas:[], colSel:{}, colOrd:'asc', colCol:'ini', colPesoFixo:47, colFile:'', colAt:'', colBusy:false, colSem:'todas', colMat:'todos', colSt:'todos', colMsg:'', _ver:0, filtroSemana:'todas', novoRole:'ver', emailMsg:'', novoEmail:'', emailRole:'ver', emailErr:'', myEmail:null, roPlat:false, roAcl:false, isAdm:false, uid:null, userNs:null, aclDoc:null, acl:{padrao:'editar',ver:[],editar:[],emails:[]}, aclOpen:false, addOpen:false, visitantes:[], busca:[], buscaQ:'', perfis:{}, shareOpen:false, shareLink:'https://claude.ai/artifact/Bir95QUBmuMF5mXmPcoYHs', tab:'painel', novoDia:'', novoDe:'', novoAte:'', toast:'', charts:{},
+    cloud:false, ctlHist:[], _ctlUn:null, _ctlFIgn:null, ctl:[], ctlFile:'', ctlAt:'', ctlBusy:false, ctlMsg:'', ctlFMes:'todos', ctlFMt:'todos', ctlArr:false, _cp:null, _cpIni:null, _cpOk:false, ctlZoom:(()=>{try{const z=+localStorage.getItem('nitrato-asn-zoom');return z>=50&&z<=200?z:100;}catch(e){return 100;}})(), ctlFPl:'todas', ctlFSem:'todas', colFDatas:[], ctlFEcL:[], ctlFReL:[], ctlFReZ:true, ctlQ:'', ctlOrd:{k:'ec',d:1}, progDestAll:{}, progDestHist:[], progPaleta:false, progPincel:null, simOv:{}, simOvO:{}, simCor:{}, simCorO:{}, simPincel:null, simCorHist:[], simPaleta:false, simUn:'salobo', simCores:['#FDE047','#86EFAC','#93C5FD','#FDBA74','#F9A8D4','#FCA5A5','#C4B5FD','#D1D5DB'], simOcSem:[], simOculto:[], _simVer:0, asnTr:'transul', asnMat:'Denso', unid:'salobo', _salRef:null, _sosRef:null, _salSnap:null, _sosSnap:null, _fromSos:false, imp:null, impBusy:false, coletas:[], colSel:{}, colOrd:'asc', colCol:'ini', colPesoFixo:47, colFile:'', colAt:'', colBusy:false, colSem:'todas', colMat:'todos', colSt:'todos', colMsg:'', _ver:0, filtroSemana:'todas', novoRole:'ver', emailMsg:'', novoEmail:'', emailRole:'ver', emailErr:'', myEmail:null, roPlat:false, roAcl:false, isAdm:false, uid:null, userNs:null, aclDoc:null, acl:{padrao:'editar',ver:[],editar:[],emails:[]}, aclOpen:false, addOpen:false, visitantes:[], busca:[], buscaQ:'', perfis:{}, shareOpen:false, shareLink:'https://claude.ai/artifact/Bir95QUBmuMF5mXmPcoYHs', demColarOpen:false, demColarTxt:'', tab:'painel', novoDia:'', novoDe:'', novoAte:'', toast:'', charts:{},
     cfg:{eiD:546.12,eiP:236,limD:580,limP:227,cap:47,alerta:140,alertaMat:120},
     dias:[],
     selectedWeek:'', weekSel:0, ref:null, pend:{}, cfgDirty:false, syncTxt:'Carregando…', _seq:0, _cseq:0, _saving:false,
@@ -2138,6 +2148,25 @@ function sys(){
       if(raw===''){delete c[k];}
       else{const n=Math.round(parseFloat(raw));if(isNaN(n)||n<0){this.msg('Digite a quantidade de veículos (número inteiro).');volta();return;}c[k]=n;}
       if(Object.keys(c).length)o[iso]=c;else delete o[iso];this.cfg.demOv=o;this.persistCfg();},
+    /* colar do Excel: bloco copiado (TSV) preenche as células editáveis das transportadoras a partir da célula escolhida */
+    demPaste(e,iso,k){const txt=(e.clipboardData||window.clipboardData).getData('text')||'';if(!/[\t\r\n]/.test(txt.replace(/[\r\n]+$/,'')))return;e.preventDefault();this.demColar(txt,iso,k);},
+    demColarBtn(){const dm=this.demanda,k=(dm.rows.find(r=>r.k)||{}).k;if(!dm.dias.length||!k){this.msg('Escolha uma semana primeiro.');return;}if(!String(this.demColarTxt).trim()){this.msg('Cole as células do Excel na caixa.');return;}
+      if(this.demColar(this.demColarTxt,dm.dias[0].iso,k)){this.demColarTxt='';this.demColarOpen=false;}},
+    demColar(txt,iso0,k0){const dm=this.demanda,keys=dm.rows.filter(r=>r.k).map(r=>r.k),j0=dm.dias.findIndex(d=>d.iso===iso0),r0=keys.indexOf(k0);
+      if(j0<0||r0<0){this.msg('Escolha uma célula azul da tabela.');return 0;}
+      const lines=String(txt).replace(/\r/g,'').split('\n');while(lines.length&&lines[lines.length-1].trim()==='')lines.pop();
+      const o={...(this.cfg.demOv||{})};let n=0,ign=0;
+      lines.forEach((ln,i)=>{const kk=keys[r0+i];if(!kk){ign++;return;}
+        const cells=ln.split('\t').map(c=>c.trim());
+        while(cells.length&&/[A-Za-zÀ-ÿ]/.test(cells[0]))cells.shift();   /* ignora colunas de rótulo (Denso, Poroso, Transul...) */
+        cells.forEach((c,jj)=>{const d=dm.dias[j0+jj];if(!d)return;const t=c.replace(/\s/g,'');if(/[A-Za-zÀ-ÿ]/.test(t))return;
+          const cur={...(o[d.iso]||{})};
+          if(t==='')delete cur[kk];
+          else if(/^[-–—]+$/.test(t))cur[kk]=0;
+          else{const v=Math.round(parseFloat(t.replace(',','.')));if(isNaN(v)||v<0)return;cur[kk]=v;}
+          if(Object.keys(cur).length)o[d.iso]=cur;else delete o[d.iso];n++;});});
+      if(!n){this.msg('Não encontrei números para colar.');return 0;}
+      this.cfg.demOv=o;this.persistCfg();this.msg(n+' célula(s) coladas do Excel.'+(ign?' '+ign+' linha(s) a mais foram ignoradas.':''));return n;},
     demRestaurar(){const s=this.selectedWeek;if(!s)return;const o={...(this.cfg.demOv||{})};let n=0;for(let k=0;k<7;k++){const iso=this.addDays(s,k);if(o[iso]){delete o[iso];n++;}}
       const pc={...(this.cfg.demPct||{})};if(pc[s]!=null){delete pc[s];n++;this.cfg.demPct=pc;}
       if(!n){this.msg('Nada digitado nesta semana.');return;}this.cfg.demOv=o;this.persistCfg();},
