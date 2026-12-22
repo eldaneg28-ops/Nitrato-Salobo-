@@ -634,7 +634,7 @@
         </div>
       </div>
       <div class="px-3 pb-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
-        <select x-model="ctlFMes" @change="ctlFEcL=[]" class="px-3 py-2 border border-stone-300 rounded-lg bg-white"><option value="todos">Todos os meses</option><template x-for="m in ctlMeses" :key="'cm'+m"><option :value="m" x-text="ctlMesNome(m)"></option></template></select>
+        <select x-model="ctlFMes" @change="ctlFEcL=[];ctlFRcL=[]" class="px-3 py-2 border border-stone-300 rounded-lg bg-white"><option value="todos">Todos os meses</option><template x-for="m in ctlMeses" :key="'cm'+m"><option :value="m" x-text="ctlMesNome(m)"></option></template></select>
         
         <select x-model="ctlFMt" class="px-3 py-2 border border-stone-300 rounded-lg bg-white" title="Filtrar por material"><option value="todos">Todos os materiais</option><template x-for="m in ctlMats" :key="'cmt'+m"><option :value="m" x-text="m"></option></template></select>
         <div class="relative" x-data="{o:false}" @click.outside="o=false" @keydown.escape.window="o=false">
@@ -643,6 +643,15 @@
             <div class="flex gap-1 p-1 mb-1 border-b border-stone-100 sticky top-0 bg-white"><button type="button" @click="ctlFEcL=[...ctlEcs]" class="px-2 py-1 rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Marcar todas</button><button type="button" @click="ctlFEcL=[]" class="px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200">Limpar</button><button type="button" @click="o=false" class="ml-auto px-2 py-1 rounded-md bg-emerald-600 text-white hover:bg-emerald-700">OK</button></div>
             <template x-for="d in ctlEcs" :key="'ctlFEcL'+d"><label class="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-sky-50 cursor-pointer"><input type="checkbox" :value="d" x-model="ctlFEcL"><span x-text="fmtDateBR(d)"></span></label></template>
             <p x-show="!ctlEcs.length&&!ctlFEcL.length" class="px-2 py-2 text-stone-400">Nenhuma data disponível</p>
+          </div>
+        </div>
+        <div class="relative" x-data="{o:false}" @click.outside="o=false" @keydown.escape.window="o=false">
+          <button type="button" @click="o=!o" class="px-3 py-2 border border-stone-300 rounded-lg bg-white flex items-center gap-1.5 hover:border-indigo-400" :class="ctlFRcL.length?'border-indigo-400 bg-indigo-50 text-indigo-900':''" title="Filtrar por uma ou várias Datas Reais de Coleta"><span x-text="ctlFRcL.length?('Data Real Coleta: '+(ctlFRcL.length===1?(ctlFRcL[0]==='vazias'?'sem data':fmtDateBR(ctlFRcL[0])):ctlFRcL.length+' selecionadas')):'Data Real Coleta: todas'"></span><span class="text-[10px]">▾</span></button>
+          <div x-show="o" x-cloak class="absolute z-30 mt-1 w-64 max-h-80 overflow-auto bg-white border border-stone-200 rounded-xl shadow-xl p-1.5">
+            <div class="flex gap-1 p-1 mb-1 border-b border-stone-100 sticky top-0 bg-white"><button type="button" @click="ctlFRcL=[...ctlRcs]" class="px-2 py-1 rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Marcar todas</button><button type="button" @click="ctlFRcL=[]" class="px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200">Limpar</button><button type="button" @click="o=false" class="ml-auto px-2 py-1 rounded-md bg-emerald-600 text-white hover:bg-emerald-700">OK</button></div>
+            <label class="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-amber-50 cursor-pointer font-semibold text-amber-800"><input type="checkbox" value="vazias" x-model="ctlFRcL"><span>Sem data (zeradas)</span></label>
+            <template x-for="d in ctlRcs" :key="'ctlFRcL'+d"><label class="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-sky-50 cursor-pointer"><input type="checkbox" :value="d" x-model="ctlFRcL"><span x-text="fmtDateBR(d)"></span></label></template>
+            <p x-show="!ctlRcs.length&&!ctlFRcL.length" class="px-2 py-2 text-stone-400">Nenhuma data disponível</p>
           </div>
         </div>
         <div class="relative" x-data="{o:false}" @click.outside="o=false" @keydown.escape.window="o=false">
@@ -1115,7 +1124,7 @@ function sys(){
   const isoOf=dt=>dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());
   const memo={ver:-1,fk:'',D:null,P:null,F:null,Df:null,Pf:null,pr:null};
   return {
-    cloud:false, ctlHist:[], _ctlUn:null, _ctlFIgn:null, ctl:[], ctlFile:'', ctlAt:'', ctlBusy:false, ctlMsg:'', ctlFMes:'todos', ctlFMt:'todos', ctlArr:false, _cp:null, _cpIni:null, _cpOk:false, ctlZoom:(()=>{try{const z=+localStorage.getItem('nitrato-asn-zoom');return z>=50&&z<=200?z:100;}catch(e){return 100;}})(), ctlFPl:'todas', ctlFSem:'todas', colFDatas:[], ctlFEcL:[], ctlFReL:[], ctlFReZ:true, ctlQ:'', ctlOrd:{k:'ec',d:1}, progDestAll:{}, progDestHist:[], progPaleta:false, progPincel:null, simOv:{}, simOvO:{}, simCor:{}, simCorO:{}, simPincel:null, simCorHist:[], simPaleta:false, simUn:'salobo', simCores:['#FDE047','#86EFAC','#93C5FD','#FDBA74','#F9A8D4','#FCA5A5','#C4B5FD','#D1D5DB'], simOcSem:[], simOculto:[], _simVer:0, asnTr:'transul', asnMat:'Denso', unid:'salobo', _salRef:null, _sosRef:null, _salSnap:null, _sosSnap:null, _fromSos:false, imp:null, impBusy:false, coletas:[], colSel:{}, colOrd:'asc', colCol:'ini', colPesoFixo:47, colFile:'', colAt:'', colBusy:false, colSem:'todas', colMat:'todos', colSt:'todos', colMsg:'', _ver:0, filtroSemana:'todas', novoRole:'ver', emailMsg:'', novoEmail:'', emailRole:'ver', emailErr:'', myEmail:null, roPlat:false, roAcl:false, isAdm:false, uid:null, userNs:null, aclDoc:null, acl:{padrao:'editar',ver:[],editar:[],emails:[]}, aclOpen:false, addOpen:false, visitantes:[], busca:[], buscaQ:'', perfis:{}, shareOpen:false, shareLink:'https://claude.ai/artifact/Bir95QUBmuMF5mXmPcoYHs', demColarOpen:false, demColarTxt:'', tab:'painel', novoDia:'', novoDe:'', novoAte:'', toast:'', charts:{},
+    cloud:false, ctlHist:[], _ctlUn:null, _ctlFIgn:null, ctl:[], ctlFile:'', ctlAt:'', ctlBusy:false, ctlMsg:'', ctlFMes:'todos', ctlFMt:'todos', ctlArr:false, _cp:null, _cpIni:null, _cpOk:false, ctlZoom:(()=>{try{const z=+localStorage.getItem('nitrato-asn-zoom');return z>=50&&z<=200?z:100;}catch(e){return 100;}})(), ctlFPl:'todas', ctlFSem:'todas', colFDatas:[], ctlFEcL:[], ctlFRcL:[], ctlFReL:[], ctlFReZ:true, ctlQ:'', ctlOrd:{k:'ec',d:1}, progDestAll:{}, progDestHist:[], progPaleta:false, progPincel:null, simOv:{}, simOvO:{}, simCor:{}, simCorO:{}, simPincel:null, simCorHist:[], simPaleta:false, simUn:'salobo', simCores:['#FDE047','#86EFAC','#93C5FD','#FDBA74','#F9A8D4','#FCA5A5','#C4B5FD','#D1D5DB'], simOcSem:[], simOculto:[], _simVer:0, asnTr:'transul', asnMat:'Denso', unid:'salobo', _salRef:null, _sosRef:null, _salSnap:null, _sosSnap:null, _fromSos:false, imp:null, impBusy:false, coletas:[], colSel:{}, colOrd:'asc', colCol:'ini', colPesoFixo:47, colFile:'', colAt:'', colBusy:false, colSem:'todas', colMat:'todos', colSt:'todos', colMsg:'', _ver:0, filtroSemana:'todas', novoRole:'ver', emailMsg:'', novoEmail:'', emailRole:'ver', emailErr:'', myEmail:null, roPlat:false, roAcl:false, isAdm:false, uid:null, userNs:null, aclDoc:null, acl:{padrao:'editar',ver:[],editar:[],emails:[]}, aclOpen:false, addOpen:false, visitantes:[], busca:[], buscaQ:'', perfis:{}, shareOpen:false, shareLink:'https://claude.ai/artifact/Bir95QUBmuMF5mXmPcoYHs', demColarOpen:false, demColarTxt:'', tab:'painel', novoDia:'', novoDe:'', novoAte:'', toast:'', charts:{},
     cfg:{eiD:546.12,eiP:236,limD:580,limP:227,cap:47,alerta:140,alertaMat:120},
     dias:[],
     selectedWeek:'', weekSel:0, ref:null, pend:{}, cfgDirty:false, syncTxt:'Carregando…', _seq:0, _cseq:0, _saving:false,
@@ -1502,7 +1511,7 @@ function sys(){
       this.simLoad();
       this._ver++;this.selectedWeek=this.mondayOf(this.todayISO);this.syncWeekSel();
       try{document.title='Programação de Nitrato - '+this.unNome;}catch(e){}
-      this.ctlFMes='todos';this.ctlFMt='todos';this.ctlFSem='todas';this.ctlFEcL=[];this.ctlFReL=[];this.ctlQ='';   /* filtros das ASNs recomeçam ao trocar de mina */
+      this.ctlFMes='todos';this.ctlFMt='todos';this.ctlFSem='todas';this.ctlFEcL=[];this.ctlFRcL=[];this.ctlFReL=[];this.ctlQ='';   /* filtros das ASNs recomeçam ao trocar de mina */
       this.setTab(u==='sossego'?'prog':'painel');
     },
     setTab(t){this.tab=t;if(t==='asns')this.ctlSync();if(t==='painel')this.$nextTick(()=>this.renderCharts());},
@@ -1803,7 +1812,7 @@ function sys(){
     /* ---- Desfazer (ASNs): guarda uma foto da tabela antes de cada alteração ---- */
     ctlSnap(l){try{this.ctlHist.push({l,rows:JSON.stringify(this.ctl),file:this.ctlFile,at:this.ctlAt,ts:Date.now()});if(this.ctlHist.length>30)this.ctlHist.shift();}catch(e){}},
     /* filtros das ASNs entram no histórico do Desfazer */
-    get ctlFKey(){return JSON.stringify({m:this.ctlFMes,s:this.ctlFSem,t:this.ctlFMt,e:this.ctlFEcL,r:this.ctlFReL,z:this.ctlFReZ,q:this.ctlQ});},
+    get ctlFKey(){return JSON.stringify({m:this.ctlFMes,s:this.ctlFSem,t:this.ctlFMt,e:this.ctlFEcL,c:this.ctlFRcL,r:this.ctlFReL,z:this.ctlFReZ,q:this.ctlQ});},
     ctlFiltroMudou(n,o){
       if(this._ctlFIgn===n){this._ctlFIgn=null;return;}
       if(this._ctlUn!==this.unid){this._ctlUn=this.unid;this.ctlHist=this.ctlHist.filter(x=>x.t!=='f');return;}
@@ -1813,11 +1822,11 @@ function sys(){
       const soQ=Object.keys(a).every(k=>k==='q'||JSON.stringify(a[k])===JSON.stringify(b[k]));
       if(soQ&&last&&last.t==='f'&&last.q&&now-last.ts<2000){last.ts=now;return;}   /* digitação na busca vira um único passo */
       this.ctlHist.push({t:'f',l:'filtro',f:o,q:soQ,ts:now});if(this.ctlHist.length>30)this.ctlHist.shift();},
-    get ctlTemFiltro(){return this.ctlFMes!=='todos'||this.ctlFSem!=='todas'||this.ctlFMt!=='todos'||this.ctlFEcL.length>0||this.ctlFReL.length>0||!!String(this.ctlQ||'').trim();},
-    ctlLimparFiltros(){this.ctlFMes='todos';this.ctlFSem='todas';this.ctlFMt='todos';this.ctlFEcL=[];this.ctlFReL=[];this.ctlFReZ=true;this.ctlQ='';this.msg('Filtros limpos');},
+    get ctlTemFiltro(){return this.ctlFMes!=='todos'||this.ctlFSem!=='todas'||this.ctlFMt!=='todos'||this.ctlFEcL.length>0||this.ctlFRcL.length>0||this.ctlFReL.length>0||!!String(this.ctlQ||'').trim();},
+    ctlLimparFiltros(){this.ctlFMes='todos';this.ctlFSem='todas';this.ctlFMt='todos';this.ctlFEcL=[];this.ctlFRcL=[];this.ctlFReL=[];this.ctlFReZ=true;this.ctlQ='';this.msg('Filtros limpos');},
     ctlDesfazer(){const h=this.ctlHist.pop();if(!h){this.msg('Nada para desfazer');return;}
       if(h.t==='f'){const f=JSON.parse(h.f);if(h.f!==this.ctlFKey)this._ctlFIgn=h.f;
-        this.ctlFMes=f.m;this.ctlFSem=f.s;this.ctlFMt=f.t;this.ctlFEcL=f.e;this.ctlFReL=f.r;this.ctlFReZ=f.z;this.ctlQ=f.q;this.msg('Desfeito: filtro');return;}
+        this.ctlFMes=f.m;this.ctlFSem=f.s;this.ctlFMt=f.t;this.ctlFEcL=f.e;this.ctlFRcL=f.c||[];this.ctlFReL=f.r;this.ctlFReZ=f.z;this.ctlQ=f.q;this.msg('Desfeito: filtro');return;}
       this.ctl=JSON.parse(h.rows);this.ctlFile=h.file;this.ctlAt=h.at;this.ctlSalvar();this.msg('Desfeito: '+h.l);},
     ctlSet(r,k,v){
       this.ctlSnap('edição de ASN');
@@ -1841,12 +1850,13 @@ function sys(){
     get ctlU(){return this.ctl.filter(r=>this.ctlUn(r)===(this.unid==='sossego'?'sossego':'salobo'));},
     get ctlMats(){return [...new Set(this.ctlU.map(r=>String(r.mt||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));},
     get ctlEcs(){return [...new Set(this.ctlU.filter(r=>r.ec&&(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)).map(r=>r.ec))].sort();},
+    get ctlRcs(){return [...new Set(this.ctlU.filter(r=>r.rc&&(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)).map(r=>r.rc))].sort();},
     ctlSemDe(r){const d=r.ec||r.ee||r.rc||r.re;return d?this.mondayOf(d):'';},
     get ctlSems(){return [...new Set(this.ctlU.map(r=>this.ctlSemDe(r)).filter(Boolean))].sort();},
     get ctlRes(){return [...new Set(this.ctlU.filter(r=>r.ee).map(r=>r.ee))].sort();},
     get ctlMeses(){return [...new Set(this.ctlU.map(r=>this.ctlMesDe(r)))].sort();},
     get ctlF(){const qs=this.ctlQ.toUpperCase().split(/[\s,;|]+/).filter(Boolean);
-      return this.ctlU.filter(r=>(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFMt==='todos'||String(r.mt||'').trim()===this.ctlFMt)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)&&(!this.ctlFEcL.length||this.ctlFEcL.includes(r.ec||''))
+      return this.ctlU.filter(r=>(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFMt==='todos'||String(r.mt||'').trim()===this.ctlFMt)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)&&(!this.ctlFEcL.length||this.ctlFEcL.includes(r.ec||''))&&(!this.ctlFRcL.length||this.ctlFRcL.includes(r.rc||'vazias'))
         &&(!this.ctlFReL.length||(r.ee?this.ctlFReL.includes(r.ee):(this.ctlFReL.includes('vazias')||(this.ctlFReZ&&this.ctlFReL.some(x=>x!=='vazias')))))
         &&(!qs.length||qs.some(q=>String(r.asn).toUpperCase().indexOf(q)>=0||String(r.obs||'').toUpperCase().indexOf(q)>=0)))
         .sort((a,b)=>{const k=this.ctlOrd.k,d=this.ctlOrd.d,num=(k==='pk'||k==='pc'),dt=(k==='ec'||k==='rc'||k==='ee'||k==='re');
@@ -1995,7 +2005,7 @@ function sys(){
       if(!novas.length){this.naMsg='Nenhuma ASN acrescentada.'+resto;return;}
       this.ctlSnap('ASNs novas coladas');this.ctl.unshift(...novas);
       try{this.ctlSync();}catch(e){}
-      this.ctlSalvar();this.ctlFMes='todos';this.ctlFMt='todos';this.ctlFSem='todas';this.ctlFEcL=[];this.ctlFReL=[];this.ctlQ='';
+      this.ctlSalvar();this.ctlFMes='todos';this.ctlFMt='todos';this.ctlFSem='todas';this.ctlFEcL=[];this.ctlFRcL=[];this.ctlFReL=[];this.ctlQ='';
       this.naL=this.naVazias(6);this.naMsg=novas.length+' ASN(s) acrescentada(s) no '+this.naPl+'.'+resto;
     },
     async ctlImportar(ev){
@@ -2013,7 +2023,7 @@ function sys(){
           if(cur){atual++;}else{const r=this.ctlNova({...x,...flags});this.ctl.push(r);idx.set(x.asn,r);novos++;}});
         this.ctlFile=f.name;this.ctlAt=new Date().toLocaleString('pt-BR');
         const sy=this.ctlSync();this.ctlSalvar();
-        this.ctlFMes='todos';this.ctlFMt='todos';this.ctlFSem='todas';this.ctlFEcL=[];this.ctlFReL=[];this.ctlQ='';
+        this.ctlFMes='todos';this.ctlFMt='todos';this.ctlFSem='todas';this.ctlFEcL=[];this.ctlFRcL=[];this.ctlFReL=[];this.ctlQ='';
         const nS=R.rows.filter(x=>this.ctlUn(x)==='sossego').length,nL=R.rows.length-nS;
         this.ctlMsg=R.rows.length+' ASN(s) lida(s) em '+R.abas.join(', ')+' ('+nL+' do Salobo e '+nS+' do Sossego, cada uma na página da sua mina): '+novos+' nova(s) acrescentada(s), '+atual+' já existia(m) no sistema e foi(ram) mantida(s) sem alteração.'+(sy.re?' Conclusão passaporte aplicada: '+sy.re+' data(s) real de entrega.':'');
         this.msg(this.cloud?'ASNs carregadas e salvas na nuvem':'ASNs carregadas');
@@ -2033,7 +2043,7 @@ function sys(){
     /* exporta no layout do Controle NITRATO: uma aba por mês, com as fórmulas de SLA e Data Estimada Entrega */
     async ctlExportar(){
       /* exporta SOMENTE o que está aparecendo na tabela (respeita mês, semana, datas, busca e ordem dos filtros) */
-      const base=this.ctlF.slice(),filtrado=this.ctlFMes!=='todos'||this.ctlFMt!=='todos'||this.ctlFSem!=='todas'||this.ctlFEcL.length>0||this.ctlFReL.length>0||!!this.ctlQ.trim();
+      const base=this.ctlF.slice(),filtrado=this.ctlFMes!=='todos'||this.ctlFMt!=='todos'||this.ctlFSem!=='todas'||this.ctlFEcL.length>0||this.ctlFRcL.length>0||this.ctlFReL.length>0||!!this.ctlQ.trim();
       if(!base.length){this.msg(filtrado?'Nenhuma ASN nos filtros escolhidos para exportar':'Não há ASNs para exportar');return;}
       let X;try{X=await this.carregarExcelJS();}catch(e){X=null;}
       const grupos={};base.forEach(r=>{const m=this.ctlMesDe(r);(grupos[m]||(grupos[m]=[])).push(r);});
