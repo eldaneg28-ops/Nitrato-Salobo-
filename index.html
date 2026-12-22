@@ -72,6 +72,13 @@
   nav.flex button{--c1:#3b82f6;--c2:#1d4ed8;--bg:#eff6ff;--tx:#1e3a8a;white-space:nowrap;background:var(--bg);color:var(--tx)!important;border-radius:.75rem!important}
   nav.flex button:hover{filter:brightness(.96)}
   nav.flex button.bg-emerald-600{background:linear-gradient(135deg,var(--c1),var(--c2))!important;color:#fff!important;box-shadow:0 6px 14px -4px var(--c2)!important}
+  nav.flex button:nth-of-type(1){--c1:#38bdf8;--c2:#0284c7;--bg:#e0f2fe;--tx:#075985}
+  nav.flex button:nth-of-type(2){--c1:#22b8d6;--c2:#0e7490;--bg:#cffafe;--tx:#155e75}
+  nav.flex button:nth-of-type(3){--c1:#3b82f6;--c2:#1d4ed8;--bg:#dbeafe;--tx:#1e40af}
+  nav.flex button:nth-of-type(4){--c1:#6366f1;--c2:#4338ca;--bg:#e0e7ff;--tx:#3730a3}
+  nav.flex button:nth-of-type(5){--c1:#2f6fd0;--c2:#1e4e9c;--bg:#cfe0f7;--tx:#173f7a}
+  nav.flex button:nth-of-type(6){--c1:#5b7fe8;--c2:#2f4bb5;--bg:#d3dcfa;--tx:#26398a}
+  nav.flex button:nth-of-type(7){--c1:#3f5f8f;--c2:#1e3a5f;--bg:#d5e0ee;--tx:#1e3a5f}
   /* cartões */
   .bg-white.rounded-xl.border{border-color:#dbe4f3!important;border-radius:1rem!important;box-shadow:0 1px 2px rgba(30,41,59,.05),0 8px 22px -12px rgba(30,41,59,.22)}
   section h2{letter-spacing:-.01em}
@@ -619,11 +626,10 @@
         <span x-show="ctlFile" class="text-xs text-stone-400" x-text="'· '+ctlFile+(ctlAt?' · '+ctlAt:'')"></span>
         <div class="ml-auto flex flex-wrap items-center gap-2 text-xs font-semibold">
           <label class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg flex items-center gap-1.5 transition cursor-pointer" :class="ctlBusy?'opacity-60 pointer-events-none':''" title="Escolha a planilha Controle NITRATO (.xlsx/.xlsm)"><svg class="ic"><use href="#i-upload"/></svg><span x-text="ctlBusy?'Lendo planilha…':'Controle NITRATO'"></span><input type="file" accept=".xlsx,.xlsm,.xls,.xlsb,.csv" class="hidden" @change="ctlImportar($event)"></label>
-          <label class="px-3 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg flex items-center gap-1.5 transition cursor-pointer" :class="ctlBusy?'opacity-60 pointer-events-none':''" title="Envie uma planilha com as colunas ASN e Peso Coletado. Só o Peso Coletado é usado; valores em kg são convertidos para milheiro (t) automaticamente"><svg class="ic"><use href="#i-upload"/></svg><span x-text="ctlBusy?'Lendo planilha…':'Peso real de entrega'"></span><input type="file" accept=".xlsx,.xlsm,.xls,.xlsb,.csv" class="hidden" @change="ctlImportarPeso($event)"></label>
           <button type="button" @click="pcAbrir()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg flex items-center gap-1.5 transition">Colar ASN + Peso</button>
           <button type="button" @click="naOn=true;naMsg='';naPl=unid==='sossego'?'Sossego':'Salobo';$nextTick(()=>document.getElementById('naPainel').scrollIntoView({behavior:'smooth'}))" class="px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg">Colar ASNs novas</button>
           <button @click="ctlExportar()" class="px-3 py-2 bg-stone-800 hover:bg-stone-900 text-white rounded-lg flex items-center gap-1.5 transition" title="Baixa somente as ASNs que estão aparecendo na tabela (conforme os filtros), no layout do Controle NITRATO (uma aba por mês)"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Exportar planilha <span class="opacity-80 tabular-nums" x-text="'('+ctlF.length+')'"></span></button>
-          <button @click="ctlLimparFiltros()" data-limpar :disabled="!ctlTemFiltro" class="px-3 py-2 bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 rounded-lg flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed" title="Limpa todos os filtros e a busca das ASNs">🧹 Limpar</button>
+          <button @click="ctlLimparFiltros()" data-limpar class="px-3 py-2 bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 rounded-lg flex items-center gap-1.5 transition" title="Limpa todos os filtros e a busca das ASNs">🧹 Limpar</button>
           <button x-show="ctlF.length" @click="ctlDelF()" class="px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg flex items-center gap-1.5 transition" title="Exclui as ASNs que estão aparecendo (respeita os filtros)"><svg class="ic"><use href="#i-trash-2"/></svg>Excluir filtradas</button>
         </div>
       </div>
