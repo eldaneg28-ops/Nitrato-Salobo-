@@ -129,6 +129,26 @@
   .tbl-cp td.cp-sel{outline:2px solid #6366f1;outline-offset:-2px;background:#e0e7ff!important}
   .tbl-asn td.cp-sel{outline:2px solid #6366f1;outline-offset:-2px;background:#e0e7ff!important}
 </style>
+<style>
+/* ASNs: visual limpo */
+#secAsn label[class*="bg-emerald-6"]{background:#047857!important;color:#fff!important}
+#secAsn label[class*="bg-orange"]{background:#c2410c!important;color:#fff!important}
+#secAsn button[class*="bg-stone-8"]{background:#0369a1!important;color:#fff!important}
+#secAsn button[data-limpar]{background:#fbbf24!important;color:#451a03!important;border-color:#f59e0b}
+#secAsn button[class*="bg-red-6"]{background:#b91c1c!important;color:#fff!important}
+#secAsn button[class*="bg-emerald-6"]{background:#047857!important;color:#fff!important;border-color:#047857}
+#secAsn .tbl-asn thead.bg-stone-100,#secAsn .tbl-asn thead tr{background:#fafaf9!important;box-shadow:none}
+#secAsn .tbl-asn thead th{color:#57534e;font-weight:600;border-right:0;border-bottom:1px solid #d6d3d1}
+#secAsn .tbl-asn tbody tr:not(.row-reag){background:#fff;border-top:1px solid #f0efed!important}
+#secAsn .tbl-asn tbody tr:not(.row-reag):hover{background:#fafaf9}
+#secAsn .tbl-asn tbody tr:not(.row-reag) td:not(.cel-sel):not(.cp-sel){background:transparent!important}
+#secAsn .tbl-asn tbody tr:not(.row-reag) td:not(.cel-sel):not(.cp-sel) :is(input,select):not(:hover):not(:focus){border-color:transparent!important;background:transparent}
+#secAsn #pcPainel{background:#fff;border-color:#e7e5e4}
+#secAsn #pcPainel p{color:#292524}
+#secAsn [data-copia] :is(tr,thead tr){background:#fff!important;color:#292524!important}
+#secAsn [data-copia] tr.font-bold{background:#f5f5f4!important}
+#secAsn [data-copia] :is(th,td){border-width:0 0 1px;border-color:#e7e5e4}
+</style>
 </head>
 <body class="bg-[#f5f2ec] text-stone-900" :class="readOnly?'ro':''" x-data="sys()" x-init="init()">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -167,7 +187,8 @@
       <button x-show="unid==='sossego'" @click="trocarUnidade('salobo')" :disabled="!ref" class="px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg flex items-center gap-1.5 transition disabled:opacity-50" title="Voltar para a visão completa do Salobo"><svg class="ic"><use href="#i-chevron-left"/></svg>Voltar ao Salobo</button>
       <label class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg flex items-center gap-1.5 transition cursor-pointer" :class="impBusy?'opacity-60 pointer-events-none':''" title="Escolha a planilha Programação_Nitrato (.xlsm/.xlsx) para preencher consumo, estoque e fila automaticamente"><svg class="ic"><use href="#i-upload"/></svg><span x-text="impBusy?'Lendo planilha…':'Programação Nitrato'"></span><input type="file" accept=".xlsx,.xlsm,.xls" class="hidden" @change="importarPlanilha($event)"></label>
       <button @click="exportExcel()" class="px-3 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg flex items-center gap-1.5 transition"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Baixar Excel</button>
-      <button @click="exportCSV()" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 rounded-lg flex items-center gap-1.5 transition"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>CSV</button>
+      <button x-show="atrList.length" @click="atrOn=true" class="px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg">⚠ ASNs em atraso (<span x-text="atrList.length"></span>)</button>
+        <button @click="exportCSV()" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 rounded-lg flex items-center gap-1.5 transition"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>CSV</button>
     </div>
   </header>
 
@@ -189,6 +210,20 @@
       </button>
     </template>
   </nav>
+
+  <div x-effect="if(!atrVisto&&atrList.length){atrOn=true;atrVisto=true}" x-show="atrOn&&atrList.length" x-cloak @keydown.escape.window="atrOn=false" @click.self="atrOn=false" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" aria-label="ASNs em atraso" class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col">
+      <div class="p-4 border-b border-stone-200"><h2 class="font-bold text-red-700">⚠ ASNs em atraso (Salobo e Sossego)</h2>
+        <p class="text-xs text-stone-600"><span x-text="atrList.filter(x=>x.col).length"></span> com coleta em atraso · <span x-text="atrList.filter(x=>x.ent).length"></span> com entrega em atraso</p></div>
+      <div class="overflow-auto px-4"><table class="w-full text-sm">
+        <thead><tr class="text-left"><th class="py-2">ASN</th><th>Mina</th><th>Coleta prevista</th><th>Entrega prevista</th></tr></thead>
+        <tbody><template x-for="x in atrList" :key="x.id"><tr class="border-t border-stone-100">
+          <td class="py-1.5 font-semibold"><span x-text="x.asn"></span><div class="text-xs font-normal text-stone-500" x-text="x.obs"></div></td><td x-text="x.mina"></td>
+          <td :class="x.col?'text-red-700 font-bold':'text-stone-400'" x-text="x.col?fmtDateBR(x.ec):'—'"></td>
+          <td :class="x.ent?'text-red-700 font-bold':'text-stone-400'" x-text="x.ent?fmtDateBR(x.ee):'—'"></td></tr></template></tbody></table></div>
+      <div class="p-3 border-t border-stone-200 flex justify-end gap-2 text-sm font-semibold"><button type="button" @click="atrCopiar()" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 rounded-lg">Copiar lista</button><button type="button" @click="atrOn=false" class="px-4 py-2 bg-red-600 text-white rounded-lg">Fechar</button></div>
+    </div>
+  </div>
 
   <div x-show="toast" x-transition class="fixed bottom-5 right-5 bg-stone-700 text-white text-sm px-4 py-3 rounded-xl shadow-lg z-50" x-text="toast"></div>
 
@@ -571,7 +606,7 @@
   </section>
 
   <!-- ================= ASNs ================= -->
-  <section x-show="tab==='asns'" x-cloak class="space-y-3" x-init="ctlCarregar();ctlCpInit();_ctlUn=unid">
+  <section id="secAsn" x-show="tab==='asns'" x-cloak class="space-y-3" x-init="ctlCarregar();ctlCpInit();_ctlUn=unid">
     <div class="bg-white rounded-xl border border-stone-200 shadow-sm">
       <div class="p-3 flex flex-wrap items-center gap-2">
         <span class="p-1.5 rounded-lg bg-emerald-100 text-emerald-700"><svg class="ic"><use href="#i-clipboard-list"/></svg></span>
@@ -581,8 +616,9 @@
         <div class="ml-auto flex flex-wrap items-center gap-2 text-xs font-semibold">
           <label class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg flex items-center gap-1.5 transition cursor-pointer" :class="ctlBusy?'opacity-60 pointer-events-none':''" title="Escolha a planilha Controle NITRATO (.xlsx/.xlsm)"><svg class="ic"><use href="#i-upload"/></svg><span x-text="ctlBusy?'Lendo planilha…':'Controle NITRATO'"></span><input type="file" accept=".xlsx,.xlsm,.xls,.xlsb,.csv" class="hidden" @change="ctlImportar($event)"></label>
           <label class="px-3 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg flex items-center gap-1.5 transition cursor-pointer" :class="ctlBusy?'opacity-60 pointer-events-none':''" title="Envie uma planilha com as colunas ASN e Peso Coletado. Só o Peso Coletado é usado; valores em kg são convertidos para milheiro (t) automaticamente"><svg class="ic"><use href="#i-upload"/></svg><span x-text="ctlBusy?'Lendo planilha…':'Peso real de entrega'"></span><input type="file" accept=".xlsx,.xlsm,.xls,.xlsb,.csv" class="hidden" @change="ctlImportarPeso($event)"></label>
+          <button type="button" @click="pcAbrir()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg flex items-center gap-1.5 transition">Colar ASN + Peso</button>
           <button @click="ctlExportar()" class="px-3 py-2 bg-stone-800 hover:bg-stone-900 text-white rounded-lg flex items-center gap-1.5 transition" title="Baixa somente as ASNs que estão aparecendo na tabela (conforme os filtros), no layout do Controle NITRATO (uma aba por mês)"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Exportar planilha <span class="opacity-80 tabular-nums" x-text="'('+ctlF.length+')'"></span></button>
-          <button @click="ctlLimparFiltros()" :disabled="!ctlTemFiltro" class="px-3 py-2 bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 rounded-lg flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed" title="Limpa todos os filtros e a busca das ASNs">🧹 Limpar</button>
+          <button @click="ctlLimparFiltros()" data-limpar :disabled="!ctlTemFiltro" class="px-3 py-2 bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 rounded-lg flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed" title="Limpa todos os filtros e a busca das ASNs">🧹 Limpar</button>
           <button x-show="ctlF.length" @click="ctlDelF()" class="px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg flex items-center gap-1.5 transition" title="Exclui as ASNs que estão aparecendo (respeita os filtros)"><svg class="ic"><use href="#i-trash-2"/></svg>Excluir filtradas</button>
         </div>
       </div>
@@ -626,7 +662,7 @@
                 <td class="px-0.5 py-1"><input list="ctlMtL" :value="r.mt" @change="ctlSet(r,'mt',$event.target.value)" class="w-36 px-1.5 py-1 border border-stone-300 rounded-md bg-white focus:outline-none focus:border-emerald-500" :class="ctlKind(r.mt)==='P'?'text-orange-700':'text-emerald-700'"></td>
                 <td class="px-0.5 py-1"><input list="ctlTrL" :value="r.tr" @change="ctlSet(r,'tr',$event.target.value)" class="w-32 px-1.5 py-1 border border-stone-300 rounded-md bg-white focus:outline-none focus:border-emerald-500"></td>
                 <td class="px-0.5 py-1 whitespace-nowrap"><input type="date" :value="r.ec" @change="ctlSet(r,'ec',$event.target.value)" class="px-1.5 py-1 border border-stone-300 rounded-md bg-white focus:outline-none focus:border-emerald-500" style="width:8.6rem"><span class="ml-0.5 text-stone-400" x-text="r.ech"></span></td>
-                <td class="px-0.5 py-1 whitespace-nowrap" style="background:#fff7ed"><input type="date" :value="r.rc" @change="ctlSet(r,'rc',$event.target.value)" class="px-1.5 py-1 border border-orange-200 rounded-md bg-orange-50 focus:outline-none focus:border-emerald-500" style="width:8.6rem" title="Preenchida pela Conclusão passaporte; pode editar. Apague para voltar ao automático"><span x-show="r.rcA" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold" title="Vinda da Conclusão passaporte (pela ASN)">passaporte</span><span x-show="r.rcM" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold" title="Editada manualmente. Apague a data para voltar ao automático">manual</span></td>
+                <td class="px-0.5 py-1 whitespace-nowrap" style="background:#fff7ed"><input type="date" :value="r.rc" @change="ctlSet(r,'rc',$event.target.value)" class="px-1.5 py-1 border border-orange-200 rounded-md bg-orange-50 focus:outline-none focus:border-emerald-500" style="width:8.6rem" title="Preenchimento manual"><span x-show="r.rcA" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold" title="Vinda da Conclusão passaporte (pela ASN)">passaporte</span><span x-show="r.rcM" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold" title="Editada manualmente. Apague a data para voltar ao automático">manual</span></td>
                 <td class="px-0.5 py-1 text-right"><input type="number" step="0.01" min="0" :value="r.pk" @change="ctlSet(r,'pk',$event.target.value)" class="w-20 px-1.5 py-1 border border-stone-300 rounded-md bg-white text-right tabular-nums focus:outline-none focus:border-emerald-500"></td>
                 <td class="px-0.5 py-1 text-right"><input type="number" step="0.01" min="0" :value="r.pc" @change="ctlSet(r,'pc',$event.target.value)" class="w-20 px-1.5 py-1 border border-stone-300 rounded-md bg-white text-right tabular-nums focus:outline-none focus:border-emerald-500"></td>
                 <td class="px-0.5 py-1 whitespace-nowrap"><input type="date" :value="r.ee" @change="ctlSet(r,'ee',$event.target.value)" class="px-1.5 py-1 border border-stone-300 rounded-md bg-white focus:outline-none focus:border-emerald-500" style="width:8.6rem"><span class="ml-0.5 text-stone-400" x-text="r.eeh"></span></td>
@@ -646,8 +682,26 @@
       <datalist id="ctlMtL"><option value="UltrAN 100 - Denso"></option><option value="UltrAN 70 - Poroso"></option><option value="UltrAN 100 E- Denso"></option><option value="UltrAN 70 - Denso"></option></datalist>
       <datalist id="ctlObsL"><option value="Reagendado"></option><option value="Reagendado pelo cliente"></option><option value="Reagendado pela transportadora"></option><option value="Reagendado pela mina"></option></datalist>
       <datalist id="ctlTrL"><option value="Transul"></option><option value="Fernandes Amadeu"></option></datalist>
-      <p class="px-3 py-2 text-[11px] text-stone-500 border-t border-stone-100">Tudo é editável. As datas <b>Estimada Coleta</b> e <b>Estimada Entrega</b> ficam como estão na planilha Controle NITRATO. A <b>Data Real Entrega</b> funciona como um PROCX: procura a ASN nas Coletas agendadas e traz a Conclusão passaporte (se não achar, fica vazia) e não é editável.</p>
+      <p style="display:none" class="px-3 py-2 text-[11px] text-stone-500 border-t border-stone-100">Tudo é editável. As datas <b>Estimada Coleta</b> e <b>Estimada Entrega</b> ficam como estão na planilha Controle NITRATO. A <b>Data Real Entrega</b> funciona como um PROCX: procura a ASN nas Coletas agendadas e traz a Conclusão passaporte (se não achar, fica vazia) e não é editável.</p>
     </div>
+    <div class="flex flex-wrap items-start gap-3">
+      <div id="pcPainel" x-show="pcOn" x-cloak class="p-3 w-full max-w-md border border-indigo-200 bg-indigo-50 rounded-xl text-xs space-y-2">
+        <div class="max-h-72 overflow-auto bg-white border border-stone-300 rounded-lg">
+          <table class="w-full border-collapse">
+            <thead><tr class="bg-stone-100"><th class="p-1.5 text-left">ASN</th><th class="p-1.5 text-left">Peso Coletado</th></tr></thead>
+            <tbody><template x-for="(l,i) in pcL" :key="i"><tr class="border-t border-stone-200">
+              <td class="p-1"><input x-model="l.asn" @input="pcMais(i)" @paste="pcColar($event,i,'asn')" class="w-36 px-2 py-1 border border-stone-300 rounded-md"></td>
+              <td class="p-1"><input x-model="l.peso" @input="pcMais(i)" @paste="pcColar($event,i,'peso')" inputmode="decimal" class="w-28 px-2 py-1 border border-stone-300 rounded-md text-right"></td>
+              </tr></template></tbody>
+          </table>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 font-semibold">
+          <button type="button" @click="pcAplicar()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg">Preencher peso nas ASNs</button>
+          <button type="button" @click="pcL=pcVazias(8)" class="px-3 py-2 bg-white border border-stone-300 rounded-lg">Limpar tabela</button>
+          <button type="button" @click="pcOn=false" class="px-3 py-2 bg-white border border-stone-300 rounded-lg">Fechar</button>
+          <span class="text-emerald-800" x-text="pcMsg"></span>
+        </div>
+      </div>
     <div data-copia class="bg-white rounded-xl border border-stone-200 shadow-sm p-2 w-full max-w-md">
       <div class="flex items-center gap-2 mb-1.5"><p class="text-[11px] font-bold text-stone-700">Tabela dinâmica — Data estimada de entrega</p><button type="button" @click="copiarTabela($event)" class="ml-auto shrink-0 px-2 py-1 bg-stone-700 hover:bg-stone-800 text-white rounded-md flex items-center gap-1 text-[11px] font-semibold transition" title="Copia a tabela como imagem">📋 Copiar</button><button @click="ctlPivExportar()" class="shrink-0 px-2 py-1 bg-green-700 hover:bg-green-800 text-white rounded-md flex items-center gap-1 text-[11px] font-semibold transition" title="Baixa a tabela dinâmica em Excel (respeita os filtros)"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Exportar</button></div>
       <div class="overflow-auto max-h-[40vh]">
@@ -666,6 +720,7 @@
           </tbody>
         </table>
       </div>
+    </div>
     </div>
   </section>
 
@@ -1707,11 +1762,8 @@ function sys(){
         /* se a ASN sumir das Coletas agendadas (nova planilha), a Data Real Entrega já preenchida é MANTIDA */
         if(p){o.re=set('re',p);r.reA=true;}
       }
-      /* Data Real Coleta = Conclusão passaporte da mesma ASN, automática e editável (digitar respeita; apagar volta ao automático) */
-      if(!r.rcM&&!(r.rcK&&r.rc)){
-        if(p){if(!r.rcA)r.rc0=r.rc||'';o.rc=set('rc',p);r.rcA=true;}
-        else if(r.rcA){o.rc=set('rc',r.rc0||'');r.rcA=false;}
-      }
+      /* Data Real Coleta é somente manual: desfaz o que foi preenchido pelo passaporte (volta ao valor anterior) */
+      if(r.rcA){o.rc=set('rc',r.rc0||'');r.rcA=false;}
       return o;},
     ctlSync(){let a=0,b=0;this.ctl.forEach(r=>{const o=this.ctlAuto(r);if(o.rc)a++;if(o.re)b++;});if(a||b)this.ctlSalvar();return{rc:a,re:b};},
     /* ---- Desfazer (ASNs): guarda uma foto da tabela antes de cada alteração ---- */
@@ -1749,6 +1801,9 @@ function sys(){
     ctlMesNome(m){if(!m)return 'Sem data';const[y,mm]=m.split('-'),n=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+mm-1]||mm;return n.charAt(0).toUpperCase()+n.slice(1)+' '+y;},
     /* cada mina enxerga só as suas ASNs (coluna Planta); o que não é Sossego fica no Salobo */
     ctlUn(r){return String(r&&r.pl||'').trim().toLowerCase()==='sossego'?'sossego':'salobo';},
+    atrOn:false, atrVisto:false,
+    get atrList(){const h=this.todayISO;return this.ctl.map(r=>{const col=!!(r.ec&&r.ec<=h&&!r.rc&&!r.re),ent=!!(r.ee&&r.ee<=h&&!r.re);return{id:r.id,asn:r.asn||'(sem número)',mina:this.ctlUn(r)==='sossego'?'Sossego':'Salobo',ec:r.ec,ee:r.ee,obs:r.obs||'',col,ent};}).filter(x=>x.col||x.ent).sort((a,b)=>a.mina.localeCompare(b.mina)||String((a.col?a.ec:a.ee)).localeCompare(String(b.col?b.ec:b.ee)));},
+    atrCopiar(){const t=this.atrList.map(x=>[x.asn,x.mina,x.col?'Coleta atrasada '+this.fmtDateBR(x.ec):'',x.ent?'Entrega atrasada '+this.fmtDateBR(x.ee):''].filter(Boolean).join(' - ')).join('\n');navigator.clipboard.writeText(t).then(()=>this.msg('Lista copiada'),()=>this.msg('Não foi possível copiar'));},
     get ctlU(){return this.ctl.filter(r=>this.ctlUn(r)===(this.unid==='sossego'?'sossego':'salobo'));},
     get ctlMats(){return [...new Set(this.ctlU.map(r=>String(r.mt||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));},
     get ctlEcs(){return [...new Set(this.ctlU.filter(r=>r.ec&&(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)).map(r=>r.ec))].sort();},
@@ -1844,6 +1899,37 @@ function sys(){
       }catch(e){this.ctlMsg='Erro ao ler a planilha: '+String((e&&e.message)||e);}
       finally{this.ctlBusy=false;}
     },
+    /* ---- Colar ASN + Peso: preenche o Peso Coletado casando pela ASN ---- */
+    pcOn:true, pcL:Array.from({length:10},()=>({asn:'',peso:''})), pcSub:false, pcMsg:'',
+    pcVazias(n){return Array.from({length:n},()=>({asn:'',peso:''}));},
+    pcMais(i){this.pcMsg='';if(i===this.pcL.length-1)this.pcL.push({asn:'',peso:''});},
+    pcAbrir(){this.pcOn=true;this.pcMsg='';this.$nextTick(()=>document.getElementById('pcPainel').scrollIntoView({behavior:'smooth'}));},
+    pcColar(ev,i,col){
+      const t=((ev.clipboardData||window.clipboardData).getData('text')||'').replace(/\r/g,'').replace(/\n+$/,'');
+      if(!/[\t\n; ]/.test(t.trim()))return;
+      ev.preventDefault();this.pcMsg='';
+      let M=t.split('\n').map(x=>x.includes('\t')?x.split('\t').map(v=>v.trim()):x.trim().split(/[; ]+/));
+      const duas=M.some(c=>c.length>1);
+      if(duas)M=M.filter(c=>c.some(v=>/^[A-Z]?\d{5,}$/i.test(v)));
+      M.forEach((c,k)=>{
+        while(this.pcL.length<=i+k)this.pcL.push({asn:'',peso:''});
+        const l=this.pcL[i+k];
+        if(!duas){l[col]=c[0];return;}
+        const a=c.findIndex(v=>/^[A-Z]?\d{5,}$/i.test(v));
+        l.asn=c[a].toUpperCase();l.peso=c.slice(a+1).find(v=>v!=='')||'';
+      });
+    },
+    pcAchar(a){const k=String(a||'').trim().toUpperCase();return k?this.ctl.find(r=>String(r.asn).toUpperCase()===k):null;},
+    pcTem(r){return r.pc!=null&&r.pc!==''&&+r.pc!==0;},
+    pcAplicar(){
+      const alvo=[],falta=[];let mant=0,inval=0;
+      this.pcL.forEach(l=>{const a=String(l.asn).trim().toUpperCase();if(!a)return;const r=this.pcAchar(a);if(!r){falta.push(a);return;}if(this.colNum(l.peso)==null){inval++;return;}if(this.pcTem(r)&&!this.pcSub){mant++;return;}alvo.push([r,this.ctlMil(l.peso)]);});
+      const resto=(mant?' '+mant+' já tinha(m) peso e foi(ram) mantida(s).':'')+(inval?' '+inval+' sem peso válido.':'')+(falta.length?' Não encontrada(s): '+falta.join(', ')+'.':'');
+      if(!alvo.length){this.pcMsg='Nenhum peso preenchido.'+resto;return;}
+      this.ctlSnap('peso real colado');
+      alvo.forEach(([r,v])=>{r.pc=v;try{this.ctlAuto(r);}catch(e){}});
+      this.ctlSalvar();this.pcMsg=alvo.length+' ASN(s) preenchida(s).'+resto;
+    },
     async ctlImportar(ev){
       const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;
       this.ctlBusy=true;this.ctlMsg='';
@@ -1861,7 +1947,7 @@ function sys(){
         const sy=this.ctlSync();this.ctlSalvar();
         this.ctlFMes='todos';this.ctlFMt='todos';this.ctlFSem='todas';this.ctlFEcL=[];this.ctlFReL=[];this.ctlQ='';
         const nS=R.rows.filter(x=>this.ctlUn(x)==='sossego').length,nL=R.rows.length-nS;
-        this.ctlMsg=R.rows.length+' ASN(s) lida(s) em '+R.abas.join(', ')+' ('+nL+' do Salobo e '+nS+' do Sossego, cada uma na página da sua mina): '+novos+' nova(s) acrescentada(s), '+atual+' já existia(m) no sistema e foi(ram) mantida(s) sem alteração.'+((sy.re||sy.rc)?' Conclusão passaporte aplicada: '+sy.rc+' data(s) real da coleta e '+sy.re+' da entrega.':'');
+        this.ctlMsg=R.rows.length+' ASN(s) lida(s) em '+R.abas.join(', ')+' ('+nL+' do Salobo e '+nS+' do Sossego, cada uma na página da sua mina): '+novos+' nova(s) acrescentada(s), '+atual+' já existia(m) no sistema e foi(ram) mantida(s) sem alteração.'+(sy.re?' Conclusão passaporte aplicada: '+sy.re+' data(s) real de entrega.':'');
         this.msg(this.cloud?'ASNs carregadas e salvas na nuvem':'ASNs carregadas');
       }catch(e){this.ctlMsg='Erro ao ler a planilha: '+String((e&&e.message)||e);}
       finally{this.ctlBusy=false;}
@@ -1875,7 +1961,7 @@ function sys(){
         const r=this.ctlNova({asn,pl:'Salobo',mt:k==='P'?'UltrAN 70 - Poroso':k==='D'?'UltrAN 100 - Denso':String(c.fila||''),tr:this.ctlTrNome(c.forn),ec:ee?this.addDays(ee,-7):'',ech:c.ini&&c.ini.hm?c.ini.hm:'',pk:+this.colPesoFixo||47});
         this.ctl.push(r);idx.set(asn,r);novos++;});
       const sy=this.ctlSync();this.ctlSalvar();
-      this.ctlMsg=(this.coletas||[]).length?(novos+' ASN(s) nova(s) trazida(s) das Coletas agendadas'+(sem?' ('+sem+' coleta(s) sem ASN ficaram de fora)':'')+'.'+((sy.re||sy.rc)?' Conclusão passaporte aplicada: '+sy.rc+' data(s) real da coleta e '+sy.re+' da entrega.':'')):'Não há coletas agendadas carregadas. Use a aba Coletas agendadas primeiro.';},
+      this.ctlMsg=(this.coletas||[]).length?(novos+' ASN(s) nova(s) trazida(s) das Coletas agendadas'+(sem?' ('+sem+' coleta(s) sem ASN ficaram de fora)':'')+'.'+(sy.re?' Conclusão passaporte aplicada: '+sy.re+' data(s) real de entrega.':'')):'Não há coletas agendadas carregadas. Use a aba Coletas agendadas primeiro.';},
     /* exporta no layout do Controle NITRATO: uma aba por mês, com as fórmulas de SLA e Data Estimada Entrega */
     async ctlExportar(){
       /* exporta SOMENTE o que está aparecendo na tabela (respeita mês, semana, datas, busca e ordem dos filtros) */
