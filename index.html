@@ -1845,7 +1845,7 @@ function sys(){
     /* cada mina enxerga só as suas ASNs (coluna Planta); o que não é Sossego fica no Salobo */
     ctlUn(r){return String(r&&r.pl||'').trim().toLowerCase()==='sossego'?'sossego':'salobo';},
     atrOn:false, atrVisto:false,
-    get atrList(){const h=this.todayISO;return this.ctl.filter(r=>r.ec&&r.ec<=h&&!r.rc&&!r.re).map(r=>({id:r.id,asn:r.asn||'(sem número)',mina:this.ctlUn(r)==='sossego'?'Sossego':'Salobo',ec:r.ec,obs:r.obs||''})).sort((a,b)=>a.mina.localeCompare(b.mina)||a.ec.localeCompare(b.ec));},
+    get atrList(){const h=this.todayISO;return this.ctl.filter(r=>r.ec&&r.ec<h&&!r.rc&&!r.re).map(r=>({id:r.id,asn:r.asn||'(sem número)',mina:this.ctlUn(r)==='sossego'?'Sossego':'Salobo',ec:r.ec,obs:r.obs||''})).sort((a,b)=>a.mina.localeCompare(b.mina)||a.ec.localeCompare(b.ec));},
     atrCopiar(){const t=this.atrList.map(x=>[x.asn,x.mina,'Coleta atrasada '+this.fmtDateBR(x.ec)].join(' - ')).join('\n');navigator.clipboard.writeText(t).then(()=>this.msg('Lista copiada'),()=>this.msg('Não foi possível copiar'));},
     get ctlU(){return this.ctl.filter(r=>this.ctlUn(r)===(this.unid==='sossego'?'sossego':'salobo'));},
     get ctlMats(){return [...new Set(this.ctlU.map(r=>String(r.mt||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));},
