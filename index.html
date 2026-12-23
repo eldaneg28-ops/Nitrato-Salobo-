@@ -625,7 +625,7 @@
         <span class="text-xs text-stone-400" x-text="unNome+' · '+ctlF.length+' de '+ctlU.length+' ASN(s)'"></span>
         <span x-show="ctlFile" class="text-xs text-stone-400" x-text="'· '+ctlFile+(ctlAt?' · '+ctlAt:'')"></span>
         <div class="ml-auto flex flex-wrap items-center gap-2 text-xs font-semibold">
-          <button type="button" @click="cpOn=!cpOn;cpTr='todas';cpHoje=ctlHoje.length>0;cpOff={}" class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg" title="Escolher as ASNs e copiar como imagem para a transportadora">📷 Copiar ASNs (imagem)</button>
+          <button type="button" data-copia-img @click="ctlCopiarImg()" class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg" title="Copia como imagem as linhas selecionadas na tabela; sem seleção, copia as que estão filtradas">📷 Copiar ASNs (imagem)</button>
           <button type="button" @click="pcAbrir()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg flex items-center gap-1.5 transition">Colar ASN + Peso</button>
           <button type="button" @click="naOn=true;naMsg='';naPl=unid==='sossego'?'Sossego':'Salobo';$nextTick(()=>document.getElementById('naPainel').scrollIntoView({behavior:'smooth'}))" class="px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg">Colar ASNs novas</button>
           <button @click="ctlExportar()" class="px-3 py-2 bg-stone-800 hover:bg-stone-900 text-white rounded-lg flex items-center gap-1.5 transition" title="Baixa somente as ASNs que estão aparecendo na tabela (conforme os filtros), no layout do Controle NITRATO (uma aba por mês)"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Exportar planilha <span class="opacity-80 tabular-nums" x-text="'('+ctlF.length+')'"></span></button>
@@ -633,27 +633,13 @@
           <button x-show="ctlF.length" @click="ctlDelF()" class="px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg flex items-center gap-1.5 transition" title="Exclui as ASNs que estão aparecendo (respeita os filtros)"><svg class="ic"><use href="#i-trash-2"/></svg>Excluir filtradas</button>
         </div>
       </div>
-      <div x-show="cpOn" style="display:none" class="mx-3 mb-3 p-3 rounded-lg border border-sky-300 bg-sky-50 text-xs">
-        <div class="flex flex-wrap items-center gap-3 font-semibold">
-          <span>Transportadora:</span>
-          <template x-for="t in cpBotoes" :key="'cpf'+t"><button type="button" @click="cpTr=t;cpOff={}" class="px-3 py-1.5 rounded-lg border" :class="cpTr===t?'bg-teal-600 border-teal-600 text-white':'bg-white border-stone-300 text-stone-800'" x-text="t==='todas'?'Todas':t"></button></template>
-          <label class="flex items-center gap-1"><input type="checkbox" x-model="cpHoje" @change="cpTr='todas';cpOff={}"> Só incluídas hoje</label>
-          <button type="button" @click="cpOff={}" class="underline">Marcar todas</button>
-          <button type="button" @click="cpOff=Object.fromEntries(cpLista.map(r=>[r.id,true]))" class="underline">Desmarcar todas</button>
-          <button type="button" @click="ctlCopiarImg()" :disabled="!cpSel.length" class="ml-auto px-3 py-2 bg-sky-600 text-white rounded-lg disabled:opacity-50">Copiar imagem (<span x-text="cpSel.length"></span>)</button>
-          <button type="button" @click="cpOn=false" class="px-2 text-lg leading-none" title="Fechar">×</button>
-        </div>
-        <div class="mt-2 max-h-48 overflow-auto bg-white rounded-lg border border-stone-200">
-          <template x-for="r in cpLista" :key="r.id"><label class="flex flex-wrap gap-x-3 items-center px-2 py-1 border-b border-stone-100 cursor-pointer">
-            <input type="checkbox" :checked="!cpOff[r.id]" @change="cpOff={...cpOff,[r.id]:!$event.target.checked}">
-            <b x-text="r.asn"></b><span x-text="r.tr||'(sem transportadora)'"></span><span x-text="r.ec?fmtDateBR(r.ec):''"></span><span x-text="r.mt"></span></label></template>
-          <p x-show="!cpLista.length" class="p-2 text-stone-500">Nenhuma ASN neste filtro.</p>
-        </div>
-      </div>
       <div class="px-3 pb-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
+        <button type="button" @click="ctlVerF=!ctlVerF" :aria-expanded="ctlVerF" class="px-3 py-2 border rounded-lg flex items-center gap-1.5" :class="ctlTemFiltro?'border-indigo-400 bg-indigo-50 text-indigo-900':'border-stone-300 bg-white'"><span x-text="'🔍 Filtros'+(ctlTemFiltro?' (ativos)':'')+(ctlVerF?' ▴':' ▾')"></span></button>
+        <div x-show="ctlVerF" style="display:none" class="contents">
         <select x-model="ctlFMes" @change="ctlFEcL=[];ctlFRcL=[]" class="px-3 py-2 border border-stone-300 rounded-lg bg-white"><option value="todos">Todos os meses</option><template x-for="m in ctlMeses" :key="'cm'+m"><option :value="m" x-text="ctlMesNome(m)"></option></template></select>
         
         <select x-model="ctlFMt" class="px-3 py-2 border border-stone-300 rounded-lg bg-white" title="Filtrar por material"><option value="todos">Todos os materiais</option><template x-for="m in ctlMats" :key="'cmt'+m"><option :value="m" x-text="m"></option></template></select>
+        <select x-model="ctlFTr" class="px-3 py-2 border border-stone-300 rounded-lg bg-white" title="Filtrar por transportadora"><option value="todas">Todas as transportadoras</option><template x-for="t in ctlTrs" :key="'ctr'+t"><option :value="t" x-text="t"></option></template></select>
         <select x-model="ctlFOb" class="px-3 py-2 border border-stone-300 rounded-lg bg-white" title="Filtrar coletas por observação"><option value="todas">Todas as coletas</option><option value="destaque" x-text="'Só em destaque ('+ctlU.filter(r=>String(r.obs||'').trim()).length+')'">Só em destaque</option></select>
         <div class="relative" x-data="{o:false}" @click.outside="o=false" @keydown.escape.window="o=false">
           <button type="button" @click="o=!o" class="px-3 py-2 border border-stone-300 rounded-lg bg-white flex items-center gap-1.5 hover:border-indigo-400" :class="ctlFEcL.length?'border-indigo-400 bg-indigo-50 text-indigo-900':''" title="Filtrar por uma ou várias Datas Estimadas de Coleta"><span x-text="ctlFEcL.length?('Data Estimada Coleta: '+(ctlFEcL.length===1?(ctlFEcL[0]==='vazias'?'sem data':fmtDateBR(ctlFEcL[0])):ctlFEcL.length+' selecionadas')):'Data Estimada Coleta: todas'"></span><span class="text-[10px]">▾</span></button>
@@ -683,6 +669,7 @@
         </div>
         <label x-show="ctlFReL.some(x=>x!=='vazias')" class="flex items-center gap-1.5 px-2 py-2 border border-stone-300 rounded-lg bg-white cursor-pointer" title="Mostra também as ASNs sem Data Estimada Entrega"><input type="checkbox" x-model="ctlFReZ"> incluir sem data</label>
         <input x-model="ctlQ" placeholder="Buscar ASN(s): separe por espaço ou vírgula" class="px-3 py-2 border border-stone-300 rounded-lg bg-white w-72">
+        </div>
         <div class="inline-flex items-center gap-1 ml-auto font-semibold" title="Zoom da tabela de ASNs"><button type="button" @click="ctlZoomSet(-10)" class="w-8 h-8 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-base leading-none" title="Diminuir">−</button><button type="button" @click="ctlZoomSet(0)" class="px-2 h-8 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 tabular-nums min-w-[3.2rem]" title="Voltar a 100%" x-text="ctlZoom+'%'"></button><button type="button" @click="ctlZoomSet(10)" class="w-8 h-8 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-base leading-none" title="Aumentar">+</button></div>
         <span class="text-stone-500 font-normal">Peso previsto <b class="text-stone-800" x-text="ctlN(ctlTot.pk)"></b> t · Peso coletado <b class="text-stone-800" x-text="ctlN(ctlTot.pc)"></b> t · <b :class="ctlTot.j?'text-red-600':'text-emerald-700'" x-text="ctlTot.j+' a justificar'"></b></span>
       </div>
@@ -694,7 +681,7 @@
           </thead>
           <tbody @mousedown="ctlCpDown($event)" @mouseover="ctlCpOver($event)">
             <template x-for="r in ctlF" :key="r.id">
-              <tr class="border-t border-stone-100 hover:bg-stone-50" :class="String(r.obs||'').trim()?'row-reag':''">
+              <tr :data-id="r.id" class="border-t border-stone-100 hover:bg-stone-50" :class="String(r.obs||'').trim()?'row-reag':''">
                 <td class="px-0.5 py-1"><input :value="r.asn" @change="ctlSet(r,'asn',$event.target.value)" class="w-28 px-1.5 py-1 border border-stone-300 rounded-md bg-white font-semibold uppercase focus:outline-none focus:border-emerald-500"></td>
                 <td class="px-0.5 py-1"><select :value="r.pl" @change="ctlSet(r,'pl',$event.target.value)" class="px-1.5 py-1 border border-stone-300 rounded-md bg-white"><option>Salobo</option><option>Sossego</option></select></td>
                 <td class="px-0.5 py-1"><input list="ctlMtL" :value="r.mt" @change="ctlSet(r,'mt',$event.target.value)" class="w-36 px-1.5 py-1 border border-stone-300 rounded-md bg-white focus:outline-none focus:border-emerald-500" :class="ctlKind(r.mt)==='P'?'text-orange-700':'text-emerald-700'"></td>
@@ -1141,7 +1128,7 @@ function sys(){
   const isoOf=dt=>dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());
   const memo={ver:-1,fk:'',D:null,P:null,F:null,Df:null,Pf:null,pr:null};
   return {
-    cloud:false, ctlHist:[], _ctlUn:null, _ctlFIgn:null, ctl:[], ctlFile:'', ctlAt:'', ctlBusy:false, ctlMsg:'', ctlFMes:'todos', ctlFMt:'todos', ctlArr:false, cpOn:false, cpTr:'todas', cpHoje:true, cpOff:{}, _cp:null, _cpIni:null, _cpOk:false, ctlZoom:(()=>{try{const z=+localStorage.getItem('nitrato-asn-zoom');return z>=50&&z<=200?z:100;}catch(e){return 100;}})(), ctlFPl:'todas', ctlFSem:'todas', ctlFOb:'todas', colFDatas:[], ctlFEcL:[], ctlFRcL:[], ctlFReL:[], ctlFReZ:true, ctlQ:'', ctlOrd:{k:'ec',d:1}, progDestAll:{}, progDestHist:[], progPaleta:false, progPincel:null, simOv:{}, simOvO:{}, simCor:{}, simCorO:{}, simPincel:null, simCorHist:[], simPaleta:false, simUn:'salobo', simCores:['#FDE047','#86EFAC','#93C5FD','#FDBA74','#F9A8D4','#FCA5A5','#C4B5FD','#D1D5DB'], simOcSem:[], simOculto:[], _simVer:0, asnTr:'transul', asnMat:'Denso', unid:'salobo', _salRef:null, _sosRef:null, _salSnap:null, _sosSnap:null, _fromSos:false, imp:null, impBusy:false, coletas:[], colSel:{}, colOrd:'asc', colCol:'ini', colPesoFixo:47, colFile:'', colAt:'', colBusy:false, colSem:'todas', colMat:'todos', colSt:'todos', colMsg:'', _ver:0, filtroSemana:'todas', novoRole:'ver', emailMsg:'', novoEmail:'', emailRole:'ver', emailErr:'', myEmail:null, roPlat:false, roAcl:false, isAdm:false, uid:null, userNs:null, aclDoc:null, acl:{padrao:'editar',ver:[],editar:[],emails:[]}, aclOpen:false, addOpen:false, visitantes:[], busca:[], buscaQ:'', perfis:{}, shareOpen:false, shareLink:'https://claude.ai/artifact/Bir95QUBmuMF5mXmPcoYHs', demColarOpen:false, demColarTxt:'', tab:'painel', novoDia:'', novoDe:'', novoAte:'', toast:'', charts:{},
+    cloud:false, ctlHist:[], _ctlUn:null, _ctlFIgn:null, ctl:[], ctlFile:'', ctlAt:'', ctlBusy:false, ctlMsg:'', ctlFMes:'todos', ctlFMt:'todos', ctlFTr:'todas', ctlVerF:false, ctlArr:false, _cp:null, _cpIni:null, _cpOk:false, ctlZoom:(()=>{try{const z=+localStorage.getItem('nitrato-asn-zoom');return z>=50&&z<=200?z:100;}catch(e){return 100;}})(), ctlFPl:'todas', ctlFSem:'todas', ctlFOb:'todas', colFDatas:[], ctlFEcL:[], ctlFRcL:[], ctlFReL:[], ctlFReZ:true, ctlQ:'', ctlOrd:{k:'ec',d:1}, progDestAll:{}, progDestHist:[], progPaleta:false, progPincel:null, simOv:{}, simOvO:{}, simCor:{}, simCorO:{}, simPincel:null, simCorHist:[], simPaleta:false, simUn:'salobo', simCores:['#FDE047','#86EFAC','#93C5FD','#FDBA74','#F9A8D4','#FCA5A5','#C4B5FD','#D1D5DB'], simOcSem:[], simOculto:[], _simVer:0, asnTr:'transul', asnMat:'Denso', unid:'salobo', _salRef:null, _sosRef:null, _salSnap:null, _sosSnap:null, _fromSos:false, imp:null, impBusy:false, coletas:[], colSel:{}, colOrd:'asc', colCol:'ini', colPesoFixo:47, colFile:'', colAt:'', colBusy:false, colSem:'todas', colMat:'todos', colSt:'todos', colMsg:'', _ver:0, filtroSemana:'todas', novoRole:'ver', emailMsg:'', novoEmail:'', emailRole:'ver', emailErr:'', myEmail:null, roPlat:false, roAcl:false, isAdm:false, uid:null, userNs:null, aclDoc:null, acl:{padrao:'editar',ver:[],editar:[],emails:[]}, aclOpen:false, addOpen:false, visitantes:[], busca:[], buscaQ:'', perfis:{}, shareOpen:false, shareLink:'https://claude.ai/artifact/Bir95QUBmuMF5mXmPcoYHs', demColarOpen:false, demColarTxt:'', tab:'painel', novoDia:'', novoDe:'', novoAte:'', toast:'', charts:{},
     cfg:{eiD:546.12,eiP:236,limD:580,limP:227,cap:47,alerta:140,alertaMat:120},
     dias:[],
     selectedWeek:'', weekSel:0, ref:null, pend:{}, cfgDirty:false, syncTxt:'Carregando…', _seq:0, _cseq:0, _saving:false,
@@ -1528,7 +1515,7 @@ function sys(){
       this.simLoad();
       this._ver++;this.selectedWeek=this.mondayOf(this.todayISO);this.syncWeekSel();
       try{document.title='Programação de Nitrato - '+this.unNome;}catch(e){}
-      this.ctlFMes='todos';this.ctlFMt='todos';this.ctlFSem='todas';this.ctlFOb='todas';this.ctlFEcL=[];this.ctlFRcL=[];this.ctlFReL=[];this.ctlQ='';   /* filtros das ASNs recomeçam ao trocar de mina */
+      this.ctlFMes='todos';this.ctlFMt='todos';this.ctlFTr='todas';this.ctlFSem='todas';this.ctlFOb='todas';this.ctlFEcL=[];this.ctlFRcL=[];this.ctlFReL=[];this.ctlQ='';   /* filtros das ASNs recomeçam ao trocar de mina */
       this.setTab(u==='sossego'?'prog':'painel');
     },
     setTab(t){this.tab=t;if(t==='asns')this.ctlSync();if(t==='painel')this.$nextTick(()=>this.renderCharts());},
@@ -1730,7 +1717,7 @@ function sys(){
     ctlCpInit(){if(this._cpOk)return;this._cpOk=true;
       document.addEventListener('copy',e=>{if(!this._cp||!document.querySelector(':is(.tbl-asn,.tbl-cp) .cp-sel'))return;const t=this.ctlCpTexto();if(e.clipboardData){e.clipboardData.setData('text/plain',t);e.preventDefault();this.msg(document.querySelectorAll(':is(.tbl-asn,.tbl-cp) .cp-sel').length+' célula(s) copiada(s)');}});
       document.addEventListener('mouseup',()=>{if(this._cpIni){this._cpIni=null;this.ctlArr=false;if(this._cp)this.ctlCpNativa();}});
-      document.addEventListener('mousedown',e=>{if(e.button!==0||!this._cp)return;if(e.target.closest&&e.target.closest(':is(.tbl-asn,.tbl-cp) tbody'))return;this.ctlCpLimpa();});
+      document.addEventListener('mousedown',e=>{if(e.button!==0||!this._cp)return;if(e.target.closest&&e.target.closest(':is(.tbl-asn,.tbl-cp) tbody,[data-copia-img]'))return;this.ctlCpLimpa();});
       document.addEventListener('keydown',e=>{if(e.key==='Escape')this.ctlCpLimpa();});},
     ctlCpCel(e){const td=e.target&&e.target.closest?e.target.closest('td'):null;if(!td||td.colSpan>1)return null;const tr=td.parentElement,tb=tr&&tr.parentElement;if(!tb||tb.tagName!=='TBODY')return null;return{td,tb,r:[...tb.children].filter(x=>x.tagName==='TR'&&x.style.display!=='none').indexOf(tr),c:td.cellIndex};},
     ctlCpLimpa(){document.querySelectorAll(':is(.tbl-asn,.tbl-cp) .cp-sel').forEach(x=>x.classList.remove('cp-sel'));this._cp=null;this.ctlArr=false;document.querySelectorAll('.cpativo').forEach(t=>t.classList.remove('cpativo'));},
@@ -1829,7 +1816,7 @@ function sys(){
     /* ---- Desfazer (ASNs): guarda uma foto da tabela antes de cada alteração ---- */
     ctlSnap(l){try{this.ctlHist.push({l,rows:JSON.stringify(this.ctl),file:this.ctlFile,at:this.ctlAt,ts:Date.now()});if(this.ctlHist.length>30)this.ctlHist.shift();}catch(e){}},
     /* filtros das ASNs entram no histórico do Desfazer */
-    get ctlFKey(){return JSON.stringify({m:this.ctlFMes,s:this.ctlFSem,t:this.ctlFMt,e:this.ctlFEcL,c:this.ctlFRcL,r:this.ctlFReL,z:this.ctlFReZ,q:this.ctlQ,o:this.ctlFOb});},
+    get ctlFKey(){return JSON.stringify({m:this.ctlFMes,s:this.ctlFSem,t:this.ctlFMt,n:this.ctlFTr,e:this.ctlFEcL,c:this.ctlFRcL,r:this.ctlFReL,z:this.ctlFReZ,q:this.ctlQ,o:this.ctlFOb});},
     ctlFiltroMudou(n,o){
       if(this._ctlFIgn===n){this._ctlFIgn=null;return;}
       if(this._ctlUn!==this.unid){this._ctlUn=this.unid;this.ctlHist=this.ctlHist.filter(x=>x.t!=='f');return;}
@@ -1839,11 +1826,11 @@ function sys(){
       const soQ=Object.keys(a).every(k=>k==='q'||JSON.stringify(a[k])===JSON.stringify(b[k]));
       if(soQ&&last&&last.t==='f'&&last.q&&now-last.ts<2000){last.ts=now;return;}   /* digitação na busca vira um único passo */
       this.ctlHist.push({t:'f',l:'filtro',f:o,q:soQ,ts:now});if(this.ctlHist.length>30)this.ctlHist.shift();},
-    get ctlTemFiltro(){return this.ctlFOb!=='todas'||this.ctlFMes!=='todos'||this.ctlFSem!=='todas'||this.ctlFMt!=='todos'||this.ctlFEcL.length>0||this.ctlFRcL.length>0||this.ctlFReL.length>0||!!String(this.ctlQ||'').trim();},
-    ctlLimparFiltros(){this.ctlFMes='todos';this.ctlFSem='todas';this.ctlFOb='todas';this.ctlFMt='todos';this.ctlFEcL=[];this.ctlFRcL=[];this.ctlFReL=[];this.ctlFReZ=true;this.ctlQ='';this.msg('Filtros limpos');},
+    get ctlTemFiltro(){return this.ctlFOb!=='todas'||this.ctlFMes!=='todos'||this.ctlFSem!=='todas'||this.ctlFMt!=='todos'||this.ctlFTr!=='todas'||this.ctlFEcL.length>0||this.ctlFRcL.length>0||this.ctlFReL.length>0||!!String(this.ctlQ||'').trim();},
+    ctlLimparFiltros(){this.ctlFMes='todos';this.ctlFSem='todas';this.ctlFOb='todas';this.ctlFMt='todos';this.ctlFTr='todas';this.ctlFEcL=[];this.ctlFRcL=[];this.ctlFReL=[];this.ctlFReZ=true;this.ctlQ='';this.msg('Filtros limpos');},
     ctlDesfazer(){const h=this.ctlHist.pop();if(!h){this.msg('Nada para desfazer');return;}
       if(h.t==='f'){const f=JSON.parse(h.f);if(h.f!==this.ctlFKey)this._ctlFIgn=h.f;
-        this.ctlFMes=f.m;this.ctlFSem=f.s;this.ctlFMt=f.t;this.ctlFEcL=f.e;this.ctlFRcL=f.c||[];this.ctlFReL=f.r;this.ctlFReZ=f.z;this.ctlQ=f.q;this.ctlFOb=f.o||'todas';this.msg('Desfeito: filtro');return;}
+        this.ctlFMes=f.m;this.ctlFSem=f.s;this.ctlFMt=f.t;this.ctlFTr=f.n||'todas';this.ctlFEcL=f.e;this.ctlFRcL=f.c||[];this.ctlFReL=f.r;this.ctlFReZ=f.z;this.ctlQ=f.q;this.ctlFOb=f.o||'todas';this.msg('Desfeito: filtro');return;}
       this.ctl=JSON.parse(h.rows);this.ctlFile=h.file;this.ctlAt=h.at;this.ctlSalvar();this.msg('Desfeito: '+h.l);},
     ctlSet(r,k,v){
       this.ctlSnap('edição de ASN');
@@ -1865,6 +1852,7 @@ function sys(){
     get atrList(){const h=this.todayISO;return this.ctl.filter(r=>r.ec&&r.ec<h&&!r.rc&&!r.re).map(r=>({id:r.id,asn:r.asn||'(sem número)',mina:this.ctlUn(r)==='sossego'?'Sossego':'Salobo',ec:r.ec,obs:r.obs||''})).sort((a,b)=>a.mina.localeCompare(b.mina)||a.ec.localeCompare(b.ec));},
     atrCopiar(){const t=this.atrList.map(x=>[x.asn,x.mina,'Coleta atrasada '+this.fmtDateBR(x.ec)].join(' - ')).join('\n');navigator.clipboard.writeText(t).then(()=>this.msg('Lista copiada'),()=>this.msg('Não foi possível copiar'));},
     get ctlU(){return this.ctl.filter(r=>this.ctlUn(r)===(this.unid==='sossego'?'sossego':'salobo'));},
+    get ctlTrs(){return [...new Set(this.ctlU.map(r=>String(r.tr||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));},
     get ctlMats(){return [...new Set(this.ctlU.map(r=>String(r.mt||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));},
     get ctlEcs(){return [...new Set(this.ctlU.filter(r=>r.ec&&(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)).map(r=>r.ec))].sort();},
     get ctlRcs(){return [...new Set(this.ctlU.filter(r=>r.rc&&(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)).map(r=>r.rc))].sort();},
@@ -1873,7 +1861,7 @@ function sys(){
     get ctlRes(){return [...new Set(this.ctlU.filter(r=>r.ee).map(r=>r.ee))].sort();},
     get ctlMeses(){return [...new Set(this.ctlU.map(r=>this.ctlMesDe(r)))].sort();},
     get ctlF(){const qs=this.ctlQ.toUpperCase().split(/[\s,;|]+/).filter(Boolean);
-      return this.ctlU.filter(r=>(this.ctlFOb==='todas'||!!String(r.obs||'').trim())&&(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFMt==='todos'||String(r.mt||'').trim()===this.ctlFMt)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)&&(!this.ctlFEcL.length||this.ctlFEcL.includes(r.ec||''))&&(!this.ctlFRcL.length||this.ctlFRcL.includes(r.rc||'vazias'))
+      return this.ctlU.filter(r=>(this.ctlFTr==='todas'||String(r.tr||'').trim()===this.ctlFTr)&&(this.ctlFOb==='todas'||!!String(r.obs||'').trim())&&(this.ctlFMes==='todos'||this.ctlMesDe(r)===this.ctlFMes)&&(this.ctlFMt==='todos'||String(r.mt||'').trim()===this.ctlFMt)&&(this.ctlFSem==='todas'||this.ctlSemDe(r)===this.ctlFSem)&&(!this.ctlFEcL.length||this.ctlFEcL.includes(r.ec||''))&&(!this.ctlFRcL.length||this.ctlFRcL.includes(r.rc||'vazias'))
         &&(!this.ctlFReL.length||(r.ee?this.ctlFReL.includes(r.ee):(this.ctlFReL.includes('vazias')||(this.ctlFReZ&&this.ctlFReL.some(x=>x!=='vazias')))))
         &&(!qs.length||qs.some(q=>String(r.asn).toUpperCase().indexOf(q)>=0||String(r.obs||'').toUpperCase().indexOf(q)>=0)))
         .sort((a,b)=>{const k=this.ctlOrd.k,d=this.ctlOrd.d,num=(k==='pk'||k==='pc'),dt=(k==='ec'||k==='rc'||k==='ee'||k==='re');
@@ -2022,7 +2010,7 @@ function sys(){
       if(!novas.length){this.naMsg='Nenhuma ASN acrescentada.'+resto;return;}
       this.ctlSnap('ASNs novas coladas');this.ctl.unshift(...novas);
       try{this.ctlSync();}catch(e){}
-      this.ctlSalvar();this.ctlFMes='todos';this.ctlFMt='todos';this.ctlFSem='todas';this.ctlFOb='todas';this.ctlFEcL=[];this.ctlFRcL=[];this.ctlFReL=[];this.ctlQ='';
+      this.ctlSalvar();this.ctlFMes='todos';this.ctlFMt='todos';this.ctlFTr='todas';this.ctlFSem='todas';this.ctlFOb='todas';this.ctlFEcL=[];this.ctlFRcL=[];this.ctlFReL=[];this.ctlQ='';
       this.naL=this.naVazias(6);this.naMsg=novas.length+' ASN(s) acrescentada(s) no '+this.naPl+'.'+resto;
     },
     async ctlImportar(ev){
@@ -2040,7 +2028,7 @@ function sys(){
           if(cur){atual++;}else{const r=this.ctlNova({...x,...flags,add:this.todayISO});this.ctl.push(r);idx.set(x.asn,r);novos++;}});
         this.ctlFile=f.name;this.ctlAt=new Date().toLocaleString('pt-BR');
         const sy=this.ctlSync();this.ctlSalvar();
-        this.ctlFMes='todos';this.ctlFMt='todos';this.ctlFSem='todas';this.ctlFOb='todas';this.ctlFEcL=[];this.ctlFRcL=[];this.ctlFReL=[];this.ctlQ='';
+        this.ctlFMes='todos';this.ctlFMt='todos';this.ctlFTr='todas';this.ctlFSem='todas';this.ctlFOb='todas';this.ctlFEcL=[];this.ctlFRcL=[];this.ctlFReL=[];this.ctlQ='';
         const nS=R.rows.filter(x=>this.ctlUn(x)==='sossego').length,nL=R.rows.length-nS;
         this.ctlMsg=R.rows.length+' ASN(s) lida(s) em '+R.abas.join(', ')+' ('+nL+' do Salobo e '+nS+' do Sossego, cada uma na página da sua mina): '+novos+' nova(s) acrescentada(s), '+atual+' já existia(m) no sistema e foi(ram) mantida(s) sem alteração.'+(sy.re?' Conclusão passaporte aplicada: '+sy.re+' data(s) real de entrega.':'');
         this.msg(this.cloud?'ASNs carregadas e salvas na nuvem':'ASNs carregadas');
@@ -2060,7 +2048,7 @@ function sys(){
     /* exporta no layout do Controle NITRATO: uma aba por mês, com as fórmulas de SLA e Data Estimada Entrega */
     async ctlExportar(){
       /* exporta SOMENTE o que está aparecendo na tabela (respeita mês, semana, datas, busca e ordem dos filtros) */
-      const base=this.ctlF.slice(),filtrado=this.ctlFOb!=='todas'||this.ctlFMes!=='todos'||this.ctlFMt!=='todos'||this.ctlFSem!=='todas'||this.ctlFEcL.length>0||this.ctlFRcL.length>0||this.ctlFReL.length>0||!!this.ctlQ.trim();
+      const base=this.ctlF.slice(),filtrado=this.ctlFOb!=='todas'||this.ctlFMes!=='todos'||this.ctlFMt!=='todos'||this.ctlFTr!=='todas'||this.ctlFSem!=='todas'||this.ctlFEcL.length>0||this.ctlFRcL.length>0||this.ctlFReL.length>0||!!this.ctlQ.trim();
       if(!base.length){this.msg(filtrado?'Nenhuma ASN nos filtros escolhidos para exportar':'Não há ASNs para exportar');return;}
       let X;try{X=await this.carregarExcelJS();}catch(e){X=null;}
       const grupos={};base.forEach(r=>{const m=this.ctlMesDe(r);(grupos[m]||(grupos[m]=[])).push(r);});
@@ -2224,13 +2212,9 @@ function sys(){
     /* ASNs incluídas hoje (campo add) */
     get ctlHoje(){const h=this.todayISO;return this.ctlU.filter(r=>r.add===h&&String(r.asn||'').trim());},
     /* escolha das ASNs para a imagem da transportadora (mina aberta) */
-    get cpBase(){const h=this.todayISO;return this.ctlU.filter(r=>String(r.asn||'').trim()&&(!this.cpHoje||r.add===h)).slice().sort((a,b)=>String(a.ec).localeCompare(String(b.ec))||String(a.asn).localeCompare(String(b.asn)));},
-    get cpTrs(){return [...new Set(this.cpBase.map(r=>r.tr).filter(Boolean))].sort();},
-    get cpLista(){const q=this.cpTr.toLowerCase();return this.cpBase.filter(r=>this.cpTr==='todas'||String(r.tr||'').toLowerCase().includes(q));},
-    get cpBotoes(){return ['todas','Transul',...this.cpTrs.filter(t=>!/fam|transul/i.test(t))];},
-    get cpSel(){return this.cpLista.filter(r=>!this.cpOff[r.id]);},
     async ctlCopiarImg(){
-      const L=this.cpSel;if(!L.length){this.msg('Marque ao menos uma ASN.');return;}
+      const sel=new Set([...document.querySelectorAll('.tbl-asn tbody td.cel-sel, .tbl-asn tbody td.cp-sel')].map(td=>td.parentElement.dataset.id));
+      const L=sel.size?this.ctlF.filter(r=>sel.has(String(r.id))):this.ctlF;if(!L.length){this.msg('Nenhuma ASN na tabela.');return;}
       const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;'),dt=v=>v?this.fmtDateBR(v):'';
       const cel=(tag,v,al,extra)=>'<'+tag+' style="padding:4px 10px;white-space:nowrap;text-align:'+al+';'+(extra||'')+'">'+esc(v)+'</'+tag+'>';
       const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;font-family:Calibri,Arial,sans-serif;font-size:14px';
@@ -2899,6 +2883,7 @@ function sys(){
   document.addEventListener('mousedown',function(e){
     if(e.button!==0)return;
     var td=cell(e.target);
+    if(e.target.closest&&e.target.closest('[data-copia-img]'))return;   /* mantém a seleção ao copiar a imagem */
     if(!td||e.target.closest('button,a,label')){limpa();drag=false;return;}
     limpa();tbl=td.closest('table');st=en=pos(td);drag=true;moved=false;},true);
   document.addEventListener('mousemove',function(e){
