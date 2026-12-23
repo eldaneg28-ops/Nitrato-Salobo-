@@ -2292,10 +2292,8 @@ function sys(){
     progLinhas(){
       const un=this.unid==='sossego'?'sossego':'salobo',num=v=>has(v)?+v:null;
       return this.diasF.flatMap(i=>{const d=this.dias[i];return [['D','Nitrato Denso'],['P','Nitrato Poroso']].map(([p,nome])=>{
-        /* Coleta Executada: ASNs da mina com Data Real Coleta no dia (Peso Coletado; sem ele, o Peso) */
-        const asns=this.ctl.filter(r=>r.rc===d.iso&&this.ctlUn(r)===un&&this.ctlKind(r.mt)===p);
-        const col=asns.length?Math.round(asns.reduce((t,r)=>t+(+r.pc||+r.pk||0),0)*100)/100:null;
-        return [un==='sossego'?'Sossego':'Salobo',nome,d.iso,this.dowShort(d.iso).toLowerCase(),this.addDays(d.iso,7),num(d[p][2]),col,num(d[p][3])];});});
+        /* Coleta Executada: mesmo valor da Entrega Executada da Programação na coluna dessa data de coleta */
+        return [un==='sossego'?'Sossego':'Salobo',nome,d.iso,this.dowShort(d.iso).toLowerCase(),this.addDays(d.iso,7),num(d[p][2]),num(d[p][3]),num(d[p][3])];});});
     },
     async progExportar(){
       const rows=this.progLinhas();if(!rows.length){this.msg('Não há dias programados nesta semana.');return;}
