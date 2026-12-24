@@ -634,6 +634,15 @@
         </div>
       </div>
       <div class="px-3 pb-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
+        <div class="relative" x-data="{o:false}" @click.outside="o=false" @keydown.escape.window="o=false">
+          <button type="button" @click="o=!o" class="px-3 py-2 border border-stone-300 rounded-lg bg-white flex items-center gap-1.5 hover:border-indigo-400" :class="ctlFRcL.length?'border-indigo-400 bg-indigo-50 text-indigo-900':''" title="Filtrar por uma ou várias Datas Reais de Coleta"><span x-text="ctlFRcL.length?('Data Real Coleta: '+(ctlFRcL.length===1?(ctlFRcL[0]==='vazias'?'sem data':fmtDateBR(ctlFRcL[0])):ctlFRcL.length+' selecionadas')):'Data Real Coleta: todas'"></span><span class="text-[10px]">▾</span></button>
+          <div x-show="o" x-cloak class="absolute z-30 mt-1 w-64 max-h-80 overflow-auto bg-white border border-stone-200 rounded-xl shadow-xl p-1.5">
+            <div class="flex gap-1 p-1 mb-1 border-b border-stone-100 sticky top-0 bg-white"><button type="button" @click="ctlFRcL=[...ctlRcs]" class="px-2 py-1 rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Marcar todas</button><button type="button" @click="ctlFRcL=[]" class="px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200">Limpar</button><button type="button" @click="o=false" class="ml-auto px-2 py-1 rounded-md bg-emerald-600 text-white hover:bg-emerald-700">OK</button></div>
+            <label class="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-amber-50 cursor-pointer font-semibold text-amber-800"><input type="checkbox" value="vazias" x-model="ctlFRcL"><span>Sem data (zeradas)</span></label>
+            <template x-for="d in ctlRcs" :key="'ctlFRcL'+d"><label class="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-sky-50 cursor-pointer"><input type="checkbox" :value="d" x-model="ctlFRcL"><span x-text="fmtDateBR(d)"></span></label></template>
+            <p x-show="!ctlRcs.length&&!ctlFRcL.length" class="px-2 py-2 text-stone-400">Nenhuma data disponível</p>
+          </div>
+        </div>
         <button type="button" @click="ctlVerF=!ctlVerF" :aria-expanded="ctlVerF" class="px-3 py-2 border rounded-lg flex items-center gap-1.5" :class="ctlTemFiltro?'border-indigo-400 bg-indigo-50 text-indigo-900':'border-stone-300 bg-white'"><span x-text="'🔍 Filtros'+(ctlTemFiltro?' (ativos)':'')+(ctlVerF?' ▴':' ▾')"></span></button>
         <div x-show="ctlVerF" style="display:none" class="contents">
         <select x-model="ctlFMes" @change="ctlFEcL=[];ctlFRcL=[]" class="px-3 py-2 border border-stone-300 rounded-lg bg-white"><option value="todos">Todos os meses</option><template x-for="m in ctlMeses" :key="'cm'+m"><option :value="m" x-text="ctlMesNome(m)"></option></template></select>
@@ -647,15 +656,6 @@
             <div class="flex gap-1 p-1 mb-1 border-b border-stone-100 sticky top-0 bg-white"><button type="button" @click="ctlFEcL=[...ctlEcs]" class="px-2 py-1 rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Marcar todas</button><button type="button" @click="ctlFEcL=[]" class="px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200">Limpar</button><button type="button" @click="o=false" class="ml-auto px-2 py-1 rounded-md bg-emerald-600 text-white hover:bg-emerald-700">OK</button></div>
             <template x-for="d in ctlEcs" :key="'ctlFEcL'+d"><label class="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-sky-50 cursor-pointer"><input type="checkbox" :value="d" x-model="ctlFEcL"><span x-text="fmtDateBR(d)"></span></label></template>
             <p x-show="!ctlEcs.length&&!ctlFEcL.length" class="px-2 py-2 text-stone-400">Nenhuma data disponível</p>
-          </div>
-        </div>
-        <div class="relative" x-data="{o:false}" @click.outside="o=false" @keydown.escape.window="o=false">
-          <button type="button" @click="o=!o" class="px-3 py-2 border border-stone-300 rounded-lg bg-white flex items-center gap-1.5 hover:border-indigo-400" :class="ctlFRcL.length?'border-indigo-400 bg-indigo-50 text-indigo-900':''" title="Filtrar por uma ou várias Datas Reais de Coleta"><span x-text="ctlFRcL.length?('Data Real Coleta: '+(ctlFRcL.length===1?(ctlFRcL[0]==='vazias'?'sem data':fmtDateBR(ctlFRcL[0])):ctlFRcL.length+' selecionadas')):'Data Real Coleta: todas'"></span><span class="text-[10px]">▾</span></button>
-          <div x-show="o" x-cloak class="absolute z-30 mt-1 w-64 max-h-80 overflow-auto bg-white border border-stone-200 rounded-xl shadow-xl p-1.5">
-            <div class="flex gap-1 p-1 mb-1 border-b border-stone-100 sticky top-0 bg-white"><button type="button" @click="ctlFRcL=[...ctlRcs]" class="px-2 py-1 rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Marcar todas</button><button type="button" @click="ctlFRcL=[]" class="px-2 py-1 rounded-md bg-stone-100 hover:bg-stone-200">Limpar</button><button type="button" @click="o=false" class="ml-auto px-2 py-1 rounded-md bg-emerald-600 text-white hover:bg-emerald-700">OK</button></div>
-            <label class="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-amber-50 cursor-pointer font-semibold text-amber-800"><input type="checkbox" value="vazias" x-model="ctlFRcL"><span>Sem data (zeradas)</span></label>
-            <template x-for="d in ctlRcs" :key="'ctlFRcL'+d"><label class="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-sky-50 cursor-pointer"><input type="checkbox" :value="d" x-model="ctlFRcL"><span x-text="fmtDateBR(d)"></span></label></template>
-            <p x-show="!ctlRcs.length&&!ctlFRcL.length" class="px-2 py-2 text-stone-400">Nenhuma data disponível</p>
           </div>
         </div>
         <div class="relative" x-data="{o:false}" @click.outside="o=false" @keydown.escape.window="o=false">
@@ -1834,7 +1834,7 @@ function sys(){
       this.ctl=JSON.parse(h.rows);this.ctlFile=h.file;this.ctlAt=h.at;this.ctlSalvar();this.msg('Desfeito: '+h.l);},
     ctlSet(r,k,v){
       this.ctlSnap('edição de ASN');
-      if(k==='ec'){r.ec=v||'';if(!v)r.ech='';}
+      if(k==='ec'){r.ec=v||'';r.ech='';if(v){r.ee=this.addDays(v,7);r.eeh='';r.eeM=false;}}   /* Est. Coleta manual -> Est. Entrega = D+7 */
       else if(k==='rc'){r.rc=v||'';r.rcM=!!v;r.rcA=false;}
       else if(k==='ee'){r.ee=v||'';r.eeM=!!v;r.eeh='';}
       else if(k==='re'){r.re=v||'';r.reM=!!v;r.reA=false;}
