@@ -1805,7 +1805,7 @@ function sys(){
       if(!r.ee&&r.ec)set('ee',this.addDays(r.ec,7));
       const p=this.ctlPassDe(r.asn);
       /* Data Real Entrega = Conclusão passaporte da mesma ASN, preenchida automaticamente. Editável: se o usuário digitar uma data, ela é respeitada; apagar o campo volta ao automático */
-      if(!r.reM&&!(r.reK&&r.re)){
+      if(!r.reM&&!r.re){   /* data já preenchida fica fixa */
         /* se a ASN sumir das Coletas agendadas (nova planilha), a Data Real Entrega já preenchida é MANTIDA */
         if(p){o.re=set('re',p);r.reA=true;}
       }
@@ -2039,7 +2039,7 @@ function sys(){
     ctlDeColetas(){
       this.ctlSnap('ASNs trazidas das Coletas agendadas');
       const idx=new Map(this.ctl.map(r=>[String(r.asn).toUpperCase(),r]));let novos=0,sem=0;
-      (this.coletas||[]).forEach(c=>{const asn=String(c.asn||'').trim().toUpperCase();if(!asn){sem++;return;}if(idx.has(asn))return;
+      (this.coletas||[]).forEach(c=>{const asn=String(c.asn||'').trim().toUpperCase();if(this.colSSG(c.fila))return;if(!asn){sem++;return;}if(idx.has(asn))return;
         const k=this.ctlKind(c.mat||c.fila),ee=c.ini?c.ini.iso:'';
         const r=this.ctlNova({add:this.todayISO,asn,pl:'Salobo',mt:k==='P'?'UltrAN 70 - Poroso':k==='D'?'UltrAN 100 - Denso':String(c.fila||''),tr:this.ctlTrNome(c.forn),ec:ee?this.addDays(ee,-7):'',ech:c.ini&&c.ini.hm?c.ini.hm:'',pk:+this.colPesoFixo||47});
         this.ctl.push(r);idx.set(asn,r);novos++;});
@@ -2115,15 +2115,19 @@ function sys(){
           K.forEach(([k,f])=>{const i=h.findIndex((x,ix)=>x&&f(x)&&!Object.values(col).includes(ix));if(i>=0)col[k]=i;});
           const C={forn:col.forn!=null?col.forn:col.forn2,fila:col.fila!=null?col.fila:col.fila2,peso:col.peso!=null?col.peso:col.peso2,vei:col.vei,ini:col.ini!=null?col.ini:col.ini2,pass:col.pass0!=null?col.pass0:col.pass,asn:col.asn,st:col.st,cheg:col.cheg0!=null?col.cheg0:col.cheg};
           if(C.fila==null||C.ini==null){if(C.fila!=null||C.ini!=null)falta.push(sn+' (linha '+(r+1)+'): faltou '+[C.fila==null?'Fila':'',C.ini==null?'Início da janela':''].filter(Boolean).join(', '));continue;}
-          const out=[];let ign=0;const stCols=h.map((x,ix)=>x&&x.indexOf('status')>=0?ix:-1).filter(ix=>ix>=0);   /* todas as colunas de status */
+          const out=[];let ign=0,outras=0,outrasTr=0;const fora=[];const stCols=h.map((x,ix)=>x&&x.indexOf('status')>=0?ix:-1).filter(ix=>ix>=0);   /* todas as colunas de status */
           for(let i=r+1;i<rows.length;i++){const x=rows[i];if(!x)continue;const fila=String(x[C.fila]==null?'':x[C.fila]).trim();if(!fila)continue;
+            const ssg=this.colSSG(fila);   /* SSG/Sossego: guardada só para a entrega das ASNs */
+            if(!ssg&&nm(fila).indexOf('nitrato')<0){outras++;continue;}   /* só entra a Fila Nitrato */
+            const tr=C.forn!=null?nm(String(x[C.forn]==null?'':x[C.forn])):'';
+            if(!ssg&&tr.indexOf('transul')<0&&!(tr.indexOf('fernandes')>=0&&tr.indexOf('amadeu')>=0)){outrasTr++;continue;}   /* só Fernandes Amadeu e Transul */
             const ini=this.colDT(x[C.ini]);if(!ini)continue;
-            if(stCols.some(ix=>/cancel/.test(nm(x[ix]==null?'':String(x[ix]))))){ign++;continue;}   /* status Cancelada: não puxa */
-            if(C.st!=null){const sv=nm(x[C.st]==null?'':String(x[C.st]));if(!sv||/no[\s_-]*show/.test(sv)){ign++;continue;}}   /* status vazio ou No Show: não contabiliza */
+            if(stCols.some(ix=>/cancel/.test(nm(x[ix]==null?'':String(x[ix]))))){ign++;fora.push(this.colFora(x,C,fila,ini));continue;}   /* status Cancelada: não puxa */
+            if(C.st!=null){const sv=nm(x[C.st]==null?'':String(x[C.st]));if(!sv||/no[\s_-]*show/.test(sv)){ign++;fora.push(this.colFora(x,C,fila,ini));continue;}}   /* status vazio ou No Show: não contabiliza */
             const t=nm(fila),mat=t.indexOf('denso')>=0?'Nitrato Denso':t.indexOf('poroso')>=0?'Nitrato Poroso':fila;
             const pv=C.pass!=null?x[C.pass]:null,pd=this.colDT(pv);const cv=C.cheg!=null?x[C.cheg]:null,cd=this.colDT(cv);
                         out.push({forn:C.forn!=null&&x[C.forn]!=null?String(x[C.forn]).trim():'',fila,mat,id:'c'+Date.now().toString(36)+'-'+out.length,peso:this.colPesoFixo,vei:1,ini,pass:pd?this.colFmtDT(pd):(pv==null?'':String(pv).trim()),asn:C.asn!=null&&x[C.asn]!=null?String(x[C.asn]).trim():'',st:C.st!=null&&x[C.st]!=null?String(x[C.st]).trim():'',cheg:cd?this.colFmtDT(cd):(cv==null?'':String(cv).trim())});}
-          if(out.length&&(!best||out.length>best.rows.length))best={sheet:sn,rows:out,ign};
+          if(out.length&&(!best||out.length>best.rows.length))best={sheet:sn,rows:out,ign,outras,outrasTr,fora};
           break;}});
       return best?{ok:true,...best}:{ok:false,falta};
     },
@@ -2141,13 +2145,22 @@ function sys(){
     colExcluirSel(){const ids=new Set(this.coletasF.filter(r=>this.colSel[r.id]).map(r=>r.id));if(!ids.size)return;
       if(!confirm('Excluir '+ids.size+' coleta(s) selecionada(s)?'))return;
       this.coletas=this.coletas.filter(r=>!ids.has(r.id));this.colSel={};this.colSalvar();this.msg(ids.size+' coleta(s) excluída(s)');},
-    /* mantém a Conclusão passaporte já preenchida ao subir um novo Relatório checktime (mesma ASN, fornecedor, material e janela) */
-    colManterPass(antigas,novas){
-      const chave=c=>[(String(c.asn||'').match(/\d{6,}/g)||[]).join('+'),this.colNm(c.forn||''),this.colNm(c.fila||''),c.ini?c.ini.ts:''].join('|');
-      const m=new Map();(antigas||[]).forEach(c=>{if(!this.colTemPass(c))return;const k=chave(c);if(!m.has(k))m.set(k,[]);m.get(k).push(c.pass);});
-      const feitas=new Set();
-      novas.forEach(c=>{const l=m.get(chave(c)),i=l?l.indexOf(c.pass):-1;if(i>=0){l.splice(i,1);feitas.add(c);}});
-      novas.forEach(c=>{const l=m.get(chave(c));if(!feitas.has(c)&&l&&l.length)c.pass=l.shift();});},
+    colSSG(f){return/^\s*(ssg|sossego)/.test(this.colNm(f||''));},   /* fila do Sossego */
+    colChave(c){return[(String(c.asn||'').match(/\d{6,}/g)||[]).join('+'),this.colNm(c.forn||''),this.colNm(c.fila||''),c.ini?c.ini.ts:''].join('|');},
+    colFora(x,C,fila,ini){const t=i=>i!=null&&x[i]!=null?String(x[i]).trim():'';return{asn:t(C.asn),forn:t(C.forn),fila,ini,st:t(C.st)};},
+    /* upload do checkintime: mantém o que já está na tabela, acrescenta só as coletas novas e preenche apenas as datas em branco */
+    colMesclar(antigas,novas,fora){
+      const base=(antigas||[]).filter(c=>{const f=this.colNm(c.fila||''),t=this.colNm(c.forn||'');return this.colSSG(c.fila)||f.indexOf('nitrato')>=0&&(t.indexOf('transul')>=0||(t.indexOf('fernandes')>=0&&t.indexOf('amadeu')>=0));}).map(c=>({...c,k:c.k||this.colChave(c)}));
+      const m=new Map();base.forEach(c=>{if(!m.has(c.k))m.set(c.k,[]);m.get(c.k).push(c);});
+      const add=[];let preench=0;
+      novas.forEach(n=>{const k=this.colChave(n),l=m.get(k);
+        if(!l||!l.length){add.push({...n,k});return;}
+        let i=l.findIndex(o=>o.pass===n.pass);if(i<0)i=0;const o=l.splice(i,1)[0];
+        if(!this.colTemPass(o)&&this.colTemPass(n)){o.pass=n.pass;preench++;}
+        if(!o.cheg&&n.cheg)o.cheg=n.cheg;
+        o.st=n.st;});
+      (fora||[]).forEach(x=>{const l=m.get(this.colChave(x));if(!l)return;const i=l.findIndex(o=>!this.colTemPass(o));if(i>=0)l.splice(i,1)[0].st=x.st;});
+      return{rows:base.concat(add),novas:add.length,preench};},
     async atualizarColetas(ev){
       const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;
       this.colBusy=true;this.colMsg='';
@@ -2156,19 +2169,19 @@ function sys(){
         const buf=await f.arrayBuffer();let wb;
         try{wb=X.read(buf,{type:'array'});}catch(e){this.colMsg='Não consegui abrir esse arquivo (use .xlsx, .xlsm, .xls ou .csv).';return;}
         const R=this.colLer(X,wb);
-        if(!R.ok){this.colMsg='Não encontrei a tabela de coletas. Preciso de colunas Fila e Início da janela de recebimento.'+(R.falta.length?' Achei: '+R.falta.slice(0,3).join(' · '):'');return;}
-        this.colManterPass(this.coletas,R.rows);
-        this.coletas=R.rows;this.colFile=f.name;this.colAt=new Date().toLocaleString('pt-BR');
+        if(!R.ok){this.colMsg='Não encontrei coletas da Fila Nitrato da Fernandes Amadeu ou Transul. Preciso de colunas Fila e Início da janela de recebimento.'+(R.falta.length?' Achei: '+R.falta.slice(0,3).join(' · '):'');return;}
+        const M=this.colMesclar(this.coletas,R.rows,R.fora);
+        this.coletas=M.rows;this.colFile=f.name;this.colAt=new Date().toLocaleString('pt-BR');
         this.colSem='todas';this.colMat='todos';this.colSt='todos';this.colSel={};
         this.colSalvar();
         this.ctl.forEach(r=>{if(r.rc)r.rcK=true;if(r.re)r.reK=true;});   /* datas já preenchidas nas ASNs não mudam */
         this.ctlSync();   /* ASNs: a Data Real Entrega acompanha a Conclusão passaporte */
-        this.msg('Coletas atualizadas: '+R.rows.length+(R.ign?' ('+R.ign+' com status vazio, No Show ou Cancelada ignorada(s))':'')+(this.cloud?' — salvas na nuvem para todos':''));
+        this.msg('Coletas atualizadas: '+M.novas+' nova(s), '+M.preench+' data(s) de passaporte preenchida(s)'+(R.ign?' ('+R.ign+' com status vazio, No Show ou Cancelada ignorada(s))':'')+(R.outras?' ('+R.outras+' de outras filas ignorada(s))':'')+(R.outrasTr?' ('+R.outrasTr+' de outras transportadoras ignorada(s))':'')+(this.cloud?' — salvas na nuvem para todos':''));
       }catch(e){this.colMsg='Erro ao ler a planilha: '+String((e&&e.message)||e);}
       finally{this.colBusy=false;}
     },
     /* só aparecem as coletas das transportadoras Transul e Fernandes Amadeu com status Apta (as demais continuam guardadas só para a Conclusão passaporte das ASNs) */
-    colEhVis(r){const f=this.colNm(r.forn||''),st=this.colNm(r.st||'').trim();if(!st||/no[\s_-]*show/.test(st))return false;return(f.indexOf('transul')>=0||(f.indexOf('fernandes')>=0&&f.indexOf('amadeu')>=0))&&st.indexOf('apt')===0;},
+    colEhVis(r){if(this.colSSG(r.fila))return false;const f=this.colNm(r.forn||''),st=this.colNm(r.st||'').trim();if(!st||/no[\s_-]*show/.test(st))return false;return(f.indexOf('transul')>=0||(f.indexOf('fernandes')>=0&&f.indexOf('amadeu')>=0))&&st.indexOf('apt')===0;},
     get colVis(){return this.coletas.filter(r=>this.colEhVis(r));},
     get colSemanas(){return [...new Set(this.colVis.filter(r=>r.ini).map(r=>this.mondayOf(r.ini.iso)))].sort();},
     get colMateriais(){return [...new Set(this.colVis.map(r=>r.mat))].sort();},
