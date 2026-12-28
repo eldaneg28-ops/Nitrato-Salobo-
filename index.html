@@ -2182,7 +2182,11 @@ function sys(){
     },
     /* só aparecem as coletas das transportadoras Transul e Fernandes Amadeu com status Apta (as demais continuam guardadas só para a Conclusão passaporte das ASNs) */
     colEhVis(r){if(this.colSSG(r.fila))return false;const f=this.colNm(r.forn||''),st=this.colNm(r.st||'').trim();if(!st||/no[\s_-]*show/.test(st))return false;return(f.indexOf('transul')>=0||(f.indexOf('fernandes')>=0&&f.indexOf('amadeu')>=0))&&st.indexOf('apt')===0;},
-    get colVis(){return this.coletas.filter(r=>this.colEhVis(r));},
+    get colVis(){return this.colSemDup(this.coletas.filter(r=>this.colEhVis(r)));},
+    /* ASN duplicada: se alguma linha dela tem Conclusão passaporte, ficam só as preenchidas (sem nenhuma data, ficam como estão) */
+    colSemDup(l){const k=r=>(String(r.asn||'').match(/\d{6,}/g)||[]).join('+');
+      const com=new Set(l.filter(r=>this.colTemPass(r)).map(k).filter(Boolean));
+      return l.filter(r=>this.colTemPass(r)||!com.has(k(r)));},
     get colSemanas(){return [...new Set(this.colVis.filter(r=>r.ini).map(r=>this.mondayOf(r.ini.iso)))].sort();},
     get colMateriais(){return [...new Set(this.colVis.map(r=>r.mat))].sort();},
     get colStatusList(){return [...new Set(this.colVis.map(r=>r.st).filter(Boolean))].sort();},
