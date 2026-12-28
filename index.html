@@ -195,8 +195,8 @@
       </div>
     </div>
     <div class="flex flex-wrap gap-2 text-xs font-semibold">
-      <button x-show="unid==='salobo'" @click="trocarUnidade('sossego')" :disabled="!ref" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg flex items-center gap-1.5 transition disabled:opacity-50" title="Abrir a Programação e a Demanda de nitrato do Sossego"><svg class="ic"><use href="#i-factory"/></svg>Sossego</button>
-      <button x-show="unid==='sossego'" @click="trocarUnidade('salobo')" :disabled="!ref" class="px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg flex items-center gap-1.5 transition disabled:opacity-50" title="Voltar para a visão completa do Salobo"><svg class="ic"><use href="#i-chevron-left"/></svg>Voltar ao Salobo</button>
+      <button x-show="unid==='salobo'" @click="trocarUnidade('sossego')" :disabled="!ref||impBusy" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg flex items-center gap-1.5 transition disabled:opacity-50" title="Abrir a Programação e a Demanda de nitrato do Sossego"><svg class="ic"><use href="#i-factory"/></svg>Sossego</button>
+      <button x-show="unid==='sossego'" @click="trocarUnidade('salobo')" :disabled="!ref||impBusy" class="px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg flex items-center gap-1.5 transition disabled:opacity-50" title="Voltar para a visão completa do Salobo"><svg class="ic"><use href="#i-chevron-left"/></svg>Voltar ao Salobo</button>
       <label class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg flex items-center gap-1.5 transition cursor-pointer" :class="impBusy?'opacity-60 pointer-events-none':''" title="Escolha a planilha Programação_Nitrato (.xlsm/.xlsx) para preencher consumo, estoque e fila automaticamente"><svg class="ic"><use href="#i-upload"/></svg><span x-text="impBusy?'Lendo planilha…':'Programação Nitrato'"></span><input type="file" accept=".xlsx,.xlsm,.xls" class="hidden" @change="importarPlanilha($event)"></label>
       <button @click="exportExcel()" class="px-3 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg flex items-center gap-1.5 transition"><svg class="ic"><use href="#i-file-spreadsheet"/></svg>Baixar Excel</button>
       <button x-show="atrList.length" @click="atrOn=true" class="px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg">⚠ Coletas em atraso (<span x-text="atrList.length"></span>)</button>
@@ -1494,7 +1494,7 @@ function sys(){
     fmtDateBR(iso){if(!iso)return'—';const[aa,mm,dd]=iso.split('-');return dd+'/'+mm+'/'+aa;},
     get unNome(){return this.unid==='sossego'?'SOSSEGO':'SALOBO';},
     get abas(){const T=[['painel','Painel','layout-dashboard'],['prog','Programação','calendar-days'],['coletas','Coletas agendadas','truck'],['asns','ASNs','clipboard-list'],['demanda','Demanda de nitrato','file-spreadsheet'],['sim','Simulador','pencil-line'],['config','Config','settings']];
-      return this.unid==='sossego'?T.filter(t=>t[0]==='prog'||t[0]==='sim'||t[0]==='demanda'||t[0]==='asns'):T;},
+      return this.unid==='sossego'?T.filter(t=>t[0]==='coletas'||t[0]==='prog'||t[0]==='sim'||t[0]==='demanda'||t[0]==='asns'):T;},
     /* alterna entre SALOBO e SOSSEGO: cada unidade tem seus próprios dias/consumos/estoque (Sossego guarda à parte) */
     async trocarUnidade(u){
       if(u===this.unid)return;
@@ -1516,6 +1516,7 @@ function sys(){
       this._ver++;this.selectedWeek=this.mondayOf(this.todayISO);this.syncWeekSel();
       try{document.title='Programação de Nitrato - '+this.unNome;}catch(e){}
       this.ctlFMes='todos';this.ctlFMt='todos';this.ctlFTr='todas';this.ctlFSem='todas';this.ctlFOb='todas';this.ctlFEcL=[];this.ctlFRcL=[];this.ctlFReL=[];this.ctlQ='';   /* filtros das ASNs recomeçam ao trocar de mina */
+      this.colSem='todas';this.colMat='todos';this.colSt='todos';this.colFDatas=[];this.colSel={};
       this.setTab(u==='sossego'?'prog':'painel');
     },
     setTab(t){this.tab=t;if(t==='asns')this.ctlSync();if(t==='painel')this.$nextTick(()=>this.renderCharts());},
@@ -1625,8 +1626,25 @@ function sys(){
       const alvo=[];this.ctl.forEach(r=>{if(r.rc)return;const k=String(r.asn||'').match(/\d{6,}/),d=k&&map.get(k[0]);if(d)alvo.push([r,d]);});
       if(alvo.length){this.ctlSnap('Data Real Coleta pelo carregamento');alvo.forEach(([r,d])=>{r.rc=d;r.rcA=false;});this.ctlSalvar();}
       return alvo.length;},
+    /* um upload só preenche as duas minas: processa a mina aberta, troca para a outra, processa e volta */
     async importarPlanilha(ev){
-      const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;if(this.guardRO())return;
+      const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f||this.impBusy)return;if(this.guardRO())return;
+      const u0=this.unid,u1=u0==='sossego'?'salobo':'sossego',tab=this.tab,sem=this.selectedWeek,nome=u=>u==='sossego'?'Sossego':'Salobo';
+      await this.impArquivo(f);
+      const r0=this.imp;if(!r0||!r0.ok)return;
+      let r1=null;this.impBusy=true;
+      try{
+        await this.trocarUnidade(u1);
+        if(this.unid===u1&&this.dias.length){await this.impArquivo(f,true);r1=this.imp;this.impBusy=true;}
+      }finally{
+        if(this.unid!==u0)await this.trocarUnidade(u0);
+        this.impBusy=false;
+        if(this.unid===u0){this.setTab(tab);this.selectedWeek=sem;this.syncWeekSel();}
+      }
+      const L=['— '+nome(u0).toUpperCase()+' —',...r0.linhas,'— '+nome(u1).toUpperCase()+' —',...(r1?r1.linhas:['Não foi possível preencher o '+nome(u1)+'. Abra essa mina, espere os dados carregarem e envie a planilha de novo.'])];
+      this.imp={ok:!!(r1&&r1.ok),titulo:r1&&r1.ok?'Planilha carregada no Salobo e no Sossego: '+f.name:'Planilha carregada só no '+nome(u0)+': '+f.name,linhas:L,sem:this.unid===u0?r0.sem:null};
+    },
+    async impArquivo(f,segunda){
       this.impBusy=true;this.imp=null;
       try{
         let X;try{X=await this.carregarSheetJS();}catch(e){this.imp={ok:false,titulo:'Não foi possível carregar o leitor de planilhas.',linhas:['Confira a conexão com a internet e tente de novo.']};return;}
@@ -1667,7 +1685,7 @@ function sys(){
             if(prot)L.push('Entrega executada digitada de hoje para trás: '+prot+' valor(es) mantido(s), sem alteração pela planilha.');
             {const tD=this.emTransito('D'),tP=this.emTransito('P');L.push('Em trânsito (aba CARREGAMENTO DE MATERIAL): Denso '+this.fmt(tD.t)+' t ('+tD.v+' veíc.) · Poroso '+this.fmt(tP.t)+' t ('+tP.v+' veíc.).');}
             if(CR.semQtd)L.push('Obs.: '+CR.semQtd+' linha(s) de '+this.unNome+' sem quantidade válida (ex.: #REF!) foram ignoradas.');}}
-        if(S['CARREGAMENTO DE MATERIAL']){const n=this.ctlRcCarga(S['CARREGAMENTO DE MATERIAL']);
+        if(!segunda&&S['CARREGAMENTO DE MATERIAL']){const n=this.ctlRcCarga(S['CARREGAMENTO DE MATERIAL']);
           L.push(n==null?'Data Real Coleta (ASNs): aba CARREGAMENTO DE MATERIAL sem as colunas ASN e Data Coleta.':'Data Real Coleta (ASNs): '+n+' preenchida(s) pela aba CARREGAMENTO DE MATERIAL.');}
         /* 2) SALDO DO DIA = estoque do dia (aba ESTOQUES) + fila de hoje (aba FILA) */
         const h=this.dias.findIndex(d=>this.addDays(d.iso,7)===this.todayISO);let chE=false;
@@ -2200,7 +2218,7 @@ function sys(){
       finally{this.colBusy=false;}
     },
     /* só aparecem as coletas das transportadoras Transul e Fernandes Amadeu com status Apta (as demais continuam guardadas só para a Conclusão passaporte das ASNs) */
-    colEhVis(r){if(this.colSSG(r.fila))return false;const f=this.colNm(r.forn||''),st=this.colNm(r.st||'').trim();if(!st||/no[\s_-]*show/.test(st))return false;return(f.indexOf('transul')>=0||(f.indexOf('fernandes')>=0&&f.indexOf('amadeu')>=0))&&st.indexOf('apt')===0;},
+    colEhVis(r){const sos=this.unid==='sossego';if(this.colSSG(r.fila)!==sos)return false;if(sos&&!/nitrato|denso|poroso/.test(this.colNm(r.fila||'')))return false;const f=this.colNm(r.forn||''),st=this.colNm(r.st||'').trim();if(!st||/no[\s_-]*show/.test(st))return false;return(f.indexOf('transul')>=0||(f.indexOf('fernandes')>=0&&f.indexOf('amadeu')>=0))&&st.indexOf('apt')===0;},
     get colVis(){return this.colSemDup(this.coletas.filter(r=>this.colEhVis(r)));},
     /* ASN duplicada: se alguma linha dela tem Conclusão passaporte, ficam só as preenchidas (sem nenhuma data, ficam como estão) */
     colSemDup(l){const k=r=>(String(r.asn||'').match(/\d{6,}/g)||[]).join('+');
