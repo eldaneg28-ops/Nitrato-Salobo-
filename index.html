@@ -1756,7 +1756,8 @@ function sys(){
       document.addEventListener('copy',e=>{if(!this._cp||!document.querySelector(':is(.tbl-asn,.tbl-cp) .cp-sel'))return;const t=this.ctlCpTexto();if(e.clipboardData){e.clipboardData.setData('text/plain',t);e.preventDefault();this.msg(document.querySelectorAll(':is(.tbl-asn,.tbl-cp) .cp-sel').length+' célula(s) copiada(s)');}});
       document.addEventListener('mouseup',()=>{if(this._cpIni){this._cpIni=null;this.ctlArr=false;if(this._cp)this.ctlCpNativa();}});
       document.addEventListener('mousedown',e=>{if(e.button!==0||!this._cp)return;if(e.target.closest&&e.target.closest(':is(.tbl-asn,.tbl-cp) tbody,[data-copia-img]'))return;this.ctlCpLimpa();});
-      document.addEventListener('keydown',e=>{if(e.key==='Escape')this.ctlCpLimpa();});},
+      document.addEventListener('keydown',e=>{if(e.key==='Escape')this.ctlCpLimpa();});
+      document.addEventListener('mousemove',e=>{if(!this._cpIni)return;this._cpMouse={x:e.clientX,y:e.clientY,b:e.buttons};if(e.buttons&1)this.ctlCpAuto();});},
     ctlCpCel(e){const td=e.target&&e.target.closest?e.target.closest('td'):null;if(!td||td.colSpan>1)return null;const tr=td.parentElement,tb=tr&&tr.parentElement;if(!tb||tb.tagName!=='TBODY')return null;return{td,tb,r:[...tb.children].filter(x=>x.tagName==='TR'&&x.style.display!=='none').indexOf(tr),c:td.cellIndex};},
     ctlCpLimpa(){document.querySelectorAll(':is(.tbl-asn,.tbl-cp) .cp-sel').forEach(x=>x.classList.remove('cp-sel'));this._cp=null;this.ctlArr=false;document.querySelectorAll('.cpativo').forEach(t=>t.classList.remove('cpativo'));},
     ctlCpPinta(){const a=this._cp;if(!a)return;document.querySelectorAll(':is(.tbl-asn,.tbl-cp) .cp-sel').forEach(x=>x.classList.remove('cp-sel'));
@@ -1765,7 +1766,11 @@ function sys(){
     /* deixa uma seleção nativa do navegador, para o "Copiar" do botão direito ficar habilitado */
     ctlCpNativa(){try{const tds=[...document.querySelectorAll(':is(.tbl-asn,.tbl-cp) .cp-sel')];if(!tds.length)return;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const r=document.createRange();r.setStartBefore(tds[0]);r.setEndAfter(tds[tds.length-1]);const g=window.getSelection();g.removeAllRanges();g.addRange(r);const t=tds[0].closest('table');if(t)t.classList.add('cpativo');}catch(x){}},
     ctlCpDown(e){if(e.button===2){if(e.target.closest&&e.target.closest('td.cp-sel'))return;this.ctlCpLimpa();return;}
-      if(e.button!==0)return;const x=this.ctlCpCel(e);this.ctlCpLimpa();if(!x)return;this._cpIni={tb:x.tb,r:x.r,c:x.c};},
+      if(e.button!==0)return;const x=this.ctlCpCel(e);
+      /* Shift+clique estende a seleção até a célula clicada */
+      if(e.shiftKey&&x){const a=this._cp&&this._cp.tb===x.tb?this._cp:this._cpUlt&&this._cpUlt.tb===x.tb?this._cpUlt:null;
+        if(a){e.preventDefault();const o={tb:x.tb,r:a.r,c:a.c,r2:x.r,c2:x.c};this.ctlCpLimpa();this._cp=o;this.ctlCpPinta();this._cpIni={tb:o.tb,r:o.r,c:o.c};return;}}
+      this._cpUlt=x?{tb:x.tb,r:x.r,c:x.c}:null;this.ctlCpLimpa();if(!x)return;this._cpIni={tb:x.tb,r:x.r,c:x.c};},
     ctlCpOver(e){if(!this._cpIni||!(e.buttons&1))return;const x=this.ctlCpCel(e);if(!x||x.tb!==this._cpIni.tb)return;
       if(!this._cp){if(x.r===this._cpIni.r&&x.c===this._cpIni.c)return;this._cp={tb:x.tb,r:this._cpIni.r,c:this._cpIni.c,r2:x.r,c2:x.c};this.ctlArr=true;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const g=window.getSelection();if(g)g.removeAllRanges();}
       else{this._cp.r2=x.r;this._cp.c2=x.c;}
@@ -1776,6 +1781,18 @@ function sys(){
         else t=td.querySelector('button')?'':td.innerText.trim();
         lin.get(tr).push(t);});
       return [...lin.values()].map(a=>a.join('\t')).join('\n');},
+    /* arrastando perto da borda (ou fora dela), a barra de rolagem acompanha o cursor, na tabela e na página */
+    ctlCpAuto(){if(this._cpRaf)return;const passo=()=>{this._cpRaf=0;const i=this._cpIni,m=this._cpMouse;if(!i||!m||!(m.b&1))return;
+        const tb=i.tb,t=tb.closest('table'),box=t&&t.closest('.overflow-auto');if(!box)return;
+        const r=box.getBoundingClientRect(),th=t.tHead?t.tHead.getBoundingClientRect().height:0,fix=tb.rows[0]&&tb.rows[0].cells[0]?tb.rows[0].cells[0].getBoundingClientRect().width:0;
+        const top=Math.max(r.top,0)+th,bot=Math.min(r.top+box.clientHeight,window.innerHeight),esq=Math.max(r.left,0),dir=Math.min(r.left+box.clientWidth,window.innerWidth);
+        const vel=d=>Math.ceil(Math.min(Math.max(d,0),120)/4);
+        const dy=m.y>bot-40?vel(m.y-(bot-40)):m.y<top+30?-vel(top+30-m.y):0;
+        const dx=m.x>dir-40?vel(m.x-(dir-40)):m.x<esq+fix+20&&box.scrollLeft>0?-vel(esq+fix+20-m.x):0;
+        if(dx||dy){const antes=box.scrollTop;box.scrollLeft+=dx;box.scrollTop+=dy;if(dy&&box.scrollTop===antes)window.scrollBy(0,dy);
+          const el=document.elementFromPoint(Math.min(Math.max(m.x,esq+2),dir-3),Math.min(Math.max(m.y,top+2),bot-3));if(el)this.ctlCpOver({target:el,buttons:1});}
+        this._cpRaf=requestAnimationFrame(passo);};
+      this._cpRaf=requestAnimationFrame(passo);},
     /* clique no título: marca a coluna inteira (só as linhas de veículo, sem subtotais e total) */
     ctlCpColuna(e){const th=e.target.closest('th');if(!th)return;this.ctlCpInit();this.ctlCpLimpa();
       const tb=th.closest('table').tBodies[0];
